@@ -12,7 +12,8 @@ fn web_link(url: &str) -> Result<Url, String> {
 }
 
 /// Opens an `http` or `https` link in the default browser. Settings opens the repo of a widget
-/// with it, and widgets call it through `api.openUrl`.
+/// with it, Settings and the update prompt open the changelog, and widgets call it through
+/// `api.openUrl`.
 #[tauri::command]
 pub fn open_link<R: Runtime>(app: AppHandle<R>, url: String) -> Result<(), String> {
     let link = web_link(&url)?;

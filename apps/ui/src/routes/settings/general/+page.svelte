@@ -1,11 +1,12 @@
 <script lang="ts">
+	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
-	import { createAppUpdate } from '#lib/state/app-update.svelte.ts';
+	import { createAppUpdate, openChangelog } from '#lib/state/app-update.svelte.ts';
 	import { freezeOnFullscreen } from '#lib/state/settings.svelte.ts';
 	import { appVersion } from '#lib/tauri/app-version.ts';
 
@@ -98,6 +99,7 @@
 				'EdgeStation looks for a newer release each time it opens, and asks on the Edge before it installs it.'}
 			error={offer.error}
 		>
+			<Button variant="link" onclick={openChangelog}><ExternalLink />What's new</Button>
 			{#if offer.update}
 				<Button onclick={install} disabled={offer.busy}>
 					{offer.installLabel}

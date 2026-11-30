@@ -4,10 +4,11 @@
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
+	import { openLink } from '#lib/tauri/links.ts';
 	import { installed } from '#lib/widgets/installed.svelte.ts';
 	import { listedAsWidget } from '#lib/widgets/marketplace/listing.ts';
 	import { renderReadme } from '#lib/widgets/marketplace/readme.ts';
-	import { loadListing, marketplace, openLink } from '#lib/widgets/marketplace/state.svelte.ts';
+	import { loadListing, marketplace } from '#lib/widgets/marketplace/state.svelte.ts';
 	import { downloadFacts } from './facts.ts';
 	import MarketplaceButtons from './MarketplaceButtons.svelte';
 	import WidgetRow from './WidgetRow.svelte';
