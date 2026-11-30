@@ -1,5 +1,13 @@
 import { check, type Update } from '@tauri-apps/plugin-updater';
+import { openLink } from '#lib/tauri/links.ts';
 import { installUpdate } from '#lib/tauri/updater.ts';
+
+const CHANGELOG = 'https://chainlist.github.io/edgestation/changelog';
+
+/** Opens the changelog of the website in the browser, so the user can read what a release changes. */
+export function openChangelog() {
+	openLink(CHANGELOG).catch(console.error);
+}
 
 /**
  * One offer of a newer release of EdgeStation: the release found, its download and its error.

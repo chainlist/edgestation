@@ -7,11 +7,12 @@ use std::time::{Duration, Instant};
 
 use gtk::gdk_pixbuf::{Colorspace, Pixbuf};
 use gtk::gio::prelude::*;
-use gtk::gio::{self, AppLaunchContext, DesktopAppInfo};
+use gtk::gio::{self, DesktopAppInfo};
 use gtk::glib;
 use tauri::{Runtime, Window};
 
 use super::App;
+use crate::os::linux::launch::context as launch_context;
 
 /// How long the entries stay known for the names and icons of programs. An app that the user
 /// installs shows after this time.
@@ -38,7 +39,7 @@ pub fn away_from<R: Runtime>(_window: &Window<R>) -> Option<isize> {
 
 pub fn launch(id: &str, _screen: Option<isize>) -> Result<(), String> {
     let app = DesktopAppInfo::new(id).ok_or_else(|| format!("no app {id}"))?;
-    app.launch_uris(&[], None::<&AppLaunchContext>).map_err(|error| error.to_string())
+    app.launch_uris(&[], Some(&launch_context())).map_err(|error| error.to_string())
 }
 
 /// The icon of app `id` as a square PNG of `size` pixels, or `None` if the app is gone.

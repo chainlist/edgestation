@@ -1,7 +1,6 @@
 //! Web links that open in the default browser, outside the app.
 
 use tauri::{AppHandle, Runtime, Url};
-use tauri_plugin_opener::OpenerExt;
 
 /// Returns `url` as the browser gets it, or an error if it is not an `http` or `https` link.
 /// Other schemes can start any app, so they never reach the opener.
@@ -13,12 +12,13 @@ fn web_link(url: &str) -> Result<Url, String> {
 }
 
 /// Opens an `http` or `https` link in the default browser. Settings opens the repo of a widget
-/// with it, and widgets call it through `api.openUrl`.
+/// with it, Settings and the update prompt open the changelog, and widgets call it through
+/// `api.openUrl`.
 #[tauri::command]
 pub fn open_link<R: Runtime>(app: AppHandle<R>, url: String) -> Result<(), String> {
     let link = web_link(&url)?;
     crate::focus::let_next_come_forward();
-    app.opener().open_url(link.as_str(), None::<&str>).map_err(|e| e.to_string())
+    crate::os::open_link(&app, link.as_str())
 }
 
 #[cfg(test)]

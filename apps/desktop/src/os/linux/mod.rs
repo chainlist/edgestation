@@ -1,4 +1,5 @@
 pub mod dbus;
+pub mod launch;
 pub mod x11;
 
 /// Child web views (`api.webview`), global shortcuts and window positions need X11. Under

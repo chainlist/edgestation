@@ -3,8 +3,9 @@
 	when it opens. Nothing downloads until the user touches Download & install.
 -->
 <script lang="ts">
+	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { createAppUpdate } from '#lib/state/app-update.svelte.ts';
+	import { createAppUpdate, openChangelog } from '#lib/state/app-update.svelte.ts';
 	import { overlay } from '#lib/widgets/webview/motion.ts';
 	import EdgeDialog from './EdgeDialog.svelte';
 
@@ -47,6 +48,9 @@
 			{/if}
 		</div>
 		<div class="flex justify-end gap-3">
+			<Button variant="link" class="{BUTTON} mr-auto px-0" onclick={openChangelog}>
+				<ExternalLink class="size-6" />What's new
+			</Button>
 			<Button variant="outline" class={BUTTON} disabled={offer.busy} onclick={offer.dismiss}>
 				Later
 			</Button>

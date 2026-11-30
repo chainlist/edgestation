@@ -7,7 +7,8 @@
 	import { resolveShortcuts, type ShortcutAction } from '#lib/shortcuts/actions.ts';
 	import {
 		backgroundBlur,
-		backgroundImage,
+		backgroundMedia,
+		backgroundType,
 		display,
 		freezeOnFullscreen,
 		pageDirection,
@@ -101,26 +102,44 @@
 		};
 	});
 	// When the Edge is hidden, nobody sees the widgets. They stop to, but without the Paused badge.
+	// The background video stops with them.
+	const still = $derived(frozen || hidden);
 	$effect(() => {
-		const still = frozen || hidden;
 		setFrozen(still);
 		document.documentElement.classList.toggle('frozen', still);
 	});
 
-	// All widget cards read these values (WidgetSlot). They apply only over a background image.
-	// On the plain color nothing shows through, so the cards stay opaque and there is no blur.
+	const media = $derived(backgroundMedia());
+	// The window and the page have no color, so the desktop shows (see `setWindowBackground`).
+	const seeThrough = $derived(backgroundType.current === 'transparent');
+	$effect(() => {
+		document.body.classList.toggle('bg-transparent', seeThrough);
+	});
+
+	// All widget cards read these values (WidgetSlot). They apply only over an image, a video or the
+	// desktop. On the plain color nothing shows through, so the cards stay opaque. A backdrop filter
+	// can not blur the desktop, so the cards are not frosted over it.
 	const glass = $derived(
-		backgroundImage.current
-			? widgetGlassStyle(widgetOpacity.current, widgetBlur.current)
+		media || seeThrough
+			? widgetGlassStyle(widgetOpacity.current, seeThrough ? 0 : widgetBlur.current)
 			: undefined
 	);
 </script>
 
-<main class="relative h-screen w-screen overflow-hidden bg-background select-none" style={glass}>
+<main
+	class={['relative h-screen w-screen overflow-hidden select-none', !seeThrough && 'bg-background']}
+	style={glass}
+>
 	<!-- The background is behind the pages, because they are also positioned and come after it.
 	     It shows betwen the widgets and on empty cells, and stays in place when the pages slide. -->
-	{#if backgroundImage.current}
-		<EdgeBackground image={backgroundImage.current} blur={backgroundBlur.current} />
+	{#if media}
+		<EdgeBackground
+			src={media.src}
+			video={media.video}
+			frame={media.frame.current}
+			blur={backgroundBlur.current}
+			playing={!still}
+		/>
 	{/if}
 	<PageCarousel
 		bind:this={carousel}

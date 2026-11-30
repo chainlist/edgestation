@@ -107,6 +107,14 @@ pub use native::set_visible;
 /// then. Call it after placing a window that does not show yet.
 pub use native::place_again_on_map;
 
+/// Lets the desktop show through the calling window (the Edge) where its page draws nothing, or
+/// stops that. The page must also clear the background color of the window. Only Windows does
+/// this. The other systems ignore it.
+#[tauri::command]
+pub fn edge_see_through<R: Runtime>(window: tauri::Window<R>, on: bool) -> tauri::Result<()> {
+    native::see_through(&window, on)
+}
+
 /// Puts the calling window (the Edge) full screen on the monitor at `x`, `y`, in pixels. On
 /// Linux, the window also shows, because window managers ignore the position and the full screen
 /// of a hidden window.
