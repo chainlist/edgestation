@@ -26,6 +26,7 @@ mod tray;
 mod widgets;
 
 use tauri::Manager;
+use tauri_plugin_store::StoreExt;
 
 pub fn run() {
     os::prepare();
@@ -49,6 +50,9 @@ pub fn run() {
         // Only the host opens files and folders. The plugin script asks for a permission that
         // remote pages do not have, so links in widget web views do not open when it is on.
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
+        // The settings window picks the background video with it. The app keeps only the path,
+        // and the dialog lets the asset protocol serve the picked file.
+        .plugin(tauri_plugin_dialog::init())
         .register_asynchronous_uri_scheme_protocol("widget", widgets::protocol)
         .register_asynchronous_uri_scheme_protocol("appicon", apps::icon_protocol)
         .on_page_load(|page, payload| {
@@ -70,6 +74,7 @@ pub fn run() {
             focus::focus_borrow,
             focus::focus_return,
             app_windows::edge_visible,
+            app_windows::edge_see_through,
             app_windows::edge_fullscreen,
             fullscreen::fullscreen_watch,
             identify::identify_prepare,
@@ -104,6 +109,14 @@ pub fn run() {
             // The page shows this window when it is on the Edge, maybe before the page is drawn.
             if let Some(edge) = app.get_webview_window(changes::EDGE) {
                 edge.set_background_color(Some(app_windows::page_background(app.handle())))?;
+            }
+            // The asset protocol serves only the files that the dialog picked in this session.
+            // The saved background video needs the same permission again after a restart.
+            let video = app.store("settings.json").ok().and_then(|s| s.get("backgroundVideo"));
+            if let Some(video) = video.as_ref().and_then(|v| v.as_str())
+                && let Err(error) = app.asset_protocol_scope().allow_file(video)
+            {
+                eprintln!("failed to allow the background video: {error}");
             }
             Ok(tray::create(app.handle())?)
         })

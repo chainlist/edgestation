@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { blurRadius, coverSize, widgetGlassVars } from './background';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_FRAME, blurRadius, coverSize, dragFrame, widgetGlassVars } from './background';
 
 const size = (width: number, height: number) => ({ width, height });
 const xeneonEdge = size(2560, 720);
@@ -48,4 +48,35 @@ it('turns widget opacity and blur into card variables', () => {
 		'--widget-backdrop': `blur(${blurRadius(1)}cqmin)`
 	});
 	expect(widgetGlassVars(1.5, -1)['--widget-opacity']).toBe('100%');
+});
+
+describe('dragFrame', () => {
+	const box = size(3200, 900);
+	const wide = size(1600, 900);
+
+	it('moves a cropped image with the pointer, only on the axis that it overflows', () => {
+		// The image fills the width exactly, so only its height goes past the box (by 900 px).
+		expect(dragFrame(DEFAULT_FRAME, 160, 90, box, wide)).toEqual({ x: 50, y: 40 });
+	});
+
+	it('moves a zoomed image along both axes', () => {
+		const zoomed = { ...DEFAULT_FRAME, zoom: 2 };
+		expect(dragFrame(zoomed, -320, 0, box, wide)).toEqual({ x: 60, y: 50 });
+	});
+
+	it('stops at the edges of the image', () => {
+		expect(dragFrame(DEFAULT_FRAME, 0, 10_000, box, wide)).toEqual({ x: 50, y: 0 });
+		expect(dragFrame(DEFAULT_FRAME, 0, -10_000, box, wide)).toEqual({ x: 50, y: 100 });
+	});
+
+	it('moves a fitted image between its bars', () => {
+		const fit = { ...DEFAULT_FRAME, fit: 'fit' as const };
+		expect(dragFrame(fit, 160, 90, box, wide)).toEqual({ x: 60, y: 50 });
+	});
+
+	it('moves a stretched image only when zoomed', () => {
+		const stretch = { ...DEFAULT_FRAME, fit: 'stretch' as const };
+		expect(dragFrame(stretch, -320, 90, box, wide)).toEqual({ x: 50, y: 50 });
+		expect(dragFrame({ ...stretch, zoom: 2 }, -320, 0, box, wide)).toEqual({ x: 60, y: 50 });
+	});
 });
