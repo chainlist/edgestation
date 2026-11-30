@@ -1,7 +1,7 @@
 import { clamp } from '#lib/clamp.ts';
+import { WINDOWS } from '#lib/platform.ts';
 
 // On Windows (WebView2), custom protocols are at http://<scheme>.localhost.
-const WINDOWS = navigator.userAgent.includes('Windows');
 const base = (scheme: string) => (WINDOWS ? `http://${scheme}.localhost` : `${scheme}://localhost`);
 
 /** URL of `path` in the widget folder `id`. The Rust `widget` protocol serves it. */

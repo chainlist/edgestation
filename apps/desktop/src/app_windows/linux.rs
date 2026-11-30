@@ -7,6 +7,11 @@ pub fn set_visible<R: Runtime>(window: &Window<R>, visible: bool) -> tauri::Resu
     if visible { window.show() } else { window.hide() }
 }
 
+/// The transparent background is for Windows only. Without a compositor, X11 shows black there.
+pub fn see_through<R: Runtime>(_window: &Window<R>, _on: bool) -> tauri::Result<()> {
+    Ok(())
+}
+
 /// Runs `place` when `window` maps, or at once if it is mapped. Some window managers (Weston)
 /// ignore the place of a window that is not mapped yet, and choose one themselves.
 pub fn place_again_on_map<R: Runtime>(

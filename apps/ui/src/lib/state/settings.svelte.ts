@@ -1,6 +1,8 @@
+import { convertFileSrc } from '@tauri-apps/api/core';
 import { DEFAULT_PAGES } from '#lib/layout/defaults.ts';
 import type { Page } from '#lib/layout/types.ts';
 import type { ShortcutAction, ShortcutChanges } from '#lib/shortcuts/actions.ts';
+import { type BackgroundFrame, DEFAULT_FRAME } from '#lib/theme/background.ts';
 import { DEFAULT_THEME } from '#lib/theme/presets.ts';
 import type { ThemeSettings } from '#lib/theme/types.ts';
 import type { ListingSort } from '#lib/widgets/marketplace/listing.ts';
@@ -24,6 +26,12 @@ export type PageDirection = 'horizontal' | 'vertical';
 export type PageTransition = 'slide' | 'fade';
 
 /**
+ * What shows behind the Edge pages. `transparent` shows the desktop through the Edge window, for
+ * an animated wallpaper such as Wallpaper Engine. Only Windows has it.
+ */
+export type BackgroundType = 'color' | 'image' | 'video' | 'transparent';
+
+/**
  * A browser profile for widget web views, with its own sign-ins and cookies. The list does not
  * include the Default profile, wich is the browser data of the app.
  */
@@ -39,7 +47,45 @@ export const theme = persisted<ThemeSettings>('theme', DEFAULT_THEME);
  * key, so a change of blur does not send the image to all windows again.
  */
 export const backgroundImage = persisted<string | null>('backgroundImage', null);
-/** The blur of the background image, from 0 (sharp) to 1. */
+/** The fit, position and zoom of the background image. */
+export const backgroundImageFrame = persisted<BackgroundFrame>(
+	'backgroundImageFrame',
+	DEFAULT_FRAME
+);
+/** The path of the background video file, or `null`. The Edge plays the file from its place. */
+export const backgroundVideo = persisted<string | null>('backgroundVideo', null);
+/** The fit, position and zoom of the background video. */
+export const backgroundVideoFrame = persisted<BackgroundFrame>(
+	'backgroundVideoFrame',
+	DEFAULT_FRAME
+);
+// Settings from before the type have none. Then the image shows if there is one.
+const savedBackgroundType = persisted<BackgroundType | null>('backgroundType', null);
+/** What shows behind the Edge pages. An image or video type without a file shows the color. */
+export const backgroundType = {
+	get current(): BackgroundType {
+		return savedBackgroundType.current ?? (backgroundImage.current ? 'image' : 'color');
+	},
+	set current(type: BackgroundType) {
+		savedBackgroundType.current = type;
+	}
+};
+/** The image or video behind the Edge pages with its frame setting, or `undefined` for none. */
+export function backgroundMedia() {
+	const type = backgroundType.current;
+	if (type === 'image' && backgroundImage.current) {
+		return { src: backgroundImage.current, video: false, frame: backgroundImageFrame };
+	}
+	if (type === 'video' && backgroundVideo.current) {
+		// The file picker lets the asset protocol serve the file (see lib.rs for a restart).
+		return {
+			src: convertFileSrc(backgroundVideo.current),
+			video: true,
+			frame: backgroundVideoFrame
+		};
+	}
+}
+/** The blur of the background image or video, from 0 (sharp) to 1. */
 export const backgroundBlur = persisted<number>('backgroundBlur', 0.15);
 /** The opacity of the widget cards on the Edge, from 0 to 1 (opaque). */
 export const widgetOpacity = persisted<number>('widgetOpacity', 0.5);

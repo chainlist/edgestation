@@ -8,6 +8,12 @@ pub fn set_visible<R: Runtime>(window: &Window<R>, visible: bool) -> tauri::Resu
     if visible { window.show() } else { window.hide() }
 }
 
+/// The transparent background is for Windows only. A transparent window on macOS needs the
+/// private API of Tauri.
+pub fn see_through<R: Runtime>(_window: &Window<R>, _on: bool) -> tauri::Result<()> {
+    Ok(())
+}
+
 /// Full screen applies to the monitor that holds the window, so the window moves there first.
 /// macOS puts a full-screen window in a Space of its own. The real side covers the monitor and
 /// its menu bar without a new Space.
