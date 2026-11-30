@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0](https://github.com/chainlist/edgestation/compare/v0.10.0...v0.11.0) (2026-11-30)
+
+
+### Features
+
+* add video and transparent Edge backgrounds, and fit, position and zoom for the background ([90c81d4](https://github.com/chainlist/edgestation/commit/90c81d4dced436f74c6323e9029fb719a33fcee9))
+* add video and transparent Edge backgrounds, and fit, position and zoom for the background ([fa8e0af](https://github.com/chainlist/edgestation/commit/fa8e0af8094fbb8ce264953bf023d919aac2a506))
+* link the website changelog from the update prompt and Settings ([9db0bf3](https://github.com/chainlist/edgestation/commit/9db0bf36588d94399cc082b7dab35cb89c60bf50))
+
+
+### Bug Fixes
+
+* start apps from the AppImage with the environment of the session ([1092f3a](https://github.com/chainlist/edgestation/commit/1092f3a9c2ac3954ff0f38873da00b8774d180bb))
+* start apps from the AppImage with the environment of the session ([c12dfdb](https://github.com/chainlist/edgestation/commit/c12dfdb28492be45e899d1e2b5177612bdc2761d))
+
 ## [0.10.0](https://github.com/chainlist/edgestation/compare/v0.9.0...v0.10.0) (2026-11-19)
 
 
