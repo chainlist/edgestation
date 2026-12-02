@@ -60,6 +60,13 @@ pub fn run() {
             audio::stop_on_reload(page, payload);
             media::stop_on_reload(page, payload);
         })
+        // The page of a destroyed window cannot stop its watches, so they stop here.
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::Destroyed = event {
+                media::leave(window.label());
+                fullscreen::leave(window.app_handle(), window.label());
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             apps::apps_list,
             apps::apps_launch,
@@ -76,6 +83,9 @@ pub fn run() {
             app_windows::edge_visible,
             app_windows::edge_see_through,
             app_windows::edge_fullscreen,
+            app_windows::ambient::ambient_switch,
+            app_windows::ambient::ambient_visible,
+            app_windows::ambient::ambient_clip,
             fullscreen::fullscreen_watch,
             identify::identify_prepare,
             identify::identify_screens,
@@ -117,6 +127,9 @@ pub fn run() {
                 && let Err(error) = app.asset_protocol_scope().allow_file(video)
             {
                 eprintln!("failed to allow the background video: {error}");
+            }
+            if let Err(error) = app_windows::ambient::open_if_on(app.handle()) {
+                eprintln!("failed to open Ambient: {error}");
             }
             Ok(tray::create(app.handle())?)
         })

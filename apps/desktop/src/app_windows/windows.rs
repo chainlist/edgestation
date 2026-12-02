@@ -2,10 +2,12 @@
 
 use tauri::{PhysicalPosition, Runtime, WebviewWindow, Window};
 use windows::Win32::Graphics::Dwm::{
-    DWM_BB_BLURREGION, DWM_BB_ENABLE, DWM_BLURBEHIND, DwmEnableBlurBehindWindow,
+    DWM_BB_BLURREGION, DWM_BB_ENABLE, DWM_BLURBEHIND, DWMWA_TRANSITIONS_FORCEDISABLED,
+    DwmEnableBlurBehindWindow, DwmSetWindowAttribute,
 };
-use windows::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject};
+use windows::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject, SetWindowRgn};
 use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow};
+use windows::core::BOOL;
 
 pub fn set_visible<R: Runtime>(window: &Window<R>, visible: bool) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
@@ -30,6 +32,44 @@ pub fn see_through<R: Runtime>(window: &Window<R>, on: bool) -> tauri::Result<()
         };
         let _ = DwmEnableBlurBehindWindow(hwnd, &behind);
         let _ = DeleteObject(region.into());
+    }
+    Ok(())
+}
+
+/// The first time a new window shows, Windows fades it in for about 0.15 s. This turns the fade off,
+/// so the window shows at once.
+pub fn no_fade_in<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    let hwnd = window.hwnd()?;
+    let off = BOOL::from(true);
+    // SAFETY: a plain call on a window of this app, with a value that lives during the call.
+    let _ = unsafe {
+        DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_TRANSITIONS_FORCEDISABLED,
+            std::ptr::from_ref(&off).cast(),
+            size_of::<BOOL>() as u32,
+        )
+    };
+    Ok(())
+}
+
+/// Windows draws only the rectangle, in pixels of the window, and the clicks outside it go to the
+/// windows below.
+pub fn clip<R: Runtime>(
+    window: &Window<R>,
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
+) -> tauri::Result<()> {
+    let hwnd = window.hwnd()?;
+    // SAFETY: plain calls on a window of this app. The window owns the region after a successful
+    // call, so only a failed call frees it.
+    unsafe {
+        let region = CreateRectRgn(left, top, right, bottom);
+        if SetWindowRgn(hwnd, Some(region), true) == 0 {
+            let _ = DeleteObject(region.into());
+        }
     }
     Ok(())
 }

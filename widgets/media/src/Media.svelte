@@ -8,6 +8,7 @@
 	// `api` does not change. A changed setting mounts the widget again.
 	// svelte-ignore state_referenced_locally
 	const { api } = props;
+	const pill = api.surface === 'pill';
 
 	/** All sessions. `undefined` until the first read. */
 	let sessions = $state.raw<MediaInfo[]>();
@@ -25,6 +26,7 @@
 				null)
 	);
 	const playing = $derived(!!now?.playing);
+	const title = $derived(now ? now.title || 'Unknown title' : 'Nothing playing');
 	const index = $derived(sessions && now ? sessions.indexOf(now) : 0);
 	let art = $state.raw<string | null>(null);
 	let shownArt: number | null = null;
@@ -83,23 +85,32 @@
 
 <!-- `el` is the size container, so its padding cannot use cqh or cqw. Put the layout in it. -->
 {#if now !== undefined}
-	<div class="body" class:idle={!now}>
-		<Cover
-			{art}
-			count={sessions?.length ?? 0}
-			{index}
-			onstep={step}
-			onrestart={now?.can.seek ? () => send('restart') : undefined}
-		/>
-		<div class="info">
-			<p class="title">{now ? now.title || 'Unknown title' : 'Nothing playing'}</p>
-			{#if now?.artist}<p class="artist">{now.artist}</p>{/if}
-			{#if now?.duration != null}
-				<Progress {position} duration={now.duration} />
-			{/if}
-			<Controls {now} {playing} {send} />
+	{#if pill}
+		<!-- One line: the art and the title. The pill gets no clicks, because the pointer opens
+		     Ambient, so it has no buttons. -->
+		<div class="pill" class:idle={!now}>
+			<Cover {art} />
+			<p class="line">{title}</p>
 		</div>
-	</div>
+	{:else}
+		<div class="body" class:idle={!now}>
+			<Cover
+				{art}
+				count={sessions?.length ?? 0}
+				{index}
+				onstep={step}
+				onrestart={now?.can.seek ? () => send('restart') : undefined}
+			/>
+			<div class="info">
+				<p class="title">{title}</p>
+				{#if now?.artist}<p class="artist">{now.artist}</p>{/if}
+				{#if now?.duration != null}
+					<Progress {position} duration={now.duration} />
+				{/if}
+				<Controls {now} {playing} {send} />
+			</div>
+		</div>
+	{/if}
 {/if}
 
 <style>
@@ -122,11 +133,11 @@
 
 	/* The child components use the rules that follow. `:where()` keeps their specificity low, so
 	   a rule in a child component always overrides them. */
-	:where(.body) :global(p) {
+	:where(.body, .pill) :global(p) {
 		margin: 0;
 	}
 
-	:where(.body) :global(button) {
+	:where(.body, .pill) :global(button) {
 		padding: 0;
 		border: none;
 		background: transparent;
@@ -135,7 +146,7 @@
 		transition: transform 0.1s;
 	}
 
-	:where(.body) :global(button:not(:disabled):active) {
+	:where(.body, .pill) :global(button:not(:disabled):active) {
 		transform: scale(0.9);
 	}
 
@@ -159,8 +170,29 @@
 		text-overflow: ellipsis;
 	}
 
-	.idle .title {
+	.idle .title,
+	.idle .line {
 		color: var(--muted-foreground);
+	}
+
+	/* The pill is one line. Its height sets the size of all parts, because it is much wider than
+	   it is high. */
+	.pill {
+		display: flex;
+		align-items: center;
+		gap: 20cqh;
+		height: 100%;
+		padding: 10cqh 16cqh;
+	}
+
+	.line {
+		flex: 1;
+		overflow: hidden;
+		min-width: 0;
+		font-size: 34cqh;
+		font-weight: 600;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
 	/* In square and tall cells, the art is above the text, not next to it. */

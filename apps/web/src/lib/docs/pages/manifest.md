@@ -20,20 +20,21 @@ Every widget folder has a `manifest.json`. EdgeStation only lists folders that h
 
 Only `name` is required. Paths are relative to the widget folder.
 
-| Field           | Meaning                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------- |
-| `name`          | Required. The name shown in Settings.                                                                         |
-| `version`       | The widget's own version.                                                                                     |
-| `description`   | What the widget shows, for Settings.                                                                          |
-| `author`        | Who made it.                                                                                                  |
-| `minAppVersion` | The oldest EdgeStation the widget runs on, as `major.minor.patch`. See [below](#minappversion).               |
-| `main`          | The entry ES module. Defaults to `main.js`; `dist/main.js` for a widget built with the SDK.                   |
-| `styles`        | A stylesheet loaded into the widget's shadow root; `dist/main.css` when the SDK build writes one.             |
-| `icon`          | An image shown next to the widget in Settings. See [below](#icon).                                            |
-| `size`          | `{ "w", "h" }`: the default size in grid cells when the widget is added to a page. Whole numbers, at least 1. |
-| `settings`      | Options the user sets for each placement. See [Settings](/docs/settings).                                     |
-| `permissions`   | The parts of the `api` the widget uses, such as `["media", "fetch"]`. See [below](#permissions).              |
-| `$schema`       | Only for editors: the JSON Schema that checks this file. EdgeStation ignores it.                              |
+| Field           | Meaning                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | Required. The name shown in Settings.                                                                                              |
+| `version`       | The widget's own version.                                                                                                          |
+| `description`   | What the widget shows, for Settings.                                                                                               |
+| `author`        | Who made it.                                                                                                                       |
+| `minAppVersion` | The oldest EdgeStation the widget runs on, as `major.minor.patch`. See [below](#minappversion).                                    |
+| `main`          | The entry ES module. Defaults to `main.js`; `dist/main.js` for a widget built with the SDK.                                        |
+| `styles`        | A stylesheet loaded into the widget's shadow root; `dist/main.css` when the SDK build writes one.                                  |
+| `icon`          | An image shown next to the widget in Settings. See [below](#icon).                                                                 |
+| `size`          | `{ "w", "h" }`: the default size in grid cells when the widget is added to a page. Whole numbers, at least 1.                      |
+| `ambient`       | `true` when the widget has a layout for closed Ambient. Only those widgets can be picked for it. See [Surface](/docs/api#surface). |
+| `settings`      | Options the user sets for each placement. See [Settings](/docs/settings).                                                          |
+| `permissions`   | The parts of the `api` the widget uses, such as `["media", "fetch"]`. See [below](#permissions).                                   |
+| `$schema`       | Only for editors: the JSON Schema that checks this file. EdgeStation ignores it.                                                   |
 
 The widget's id is not in the manifest: it is the name of its folder. The widget reads its own manifest in `api.manifest`, with `id` set.
 

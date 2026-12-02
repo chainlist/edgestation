@@ -40,7 +40,7 @@ my-widget/
 }
 ```
 
-Only `name` is required. `main` defaults to `main.js`. `size` is the default size in grid cells when the widget is added to a page. `icon` is an image (SVG or PNG, square, on a transparent background) shown next to the widget in Settings → Widgets; only its shape counts, as it is drawn in the accent color. Without one, the widget gets a puzzle piece.
+Only `name` is required. `main` defaults to `main.js`. `size` is the default size in grid cells when the widget is added to a page. Set `ambient` to `true` when the widget has a layout for closed Ambient (see `api.surface`): only those widgets can be picked for it. `icon` is an image (SVG or PNG, square, on a transparent background) shown next to the widget in Settings → Widgets; only its shape counts, as it is drawn in the accent color. Without one, the widget gets a puzzle piece.
 
 `permissions` lists the parts of the `api` the widget uses: `system` (for `api.system()` and `api.topPrograms()`), `media`, `apps`, `audio`, `fetch`, `webview` and `links` (for `api.openUrl()`). Before a marketplace install, a dialog tells the user what each one lets the widget do and asks them to confirm. An update that adds permissions waits for the user too, and its dialog lists only the new ones. A widget that asks for no permissions installs with no dialog. Calling a member without its permission shows the widget's error card and throws. `webview` also gives the widget's settings a Profile choice. Permissions tell the user what a widget means to use; they are not a sandbox, as widgets run inside the Edge page.
 
@@ -120,6 +120,7 @@ The API is intentionally small for now; it will grow.
 | `instanceId`                 | Id of this placement. Two copies of a widget get different ids.                                                                                                            |
 | `manifest`                   | The widget's manifest, with `id` set.                                                                                                                                      |
 | `settings`                   | This placement's setting values, by key (see Settings above).                                                                                                              |
+| `surface`                    | Where this placement shows: `'card'` in a grid (Edge pages, open Ambient) or `'pill'` in closed Ambient, a black bar about 200 x 38 CSS px that gets no clicks.            |
 | `system()`                   | Promise of the machine's performance (see below).                                                                                                                          |
 | `topPrograms(n)`             | Promise of the `n` programs using the most CPU (see below).                                                                                                                |
 | `media`                      | What is playing and its playback controls (see below).                                                                                                                     |

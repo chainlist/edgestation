@@ -15,8 +15,18 @@
 	let {
 		pages,
 		direction,
-		transition
-	}: { pages: Page[]; direction: PageDirection; transition: PageTransition } = $props();
+		transition,
+		paused = false,
+		onturn
+	}: {
+		pages: Page[];
+		direction: PageDirection;
+		transition: PageTransition;
+		/** Pauses the widgets of every page, for example while Ambient is closed. */
+		paused?: boolean;
+		/** Gets the index of the open page each time it changes. */
+		onturn?: (index: number) => void;
+	} = $props();
 
 	/** Time and easing for a page to snap into place or to fade in, after a swipe or a dot tap. */
 	const SNAP_MS = 250;
@@ -37,6 +47,7 @@
 	let viewport: HTMLElement;
 	let index = $state(0);
 	const active = $derived(Math.min(index, pages.length - 1));
+	$effect(() => onturn?.(active));
 	const vertical = $derived(direction === 'vertical');
 	const fade = $derived(transition === 'fade');
 
@@ -262,7 +273,7 @@
 					? `opacity ${SNAP_MS}ms ${SNAP_EASING}, visibility ${SNAP_MS}ms`
 					: undefined}
 			>
-				<GridPage {page} paused={i !== active && i !== incoming} />
+				<GridPage {page} paused={paused || (i !== active && i !== incoming)} />
 			</div>
 		{/each}
 	</div>

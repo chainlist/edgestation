@@ -9,6 +9,17 @@ import type { WidgetManifest } from './manifest.js';
 import type { WidgetSettingValues } from './settings.js';
 
 /**
+ * Where a widget shows.
+ *
+ * - `card`: a card in a grid. The pages of the Edge and open Ambient show cards.
+ * - `pill`: closed Ambient. This is a small black bar on the top edge of the main screen, about
+ *   200 x 38 CSS px. It always uses the dark theme colors. It has room for one line of content.
+ *   The pill gets no clicks or touches, because the pointer opens Ambient. Show information, not
+ *   controls, and keep it short, so that the user can read it at a glance.
+ */
+export type WidgetSurface = 'card' | 'pill';
+
+/**
  * What a widget gets from the host. It is small on purpose, because the full API is not
  * designed yet. When the widget unmounts, the host releases all that the widget registered here.
  * The members marked "Needs" work only if the `permissions` of the manifest list that
@@ -24,6 +35,12 @@ export interface WidgetApi {
 	 * changes a setting.
 	 */
 	readonly settings: Readonly<WidgetSettingValues>;
+	/**
+	 * Where this placement shows: a card in a grid, or the pill of closed Ambient. Use it to adapt
+	 * the layout. It does not change while the widget is mounted. If it must change, the host
+	 * mounts the widget again.
+	 */
+	readonly surface: WidgetSurface;
 	/**
 	 * The performance of the machine, read when you call it. Nothing monitors between calls.
 	 * Needs `system`.

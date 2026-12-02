@@ -1,5 +1,5 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
-import { DEFAULT_PAGES } from '#lib/layout/defaults.ts';
+import { DEFAULT_AMBIENT_PAGES, DEFAULT_PAGES } from '#lib/layout/defaults.ts';
 import type { Page } from '#lib/layout/types.ts';
 import type { ShortcutAction, ShortcutChanges } from '#lib/shortcuts/actions.ts';
 import { type BackgroundFrame, DEFAULT_FRAME } from '#lib/theme/background.ts';
@@ -92,9 +92,6 @@ export const widgetOpacity = persisted<number>('widgetOpacity', 0.5);
 /** The blur of what shows through the widget cards on the Edge, from 0 (sharp) to 1. */
 export const widgetBlur = persisted<number>('widgetBlur', 0.7);
 export const pages = persisted<Page[]>('pages', DEFAULT_PAGES);
-/** The pages that show widget `id`, in page order. */
-export const pagesShowing = (id: string) =>
-	pages.current.filter((page) => page.items.some((item) => item.widget === id));
 export const pageDirection = persisted<PageDirection>('pageDirection', 'horizontal');
 export const pageTransition = persisted<PageTransition>('pageTransition', 'slide');
 export const display = persisted<DisplaySettings>('display', { monitor: null });
@@ -118,6 +115,14 @@ export const browseSort = persisted<ListingSort>('browseSort', 'downloads');
  * Only `switchMarketplace` changes it, so the host can restart the widgets in every window.
  */
 export const marketplaceOn = persisted<boolean>('marketplace', false);
+
+/**
+ * If true, Ambient shows on the main screen. Only `switchAmbient` changes it, because the host
+ * opens and closes the window and reads the value at launch.
+ */
+export const ambientOn = persisted<boolean>('ambient', false);
+/** The Ambient pages. Each has a grid for open Ambient and one widget for closed Ambient. */
+export const ambientPages = persisted<Page[]>('ambientPages', DEFAULT_AMBIENT_PAGES);
 
 // Keep this after the last `persisted()` of the file, so that it waits for all of them.
 export const settingsReady = allRead();

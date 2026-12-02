@@ -41,7 +41,9 @@
 		...hourOptions[api.settings.hours],
 		minute: '2-digit'
 	});
-	const formatDate = dateFormatter(api.settings.date);
+	const pill = api.surface === 'pill';
+	// The pill has room for one line only, so it shows the time without the date.
+	const formatDate = pill ? undefined : dateFormatter(api.settings.date);
 
 	let now = $state(new Date());
 	api.every(1000, () => (now = new Date()));
@@ -52,7 +54,7 @@
 	const small = (part: Intl.DateTimeFormatPart) => part.type === 'dayPeriod' || !part.value.trim();
 </script>
 
-<div class="clock">
+<div class="clock" class:pill>
 	<time class="time">
 		{#each timeParts as part, i (i)}
 			<span class:period={small(part)}>{part.value}</span>
@@ -81,6 +83,11 @@
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
 		color: var(--primary);
+	}
+
+	/* In the pill, the height sets the size of the time. The pill is much wider than it is high. */
+	.pill .time {
+		font-size: min(50cqh, 20cqw);
 	}
 
 	.period {

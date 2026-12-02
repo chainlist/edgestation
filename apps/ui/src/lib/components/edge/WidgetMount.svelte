@@ -2,6 +2,7 @@
 	import type { LoadingLook } from '#lib/widgets/api/loading.ts';
 	import type { Pause } from '#lib/widgets/api/timers.ts';
 	import { mountWidget } from '#lib/widgets/mount.ts';
+	import type { WidgetSurface } from '#lib/widgets/types.ts';
 	import WidgetLoading from './WidgetLoading.svelte';
 
 	let {
@@ -9,21 +10,25 @@
 		instance,
 		settings,
 		profile,
+		surface = 'card',
 		pause
 	}: {
 		widget: string;
 		instance: string;
 		settings?: Record<string, string>;
 		profile?: string;
+		surface?: WidgetSurface;
 		pause: Pause;
 	} = $props();
 
-	// The settings sync replaces all page objects. These derived values change only when the ids
-	// or the settings text change. Thus an unrelated edit does not mount the widget again.
+	// The settings sync replaces all page objects. These derived values change only when the ids,
+	// the surface or the settings text change. Thus an unrelated edit does not mount the widget
+	// again.
 	const widgetId = $derived(widget);
 	const instanceId = $derived(instance);
 	const settingsJson = $derived(JSON.stringify(settings ?? {}));
 	const profileId = $derived(profile);
+	const shownOn = $derived(surface);
 
 	// Async errors cannot get to <svelte:boundary> on thier own. Keep them, then throw them again
 	// in an effect, because the boundary catches errors from effects.
@@ -49,6 +54,7 @@
 				instanceId,
 				JSON.parse(settingsJson),
 				profileId,
+				shownOn,
 				pause,
 				(error) => (crash = { error }),
 				(look) => (loading = look)

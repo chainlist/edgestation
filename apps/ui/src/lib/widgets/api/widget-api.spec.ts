@@ -13,6 +13,13 @@ vi.mock('../webview/open-webview', async () =>
 vi.mock('@tauri-apps/plugin-http', async () => (await import('./widget-api.mocks')).httpModule());
 vi.mock('#lib/scrollbars.ts', async () => (await import('./widget-api.mocks')).scrollbarsModule());
 
+describe('surface', () => {
+	it('gives the widget the surface that the host passed', () => {
+		expect(setup().api.surface).toBe('card');
+		expect(setup({ surface: 'pill' }).api.surface).toBe('pill');
+	});
+});
+
 describe('webview', () => {
 	const el = {} as HTMLElement;
 

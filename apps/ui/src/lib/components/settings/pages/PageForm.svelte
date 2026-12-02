@@ -2,11 +2,12 @@
 	import { MAX_COLS, MAX_ROWS } from '#lib/layout/grid.ts';
 	import { resizePage } from '#lib/layout/pages.ts';
 	import type { Page } from '#lib/layout/types.ts';
-	import { editPage } from '#lib/state/page-actions.ts';
+	import { getPageSet } from '#lib/state/page-sets.svelte.ts';
 	import NumberField from '#lib/components/settings/controls/NumberField.svelte';
 
 	let { page }: { page: Page } = $props();
 
+	const { editPage } = getPageSet();
 	const edit = (fn: (page: Page) => Page) => editPage(page.id, fn);
 </script>
 

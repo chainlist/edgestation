@@ -3,17 +3,17 @@
 
 	let {
 		art,
-		count,
-		index,
+		count = 1,
+		index = 0,
 		onstep,
 		onrestart
 	}: {
 		art: string | null;
 		/** The number of sessions, and the index of the shown one. */
-		count: number;
-		index: number;
-		/** Shows the next session. */
-		onstep: () => void;
+		count?: number;
+		index?: number;
+		/** Shows the next session. Without it, the art has no step button. */
+		onstep?: () => void;
 		/** Plays the track from the start. Without it, the art has no restart button. */
 		onrestart?: () => void;
 	} = $props();
@@ -24,7 +24,7 @@
 		<Glyph name="note" />
 		{#if art}<img alt="" src={art} />{/if}
 		<!-- With more sessions, a tap on the art shows the next one. The dots tell wich one shows. -->
-		{#if count > 1}
+		{#if onstep && count > 1}
 			<button class="step" aria-label="Next session ({index + 1} of {count})" onclick={onstep}>
 				<span class="dots">
 					{#each { length: count }, i (i)}

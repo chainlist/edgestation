@@ -12,7 +12,8 @@ import type {
 	WidgetApi,
 	WidgetManifest,
 	WidgetPermission,
-	WidgetSettingValues
+	WidgetSettingValues,
+	WidgetSurface
 } from '../types';
 import { PERMISSIONS } from '../permissions';
 import { appIconUrl, widgetUrl } from '../url';
@@ -38,6 +39,7 @@ export function createWidgetApi(
 	manifest: WidgetManifest,
 	settings: WidgetSettingValues,
 	profile: string | undefined,
+	surface: WidgetSurface,
 	scope: Scope,
 	pause: Pause,
 	showLoading: (look: LoadingLook) => void
@@ -83,6 +85,7 @@ export function createWidgetApi(
 		instanceId,
 		manifest,
 		settings: Object.freeze(settings),
+		surface,
 		system: gate('system', () => invoke<SystemInfo>('system_info')),
 		topPrograms: gate('system', (count: number) =>
 			invoke<ProgramUsage[]>('system_top_programs', { count })

@@ -30,7 +30,7 @@ struct Watch {
     /// with F11 or a game that changes mode. Another is a window that closes while the Edge
     /// has the focus.
     changes: Option<(u32, HWINEVENTHOOK)>,
-    /// The last state sent to the Edge window.
+    /// The last state sent to the windows.
     sent: Option<bool>,
 }
 
@@ -56,7 +56,7 @@ fn start(app: AppHandle) {
             changes: None,
             sent: None,
         });
-        // A new page in the Edge window needs the current state, also when it did not change.
+        // A new watching page needs the current state, also when it did not change.
         watch.sent = None;
     });
     focus(unsafe { GetForegroundWindow() });
@@ -122,7 +122,7 @@ fn focus(window: HWND) {
     check();
 }
 
-/// Tells the Edge window wether the target covers its monitor. It sends only a changed state.
+/// Tells the windows wether the target covers its monitor. It sends only a changed state.
 fn check() {
     let update = WATCH.with_borrow_mut(|watch| {
         let watch = watch.as_mut()?;

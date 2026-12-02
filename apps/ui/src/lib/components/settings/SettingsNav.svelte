@@ -1,23 +1,26 @@
 <script lang="ts" module>
 	import Keyboard from '@lucide/svelte/icons/keyboard';
-	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import Monitor from '@lucide/svelte/icons/monitor';
 	import Package from '@lucide/svelte/icons/package';
 	import Palette from '@lucide/svelte/icons/palette';
-	import Puzzle from '@lucide/svelte/icons/puzzle';
 	import Settings from '@lucide/svelte/icons/settings';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import Store from '@lucide/svelte/icons/store';
 	import Users from '@lucide/svelte/icons/users';
+	import { WINDOWS } from '#lib/platform.ts';
+	import { ambientPageSet, edgePageSet } from '#lib/state/page-sets.svelte.ts';
 
+	/**
+	 * One section. No href can be the start of another href, becuase a path matches a section by its
+	 * href prefix (see `settingsTransition`).
+	 */
 	interface NavItem {
+		href: string;
 		label: string;
 		icon: typeof Settings;
-		/** Without it, the item is a heading for the `nested` items that follow it. */
-		href?: string;
-		nested?: boolean;
 	}
 
-	/** The sidebar groups. Browser profiles are in Dashboard because web view widgets use them. */
+	/** The sidebar groups. Browser profiles are in Widgets because web view widgets use them. */
 	const GROUPS: { label: string; sections: NavItem[] }[] = [
 		{
 			label: 'App',
@@ -27,28 +30,37 @@
 			]
 		},
 		{
-			label: 'Dashboard',
+			label: 'Edge',
 			sections: [
-				{ href: '/settings/pages', label: 'Pages', icon: LayoutGrid },
-				{ label: 'Widgets', icon: Puzzle },
-				{ href: '/settings/widgets/marketplace', label: 'Marketplace', icon: Store, nested: true },
-				{ href: '/settings/widgets/installed', label: 'Installed', icon: Package, nested: true },
-				{ href: '/settings/profiles', label: 'Browser profiles', icon: Users }
-			]
-		},
-		{
-			label: 'Screen',
-			sections: [
+				{ href: edgePageSet.href, label: 'Pages', icon: edgePageSet.icon },
 				{ href: '/settings/display', label: 'Display', icon: Monitor },
 				{ href: '/settings/appearance', label: 'Appearance', icon: Palette }
+			]
+		},
+		// Only Windows clips the Ambient window, so the other systems do not offer it.
+		...(WINDOWS
+			? [
+					{
+						label: 'Ambient',
+						sections: [
+							{ href: '/settings/ambient/settings', label: 'Settings', icon: SlidersHorizontal },
+							{ href: ambientPageSet.href, label: 'Pages', icon: ambientPageSet.icon }
+						]
+					}
+				]
+			: []),
+		{
+			label: 'Widgets',
+			sections: [
+				{ href: '/settings/widgets/marketplace', label: 'Marketplace', icon: Store },
+				{ href: '/settings/widgets/installed', label: 'Installed', icon: Package },
+				{ href: '/settings/profiles', label: 'Browser profiles', icon: Users }
 			]
 		}
 	];
 
 	/** The settings sections, in sidebar order. */
-	export const SECTIONS = GROUPS.flatMap((group) => group.sections).filter(
-		(item): item is NavItem & { href: string } => item.href !== undefined
-	);
+	export const SECTIONS = GROUPS.flatMap((group) => group.sections);
 </script>
 
 <script lang="ts">
@@ -85,33 +97,23 @@
 		{#each GROUPS as group (group.label)}
 			<div class="grid gap-1">
 				<p class="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{group.label}</p>
-				{#each group.sections as { href, label, icon: Icon, nested } (href ?? label)}
-					{#if href}
-						<!-- The hover is a lighter tint of the accent. The current section has the
-						     highlight below it, so it gets no hover of its own. A nested icon lines
-						     up with the label of its heading. -->
-						<Button
-							bind:ref={links[href]}
-							{href}
-							variant="ghost"
-							aria-current={href === active?.href ? 'page' : undefined}
-							class={[
-								'relative justify-start',
-								nested && 'pl-8',
-								href === active?.href
-									? 'text-primary hover:bg-transparent hover:text-primary dark:hover:bg-transparent'
-									: 'hover:bg-primary/10 dark:hover:bg-primary/10'
-							]}
-						>
-							<Icon />{label}
-						</Button>
-					{:else}
-						<p
-							class="flex h-9 items-center gap-1.5 px-2.5 text-sm font-medium select-none [&_svg]:size-4"
-						>
-							<Icon />{label}
-						</p>
-					{/if}
+				{#each group.sections as { href, label, icon: Icon } (href)}
+					<!-- The hover is a lighter tint of the accent. The current section has the
+					     highlight below it, so it gets no hover of its own. -->
+					<Button
+						bind:ref={links[href]}
+						{href}
+						variant="ghost"
+						aria-current={href === active?.href ? 'page' : undefined}
+						class={[
+							'relative justify-start',
+							href === active?.href
+								? 'text-primary hover:bg-transparent hover:text-primary dark:hover:bg-transparent'
+								: 'hover:bg-primary/10 dark:hover:bg-primary/10'
+						]}
+					>
+						<Icon />{label}
+					</Button>
 				{/each}
 			</div>
 		{/each}

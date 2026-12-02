@@ -18,13 +18,18 @@ export interface Placement extends Rect {
 	profile?: string;
 }
 
-/** One swipeable page of the Edge display. */
+/** One swipeable page of the Edge display, or of Ambient. */
 export interface Page {
 	id: string;
 	name: string;
 	cols: number;
 	rows: number;
 	items: Placement[];
+	/**
+	 * Ambient pages only. The one widget that closed Ambient shows (`api.surface` is `pill`). Its
+	 * rect is not used. Without it, closed Ambient is empty.
+	 */
+	closed?: Placement;
 }
 
 export type GridSize = Pick<Page, 'cols' | 'rows'>;

@@ -4,8 +4,7 @@
 	import { movePlacements, removePlacement } from '#lib/layout/pages.ts';
 	import { removeIn, updateIn } from '#lib/lists.ts';
 	import type { Page, Placement, Rect } from '#lib/layout/types.ts';
-	import { editPage, editWaiting } from '#lib/state/page-actions.ts';
-	import { waiting } from '#lib/state/waiting.svelte.ts';
+	import { getPageSet } from '#lib/state/page-sets.svelte.ts';
 	import { installed } from '#lib/widgets/installed.svelte.ts';
 	import { hasSettings } from '#lib/widgets/settings.ts';
 	import GridEditorItem from './GridEditorItem.svelte';
@@ -24,6 +23,8 @@
 		/** A move or a resize of a widget started. */
 		ondragstart: () => void;
 	} = $props();
+
+	const { waiting, editPage, editWaiting } = getPageSet();
 
 	// The saved widgets, then the widgets that wait for space (see `waiting`). These come last, so
 	// they show above the widgets that they cover. A widget keeps its element when it gets saved.
