@@ -4,7 +4,8 @@
 	import { page } from '$app/state';
 	import BetaBadge from '#lib/components/BetaBadge.svelte';
 	import GithubIcon from '#lib/components/GithubIcon.svelte';
-	import { REPO_URL } from '#lib/site.ts';
+	import RedditIcon from '#lib/components/RedditIcon.svelte';
+	import { REPO_URL, SUBREDDIT, SUBREDDIT_URL } from '#lib/site.ts';
 	import icon from '#lib/assets/app-icon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -48,6 +49,13 @@
 				<GithubIcon class="size-5" />
 			</a>
 			<a
+				href={SUBREDDIT_URL}
+				class="grid size-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+				aria-label="EdgeStation on Reddit, {SUBREDDIT}"
+			>
+				<RedditIcon class="size-5" />
+			</a>
+			<a
 				href={resolve('/download')}
 				class="inline-flex h-9 items-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:bg-foreground/85"
 			>
@@ -68,10 +76,11 @@
 			<BetaBadge />
 		</a>
 		<p>A widget dashboard for your secondary display.</p>
-		<div class="flex gap-5 sm:ml-auto">
+		<div class="flex flex-wrap gap-x-5 gap-y-2 sm:ml-auto">
 			<a href={resolve('/download')} class="hover:text-foreground">Download</a>
 			<a href={resolve('/changelog')} class="hover:text-foreground">Changelog</a>
 			<a href={REPO_URL} class="hover:text-foreground">GitHub</a>
+			<a href={SUBREDDIT_URL} class="hover:text-foreground">Reddit</a>
 			<a href={resolve('/docs/[...slug]', { slug: '' })} class="hover:text-foreground">
 				Write a widget
 			</a>

@@ -1,5 +1,9 @@
 export const REPO_URL = 'https://github.com/chainlist/edgestation';
 
+/** The subreddit of EdgeStation, where users talk about it. */
+export const SUBREDDIT = 'r/EdgeStationApp';
+export const SUBREDDIT_URL = 'https://www.reddit.com/r/EdgeStationApp/';
+
 /** The app version that the site describes, from apps/desktop/tauri.conf.json. */
 export const VERSION = '0.10.0'; // x-release-please-version
 
