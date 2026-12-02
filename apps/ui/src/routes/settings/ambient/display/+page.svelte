@@ -13,6 +13,7 @@
 	import {
 		ambientAppearance,
 		ambientGlassTone,
+		ambientHideOnFullscreen,
 		ambientOn,
 		ambientShape
 	} from '#lib/state/settings.svelte.ts';
@@ -73,12 +74,24 @@
 	<SettingsGroup title="Main screen">
 		<SettingsRow
 			label="Show Ambient"
-			description="Shows Ambient at the top of the main screen. It hides while another app is full screen."
+			description="Shows Ambient at the top of the main screen."
 			for="{id}-ambient"
 		>
 			<Switch
 				id="{id}-ambient"
 				bind:checked={() => ambientOn.current, (on) => void switchAmbient(on).catch(console.error)}
+			/>
+		</SettingsRow>
+		<SettingsRow
+			label="Hide for full-screen apps"
+			description="Hides Ambient and pauses its widgets while another app is full screen, such as a video or a game. EdgeStation itself never counts."
+			for="{id}-fullscreen"
+		>
+			<Switch
+				id="{id}-fullscreen"
+				bind:checked={
+					() => ambientHideOnFullscreen.current, (on) => (ambientHideOnFullscreen.current = on)
+				}
 			/>
 		</SettingsRow>
 	</SettingsGroup>

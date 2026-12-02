@@ -157,6 +157,11 @@ export const ambientAppearance = persisted<AmbientAppearance>('ambientAppearance
 export const ambientShape = persisted<AmbientShape>('ambientShape', 'notch');
 /** The tone of Ambient as liquid glass. */
 export const ambientGlassTone = persisted<AmbientGlassTone>('ambientGlassTone', 'auto');
+/**
+ * If true, Ambient hides and its widgets pause while another app is full screen. The windows of
+ * EdgeStation never count.
+ */
+export const ambientHideOnFullscreen = persisted<boolean>('ambientHideOnFullscreen', true);
 
 // Keep this after the last `persisted()` of the file, so that it waits for all of them.
 export const settingsReady = allRead();

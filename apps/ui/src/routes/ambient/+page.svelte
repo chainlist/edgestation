@@ -18,6 +18,7 @@
 		ambientAutoTurn,
 		ambientAutoTurnSeconds,
 		ambientGlassTone,
+		ambientHideOnFullscreen,
 		ambientPageDirection,
 		ambientPages,
 		ambientPageTransition,
@@ -116,7 +117,10 @@
 	});
 
 	let open = $state(false);
-	/** True while another app is full screen. Ambient is then hidden. */
+	/**
+	 * True while another app is full screen and the setting hides Ambient for it. Ambient is then
+	 * hidden.
+	 */
 	let hidden = $state(false);
 	/** The state that the last call to `setOpen` asked for. */
 	let wanted = false;
@@ -199,11 +203,24 @@
 		if (!open) clipAmbient(closedRect()).catch(console.error);
 	}
 
-	// While another app is full screen, Ambient hides and its widgets stop. It shows only after
-	// the first clip, so the transparent window never takes the clicks around it.
+	/**
+	 * The first clip of the window. Ambient shows only after it, so the transparent window never
+	 * takes the clicks around it.
+	 */
+	let firstClip: Promise<void> | undefined;
+
+	// While another app is full screen, Ambient hides and its widgets stop, unless the user turned
+	// that off in Settings > Ambient > Display.
 	$effect(() => {
-		const clipped = clipAmbient(closedRect());
-		return watchFullscreenApp((fullscreen) => {
+		firstClip ??= untrack(() => clipAmbient(closedRect()));
+		const clipped = firstClip;
+		const show = (visible: boolean) =>
+			void clipped.then(() => setAmbientVisible(visible)).catch(console.error);
+		if (!ambientHideOnFullscreen.current) {
+			show(true);
+			return;
+		}
+		const stop = watchFullscreenApp((fullscreen) => {
 			hidden = fullscreen;
 			setFrozen(fullscreen);
 			if (fullscreen) {
@@ -211,8 +228,13 @@
 				wanted = open = false;
 				clipAmbient(closedRect()).catch(console.error);
 			}
-			clipped.then(() => setAmbientVisible(!fullscreen)).catch(console.error);
+			show(!fullscreen);
 		});
+		return () => {
+			stop();
+			hidden = false;
+			setFrozen(false);
+		};
 	});
 </script>
 
