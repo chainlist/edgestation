@@ -94,9 +94,16 @@
 				style:translate="0 {highlighted.offsetTop}px"
 			></span>
 		{/if}
-		{#each GROUPS as group (group.label)}
-			<div class="grid gap-1">
-				<p class="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{group.label}</p>
+		{#each GROUPS as group, index (group.label)}
+			<!-- A rule above each group but the first, and a small caps label, so the groups read
+			     apart from their links. No group is positioned: the links keep the grid as their
+			     offset parent, which the highlight relies on. -->
+			<div class={['grid gap-1', index > 0 && 'border-t pt-4']}>
+				<p
+					class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+				>
+					{group.label}
+				</p>
 				{#each group.sections as { href, label, icon: Icon } (href)}
 					<!-- The hover is a lighter tint of the accent. The current section has the
 					     highlight below it, so it gets no hover of its own. -->
