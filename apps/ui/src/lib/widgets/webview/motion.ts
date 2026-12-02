@@ -7,6 +7,11 @@ import type { Cleanup } from '../types';
  * picture slides in their place. After each change, they measure their place again.
  */
 let moving = false;
+/**
+ * False while the pages do not show in full: while Ambient is closed, and while it grows or
+ * shrinks. Native views cannot fade, grow or shrink with Ambient, so they hide then too.
+ */
+let shown = true;
 
 /** A native view, as the carousel drives it. */
 export interface NativeView {
@@ -18,11 +23,18 @@ export interface NativeView {
 const views = new Set<NativeView>();
 let placed: Promise<unknown> = Promise.resolve();
 
-export const isMoving = () => moving;
+export const isMoving = () => moving || !shown;
 
 export function setMoving(value: boolean) {
 	if (value === moving) return;
 	moving = value;
+	layoutChanged();
+}
+
+/** Tells native views if the pages show in full (see `shown`). */
+export function setPagesShown(value: boolean) {
+	if (value === shown) return;
+	shown = value;
 	layoutChanged();
 }
 

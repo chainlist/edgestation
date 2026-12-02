@@ -2,7 +2,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { createWidgetApi } from './widget-api';
 import { createScope } from '../scope';
 import { createPause } from './timers';
-import type { WidgetPermission } from '../types';
+import type { WidgetPermission, WidgetSurface } from '../types';
 import { openWebview } from '../webview/open-webview';
 
 const ALL: WidgetPermission[] = ['system', 'media', 'apps', 'audio', 'fetch', 'webview', 'links'];
@@ -10,8 +10,9 @@ const ALL: WidgetPermission[] = ['system', 'media', 'apps', 'audio', 'fetch', 'w
 /** `permissions` is the list in the manifest. */
 export const setup = ({
 	permissions = ALL,
-	profile
-}: { permissions?: WidgetPermission[]; profile?: string } = {}) => {
+	profile,
+	surface = 'card'
+}: { permissions?: WidgetPermission[]; profile?: string; surface?: WidgetSurface } = {}) => {
 	const fail = vi.fn();
 	const scope = createScope(fail);
 	const pause = createPause(false);
@@ -20,6 +21,7 @@ export const setup = ({
 		{ id: 'test', name: 'Test', permissions },
 		{},
 		profile,
+		surface,
 		scope,
 		pause,
 		vi.fn()

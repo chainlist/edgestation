@@ -1,15 +1,20 @@
 <script lang="ts">
-	import { onNavigate } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import SettingsNav, { SECTIONS } from '#lib/components/settings/SettingsNav.svelte';
 	import TitleBar from '#lib/components/settings/TitleBar.svelte';
 	import { settingsTransition } from '#lib/components/settings/transition.ts';
 	import { overlayScrollbars } from '#lib/scrollbars.ts';
+	import { onSettingsNavigate } from '#lib/tauri/events.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	let main = $state<HTMLElement>();
+
+	// Another window can open a page of the settings while they are open, for example the Edge
+	// after the user turns Ambient on.
+	$effect(() => onSettingsNavigate((path) => void goto(path).catch(console.error)));
 
 	onNavigate(({ from, to, complete }) => {
 		if (!from || !to || !main) return;

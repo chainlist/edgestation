@@ -98,7 +98,7 @@
 </script>
 
 <!-- The widget settings apply only when something shows behind the widgets. -->
-<SettingsGroup title="Edge background">
+<SettingsGroup title="Background">
 	<SettingsRow label="Type" description="What shows behind the Edge's pages.">
 		<SegmentedControl
 			name="Background type"

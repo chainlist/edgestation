@@ -9,6 +9,8 @@ interface Series {
 
 interface Chart {
 	label: string;
+	/** A shorter label, for the one line of closed Ambient. */
+	short: string;
 	format: (value: number) => string;
 	/** Top of the chart. If not set, the top is the highest value shown, but not below `min`. */
 	max?: number;
@@ -30,6 +32,16 @@ const PERIODS: Record<string, string> = {
 	avg15m: ' · 15 min avg'
 };
 const DIRECTIONS: Record<string, string> = { down: 'Download', up: 'Upload', both: 'Internet' };
+/**
+ * In closed Ambient, the arrows tell that the values are speeds, so the label of an average names
+ * only its period. Two speeds leave little room for it.
+ */
+const SHORT_PERIODS: Record<string, string> = {
+	now: 'Net',
+	avg1m: '1 min',
+	avg5m: '5 min',
+	avg15m: '15 min'
+};
 
 /** Returns the chart of a numeric metric. `undefined` for text metrics (Wi-Fi, machine name). */
 export function numeric({
@@ -42,6 +54,7 @@ export function numeric({
 		case 'cpuLoad':
 			return {
 				label: 'CPU load',
+				short: 'CPU',
 				format: percent.format,
 				max: 100,
 				series: [{ read: (r) => r.cpu.load }],
@@ -50,6 +63,7 @@ export function numeric({
 		case 'memory':
 			return {
 				label: 'Memory usage',
+				short: 'Memory',
 				format: percent.format,
 				max: 100,
 				series: [{ read: (r) => (r.memory.used / r.memory.total) * 100 }]
@@ -57,6 +71,7 @@ export function numeric({
 		case 'gpuLoad':
 			return {
 				label: 'GPU load',
+				short: 'GPU',
 				format: percent.format,
 				max: 100,
 				series: [{ read: (r) => r.gpu?.load }]
@@ -64,6 +79,7 @@ export function numeric({
 		case 'gpuTemp':
 			return {
 				label: 'GPU temperature',
+				short: 'GPU temp',
 				format: celsius.format,
 				max: 100,
 				series: [{ read: (r) => r.gpu?.temperature }]
@@ -75,6 +91,7 @@ export function numeric({
 			const series: Record<string, Series[]> = { down: [down], up: [up], both: [down, up] };
 			return {
 				label: DIRECTIONS[direction] + PERIODS[period],
+				short: SHORT_PERIODS[period],
 				format: speed,
 				// No fixed `max`. The minimum top is 100 kb/s (in bytes), so the line of an idle
 				// network stays flat.

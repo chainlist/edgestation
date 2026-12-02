@@ -1,14 +1,34 @@
 import { clampRect, findSpot, isFree } from './grid';
-import type { Page, Placement, Rect } from './types';
-import { newId, removeIn, updateIn } from '#lib/lists.ts';
+import type { GridSize, Page, Placement, Rect } from './types';
+import { newId, removeIn } from '#lib/lists.ts';
 
-export const createPage = (name: string): Page => ({
+/** An empty page with a grid of the `grid` size. */
+export const createPage = (name: string, { cols, rows }: GridSize): Page => ({
 	id: newId(),
 	name,
-	cols: 8,
-	rows: 2,
+	cols,
+	rows,
 	items: []
 });
+
+/** The placements of `page`: its closed widget first, if it has one, then its grid widgets. */
+export const placementsOf = (page: Page) =>
+	page.closed ? [page.closed, ...page.items] : page.items;
+
+/** True if `page` shows widget `widget`, on its grid or as its closed widget. */
+export const showsWidget = (page: Page, widget: string) =>
+	placementsOf(page).some((item) => item.widget === widget);
+
+/** Changes each placment of `page` with `fn`, the closed widget too. */
+const mapPlacements = (page: Page, fn: (item: Placement) => Placement): Page => ({
+	...page,
+	items: page.items.map(fn),
+	...(page.closed && { closed: fn(page.closed) })
+});
+
+/** Changes placement `id` of `page` with `fn`. It can be the closed widget. */
+const updatePlacement = (page: Page, id: string, fn: (item: Placement) => Placement) =>
+	mapPlacements(page, (item) => (item.id === id ? fn(item) : item));
 
 /** Changes the grid size and moves the widgets back inside the grid. */
 export const resizePage = (page: Page, cols: number, rows: number): Page => ({
@@ -54,40 +74,41 @@ export const movePlacements = (page: Page, rects: Record<string, Rect>): Page =>
 	})
 });
 
-export const setPlacementSetting = (page: Page, id: string, key: string, value: string): Page => ({
-	...page,
-	items: updateIn(page.items, id, (item) => ({
-		...item,
-		settings: { ...item.settings, [key]: value }
-	}))
-});
+export const setPlacementSetting = (page: Page, id: string, key: string, value: string) =>
+	updatePlacement(page, id, (item) => ({ ...item, settings: { ...item.settings, [key]: value } }));
 
 /** Sets the profile for the web views of the placement. Use `undefined` for Default. */
-export const setPlacementProfile = (page: Page, id: string, profile: string | undefined): Page => ({
-	...page,
-	items: updateIn(page.items, id, (item) => ({ ...item, profile }))
-});
+export const setPlacementProfile = (page: Page, id: string, profile: string | undefined) =>
+	updatePlacement(page, id, (item) => ({ ...item, profile }));
+
+/**
+ * Sets the widget that closed Ambient shows on `page`, or no widget for `undefined`. A new widget
+ * gets a new placement id, so it starts with its default settings. The same widget again changes
+ * nothing.
+ */
+export function setClosedWidget(page: Page, widget: string | undefined): Page {
+	if (page.closed?.widget === widget) return page;
+	return { ...page, closed: widget ? { id: newId(), widget, x: 0, y: 0, w: 1, h: 1 } : undefined };
+}
 
 /**
  * Finds the placements of `widgets` (web view widgets) that use profile `profile`, or Default for
- * `undefined`. Each comes with its page. The order is page order, then top to bottom and left to
- * rigth.
+ * `undefined`. Each comes with its page. The order is page order, then the closed widget, then top
+ * to bottom and left to rigth.
  */
 export const profileUsers = (pages: Page[], profile: string | undefined, widgets: Set<string>) =>
 	pages.flatMap((page) =>
-		page.items
+		placementsOf({ ...page, items: [...page.items].sort((a, b) => a.y - b.y || a.x - b.x) })
 			.filter((item) => item.profile === profile && widgets.has(item.widget))
-			.sort((a, b) => a.y - b.y || a.x - b.x)
 			.map((item) => ({ page, item }))
 	);
 
 export const leaveProfile = (pages: Page[], profile: string): Page[] =>
-	pages.map((page) => ({
-		...page,
-		items: page.items.map((item) =>
+	pages.map((page) =>
+		mapPlacements(page, (item) =>
 			item.profile === profile ? { ...item, profile: undefined } : item
 		)
-	}));
+	);
 
 export const removePlacement = (page: Page, id: string): Page => ({
 	...page,

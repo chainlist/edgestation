@@ -3,6 +3,7 @@
 	import BuiltInWidgets from '#lib/components/home/BuiltInWidgets.svelte';
 	import CallToAction from '#lib/components/home/CallToAction.svelte';
 	import Developers from '#lib/components/home/Developers.svelte';
+	import Ambient from '#lib/components/home/features/Ambient.svelte';
 	import Appearance from '#lib/components/home/features/Appearance.svelte';
 	import DisplayAndShortcuts from '#lib/components/home/features/DisplayAndShortcuts.svelte';
 	import Mixer from '#lib/components/home/features/Mixer.svelte';
@@ -23,6 +24,7 @@
 
 <div id="features" class="mx-auto max-w-6xl space-y-32 px-4 py-28 sm:px-6">
 	<PagesAndGrid />
+	<Ambient />
 	<WebPages />
 	<Mixer />
 	<Appearance />

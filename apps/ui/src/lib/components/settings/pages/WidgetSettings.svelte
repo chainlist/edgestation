@@ -17,7 +17,7 @@
 	import { setPlacementProfile, setPlacementSetting } from '#lib/layout/pages.ts';
 	import type { Page, Placement } from '#lib/layout/types.ts';
 	import { overlayScrollbars } from '#lib/scrollbars.ts';
-	import { editPage } from '#lib/state/page-actions.ts';
+	import { getPageSet } from '#lib/state/page-sets.svelte.ts';
 	import { profiles } from '#lib/state/settings.svelte.ts';
 	import { installed } from '#lib/widgets/installed.svelte.ts';
 	import { usesWebview } from '#lib/widgets/permissions.ts';
@@ -27,10 +27,13 @@
 	import ChoiceSelect from '#lib/components/settings/controls/ChoiceSelect.svelte';
 
 	/**
-	 * The settings of `item`, in a sheet that comes from the right of the window. The sheet is
-	 * closed while `item` is not set. `onclose` must call `commitSettings` first.
+	 * The settings of `item`, in a sheet that comes from the right of the window. The item can be
+	 * on the grid of `page` or be its closed widget. The sheet is closed while `item` is not set.
+	 * `onclose` must call `commitSettings` first.
 	 */
 	let { page, item, onclose }: { page: Page; item?: Placement; onclose: () => void } = $props();
+
+	const { editPage } = getPageSet();
 
 	/** The choice value of the Default profile, which has no id. Profile ids are hex. */
 	const DEFAULT = 'default';

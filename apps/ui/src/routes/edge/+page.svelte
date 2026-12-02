@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Snowflake from '@lucide/svelte/icons/snowflake';
+	import AmbientIntro from '#lib/components/edge/AmbientIntro.svelte';
 	import BanNotice from '#lib/components/edge/BanNotice.svelte';
+	import CommunityIntro from '#lib/components/edge/CommunityIntro.svelte';
 	import EdgeBackground from '#lib/components/edge/EdgeBackground.svelte';
 	import PageCarousel from '#lib/components/edge/PageCarousel.svelte';
 	import UpdatePrompt from '#lib/components/edge/UpdatePrompt.svelte';
@@ -87,7 +89,7 @@
 		)
 	);
 
-	// A page tab picked in Settings > Pages turns the Edge to that page. It stays there after.
+	// A page tab picked in Settings > Edge > Pages turns the Edge to that page. It stays there after.
 	$effect(() => onShowPageRequest((id) => carousel.show(id)));
 
 	// When another app is full screen, widget timers and animations stop until it leaves full
@@ -156,6 +158,10 @@
 			<Snowflake class="size-5" />Paused
 		</div>
 	{/if}
+	<!-- The cards share a layer, so a later one covers an earlier one: an update or a ban comes
+	     before the introductions. The community card waits for the Ambient card itself. -->
+	<AmbientIntro />
+	<CommunityIntro />
 	<UpdatePrompt />
 	<BanNotice />
 </main>

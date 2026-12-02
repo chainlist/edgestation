@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ProgramUsage, SystemInfo, WidgetApi } from '@edgestation/sdk';
 	import { HISTORY, numeric } from './charts.ts';
+	import { percent } from './format.ts';
 	import LineChart from './LineChart.svelte';
 	import Programs from './Programs.svelte';
 
@@ -10,6 +11,7 @@
 	const { api } = props;
 	const { metric } = api.settings;
 	const chart = numeric(api.settings);
+	const ambient = api.surface === 'ambient';
 
 	/** Readings after the widget mounted, one each second, newest last. */
 	let readings = $state.raw<SystemInfo[]>([]);
@@ -34,7 +36,42 @@
 </script>
 
 <!-- `el` is the size container, so its padding cannot use cqh or cqw. Put the layout in it. -->
-{#if chart}
+{#if ambient}
+	<!-- Closed Ambient: one line with a short label and the value, then a small chart of the last
+	     minute. With top programs, the busiest program takes the place of the chart. Download and
+	     upload together leave no room for it. Wi-Fi network and machine name show their text. -->
+	<div class="closed" class:both={chart && chart.series.length > 1}>
+		{#if chart}
+			<span class="tag">{chart.short}</span>
+			{#each chart.series as series, i}
+				{@const value = history[i].at(-1)}
+				<span class="reading s{i}">
+					{#if series.icon}<span class="icon">{series.icon}</span>{/if}<span
+						class="number"
+						class:unavailable={latest && value == null}
+						>{!latest ? '…' : value == null ? 'Unavailable' : chart.format(value)}</span
+					>
+				</span>
+			{/each}
+			{#if chart.top}
+				{@const busiest = programs[0]}
+				<span class="busiest">
+					{#if busiest}
+						<span class="name">{busiest.name.replace(/\.exe$/i, '')}</span>
+						{percent.format(busiest.cpu)}
+					{/if}
+				</span>
+			{:else if chart.series.length === 1}
+				<div class="spark"><LineChart {history} {max} /></div>
+			{/if}
+		{:else}
+			<span class="tag">{metric === 'wifi' ? 'Wi-Fi' : 'Machine'}</span>
+			<span class="detail">
+				{!latest ? '…' : metric === 'wifi' ? (latest.wifi ?? 'Not connected') : latest.hostname}
+			</span>
+		{/if}
+	</div>
+{:else if chart}
 	<div class="body" class:net={metric === 'net'} class:both={chart.series.length > 1}>
 		<p class="label">{chart.label}</p>
 		<div class="values">
@@ -118,11 +155,11 @@
 	}
 
 	/* Series colors. The chart uses the same colors, so each arrow has the color of its line. */
-	:where(.body) :global(.s0) {
+	:where(.body, .closed) :global(.s0) {
 		color: var(--chart-1);
 	}
 
-	:where(.body) :global(.s1) {
+	:where(.body, .closed) :global(.s1) {
 		color: var(--chart-2);
 	}
 
@@ -145,5 +182,69 @@
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
 		-webkit-box-orient: vertical;
+	}
+
+	/* The height of closed Ambient sets the size of all parts, because it is much wider than it is
+	   high. The label gives way first when the line is full. */
+	.closed {
+		display: flex;
+		align-items: center;
+		gap: 18cqh;
+		height: 100%;
+		padding: 0 30cqh;
+		white-space: nowrap;
+	}
+
+	.tag,
+	.busiest,
+	.detail {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.tag {
+		flex: 0 1 auto;
+		font-size: 30cqh;
+		color: var(--muted-foreground);
+	}
+
+	.reading {
+		flex: none;
+		font-size: 40cqh;
+		font-weight: 600;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.both .reading {
+		font-size: 34cqh;
+	}
+
+	.closed .unavailable {
+		font-size: 0.75em;
+	}
+
+	.spark {
+		flex: 1;
+		min-width: 0;
+		height: 60cqh;
+	}
+
+	.busiest {
+		flex: 1;
+		font-size: 30cqh;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.busiest .name {
+		color: var(--muted-foreground);
+	}
+
+	.detail {
+		flex: 1;
+		font-size: 36cqh;
+		font-weight: 600;
 	}
 </style>

@@ -12,6 +12,16 @@ pub fn see_through<R: Runtime>(_window: &Window<R>, _on: bool) -> tauri::Result<
     Ok(())
 }
 
+/// Ambient is for Windows only. Settings does not offer it here.
+pub fn clip<R: Runtime>(_window: &Window<R>, _: i32, _: i32, _: i32, _: i32) -> tauri::Result<()> {
+    Ok(())
+}
+
+/// Ambient is for Windows only.
+pub fn no_fade_in<R: Runtime>(_window: &tauri::WebviewWindow<R>) -> tauri::Result<()> {
+    Ok(())
+}
+
 /// Runs `place` when `window` maps, or at once if it is mapped. Some window managers (Weston)
 /// ignore the place of a window that is not mapped yet, and choose one themselves.
 pub fn place_again_on_map<R: Runtime>(

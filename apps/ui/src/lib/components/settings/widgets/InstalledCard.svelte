@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { pagesShowing } from '#lib/state/settings.svelte.ts';
+	import { pagesShowing } from '#lib/state/page-sets.svelte.ts';
 	import { marketplace } from '#lib/widgets/marketplace/state.svelte.ts';
 	import type { InstalledWidget } from '#lib/widgets/types.ts';
 	import { installedFacts } from './facts.ts';
@@ -24,7 +24,7 @@
 />
 
 {#snippet pagesAndUninstall()}
-	<PageBadges pages={usedOn} />
+	<PageBadges usage={usedOn} />
 	{#if fromMarketplace}
 		<MarketplaceButtons id={widget.id} removable compact updatable />
 	{/if}

@@ -13,7 +13,11 @@ export function fakeApi() {
 				errors.push(error);
 			}
 		};
-	const api = { instanceId: 'placement-1', guard } as Partial<WidgetApi> as WidgetApi;
+	const api = {
+		instanceId: 'placement-1',
+		surface: 'card',
+		guard
+	} as Partial<WidgetApi> as WidgetApi;
 	return { api, errors };
 }
 

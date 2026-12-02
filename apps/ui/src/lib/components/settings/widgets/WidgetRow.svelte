@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { pagesShowing } from '#lib/state/settings.svelte.ts';
+	import { pagesShowing } from '#lib/state/page-sets.svelte.ts';
 	import { marketplace } from '#lib/widgets/marketplace/state.svelte.ts';
 	import type { InstalledWidget } from '#lib/widgets/types.ts';
 	import { installedFacts, type Fact } from './facts.ts';
@@ -44,7 +44,7 @@
 			<WidgetPermissions {widget} />
 		</FactLine>
 	</div>
-	<PageBadges pages={pagesShowing(widget.id)} class="max-w-44 shrink-0" />
+	<PageBadges usage={pagesShowing(widget.id)} class="max-w-44 shrink-0" />
 	{#if actions}
 		<div class="relative flex shrink-0 items-center gap-2">{@render actions()}</div>
 	{/if}

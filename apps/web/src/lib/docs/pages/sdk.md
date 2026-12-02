@@ -84,6 +84,7 @@ import type { WidgetApi, WidgetProps, SystemInfo } from '@edgestation/sdk';
 | `Cleanup`                                       | `() => void`: what `mount`, `every`, `after`, `webview`, `scrollbars`, `onChange` and `onLevels` may return. |
 | `WidgetManifest`                                | `manifest.json`, as `api.manifest` holds it, with `id`.                                                      |
 | `WidgetPermission`                              | A [permission](/docs/manifest#permissions) that the manifest lists.                                          |
+| `WidgetSurface`                                 | [`api.surface`](/docs/api#surface): `'card'` or `'ambient'`.                                                 |
 | `WidgetSetting`, `SelectSetting`, `TextSetting` | A setting declared in the manifest.                                                                          |
 | `SettingCondition`                              | The `when` or `unless` of a setting: which values show it.                                                   |
 | `SettingSource`                                 | The lists a `select` can add choices from: [`source`](/docs/settings#choices-from-a-list).                   |

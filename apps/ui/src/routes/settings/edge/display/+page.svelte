@@ -2,9 +2,11 @@
 	import BringToFront from '@lucide/svelte/icons/bring-to-front';
 	import ScanEye from '@lucide/svelte/icons/scan-eye';
 	import type { Monitor } from '@tauri-apps/api/window';
+	import BackgroundSettings from '#lib/components/settings/BackgroundSettings.svelte';
 	import ChoiceSelect from '#lib/components/settings/controls/ChoiceSelect.svelte';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
-	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
+	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { display } from '#lib/state/settings.svelte.ts';
 	import { bringEdgeToFront, listMonitors } from '#lib/tauri/edge-window.ts';
@@ -26,9 +28,11 @@
 	]);
 </script>
 
+<!-- How the Edge turns its pages is in Edge > Pages, beside the previews that turn the same way. The
+     theme, which Ambient and this window share, is in App > Appearance. -->
 <PageHeader
-	title="Display"
-	description="The Edge window is made for the Corsair Xeneon Edge and works on any monitor: pick the one it shows on."
+	title="Edge display"
+	description="The Edge window is made for the Corsair Xeneon Edge and works on any monitor."
 >
 	{#snippet actions()}
 		<Button variant="outline" onclick={() => bringEdgeToFront().catch(console.error)}>
@@ -38,10 +42,10 @@
 </PageHeader>
 
 <div class="grid gap-8">
-	<SettingsSection title="Monitor">
-		<div class="flex flex-wrap gap-2">
+	<SettingsGroup title="Screen">
+		<SettingsRow label="Monitor" description="The monitor that the Edge shows on.">
 			<ChoiceSelect
-				class="w-96"
+				class="w-80"
 				{choices}
 				value={display.current.monitor ?? AUTO}
 				onchange={(value) => (display.current = { monitor: value === AUTO ? null : value })}
@@ -49,6 +53,8 @@
 			<Button variant="outline" onclick={() => identifyScreens().catch(console.error)}>
 				<ScanEye />Identify screens
 			</Button>
-		</div>
-	</SettingsSection>
+		</SettingsRow>
+	</SettingsGroup>
+
+	<BackgroundSettings />
 </div>

@@ -1,5 +1,5 @@
-//! The Windows side. Win event hooks on the main thread report the window that comes to the
-//! foreground, and the moves, resizes, hides and closes of the windows of its thread.
+//! The Windows side. Win event hooks on the main thread report when the foreground changes, and
+//! the moves, resizes, hides and closes of the windows of the thread of the window in front.
 
 use std::cell::RefCell;
 
@@ -30,7 +30,7 @@ struct Watch {
     /// with F11 or a game that changes mode. Another is a window that closes while the Edge
     /// has the focus.
     changes: Option<(u32, HWINEVENTHOOK)>,
-    /// The last state sent to the Edge window.
+    /// The last state sent to the windows.
     sent: Option<bool>,
 }
 
@@ -56,7 +56,7 @@ fn start(app: AppHandle) {
             changes: None,
             sent: None,
         });
-        // A new page in the Edge window needs the current state, also when it did not change.
+        // A new watching page needs the current state, also when it did not change.
         watch.sent = None;
     });
     focus(unsafe { GetForegroundWindow() });
@@ -97,7 +97,11 @@ unsafe extern "system" fn on_event(
     _: u32,
 ) {
     if event == EVENT_SYSTEM_FOREGROUND {
-        focus(window);
+        // The event can name a window that never comes to the front. Firefox and its forks send
+        // one for the hidden black window of their full-screen fade, on another thread, while
+        // their own window stays in front. Following it would lose the window that goes full
+        // screen. So the window that is in front now counts.
+        focus(unsafe { GetForegroundWindow() });
     // The thread events also include child windows, the focus and the caret. Only the
     // target window itslef counts.
     } else if object == OBJID_WINDOW.0 && child == CHILDID_SELF as i32 && is_target(window) {
@@ -122,7 +126,7 @@ fn focus(window: HWND) {
     check();
 }
 
-/// Tells the Edge window wether the target covers its monitor. It sends only a changed state.
+/// Tells the windows wether the target covers its monitor. It sends only a changed state.
 fn check() {
     let update = WATCH.with_borrow_mut(|watch| {
         let watch = watch.as_mut()?;
