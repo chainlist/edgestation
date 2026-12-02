@@ -1,5 +1,5 @@
 <!--
-	The liquid glass of Ambient (Settings > Ambient > Settings > Appearance). A canvas under the
+	The liquid glass of Ambient (Settings > Ambient > Display). A canvas under the
 	page draws the glass from pictures of what is behind the window (Rust `backdrop/`), in the shape
 	of `target`, and follows that shape as it grows and shrinks. The glass is smoky with light text,
 	or milky with dark text, and `tone` tells the page which one it shows.

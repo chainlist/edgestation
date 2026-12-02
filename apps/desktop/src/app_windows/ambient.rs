@@ -1,6 +1,6 @@
 //! Ambient: a notch on the top edge of the main screen, or a pill a little below it, black or of
-//! liquid glass. It shows the time, and it opens to show the time and the media. Settings > General
-//! turns it on, and it is off by default.
+//! liquid glass. It shows the time, and it opens to show the time and the media.
+//! Settings > Ambient > Display turns it on, and it is off by default.
 //!
 //! The window has room for open Ambient, and for the gap of the pill and the shadow of the glass,
 //! and stays on top. Like the Edge, it never takes the focus. A region clips it to the shape, so

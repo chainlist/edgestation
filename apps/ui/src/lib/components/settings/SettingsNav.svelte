@@ -1,9 +1,9 @@
 <script lang="ts" module>
 	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Monitor from '@lucide/svelte/icons/monitor';
 	import Package from '@lucide/svelte/icons/package';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Settings from '@lucide/svelte/icons/settings';
-	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import Store from '@lucide/svelte/icons/store';
 	import Users from '@lucide/svelte/icons/users';
 	import { WINDOWS } from '#lib/platform.ts';
@@ -19,21 +19,27 @@
 		icon: typeof Settings;
 	}
 
-	/** The sidebar groups. Browser profiles are in Widgets because web view widgets use them. */
+	/**
+	 * The sidebar groups. A setting goes where its effect shows: App holds what changes every
+	 * window, such as the theme, and each screen holds what changes only that screen. The two
+	 * screens have the same sections: Display (where and how the screen shows) and Pages (its
+	 * pages, and how it turns them). Browser profiles are in Widgets because web view widgets use
+	 * them.
+	 */
 	const GROUPS: { label: string; sections: NavItem[] }[] = [
 		{
 			label: 'App',
 			sections: [
 				{ href: '/settings/general', label: 'General', icon: Settings },
+				{ href: '/settings/appearance', label: 'Appearance', icon: Palette },
 				{ href: '/settings/shortcuts', label: 'Shortcuts', icon: Keyboard }
 			]
 		},
 		{
 			label: 'Edge',
 			sections: [
-				{ href: '/settings/edge/settings', label: 'Settings', icon: SlidersHorizontal },
-				{ href: edgePageSet.href, label: 'Pages', icon: edgePageSet.icon },
-				{ href: '/settings/appearance', label: 'Appearance', icon: Palette }
+				{ href: '/settings/edge/display', label: 'Display', icon: Monitor },
+				{ href: edgePageSet.href, label: 'Pages', icon: edgePageSet.icon }
 			]
 		},
 		// Only Windows clips the Ambient window, so the other systems do not offer it.
@@ -42,7 +48,7 @@
 					{
 						label: 'Ambient',
 						sections: [
-							{ href: '/settings/ambient/settings', label: 'Settings', icon: SlidersHorizontal },
+							{ href: '/settings/ambient/display', label: 'Display', icon: Monitor },
 							{ href: ambientPageSet.href, label: 'Pages', icon: ambientPageSet.icon }
 						]
 					}

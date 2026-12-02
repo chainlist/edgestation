@@ -2,13 +2,13 @@
 	import BringToFront from '@lucide/svelte/icons/bring-to-front';
 	import ScanEye from '@lucide/svelte/icons/scan-eye';
 	import type { Monitor } from '@tauri-apps/api/window';
+	import BackgroundSettings from '#lib/components/settings/BackgroundSettings.svelte';
 	import ChoiceSelect from '#lib/components/settings/controls/ChoiceSelect.svelte';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
-	import PageTurningSettings from '#lib/components/settings/PageTurningSettings.svelte';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { display, pageDirection, pageTransition } from '#lib/state/settings.svelte.ts';
+	import { display } from '#lib/state/settings.svelte.ts';
 	import { bringEdgeToFront, listMonitors } from '#lib/tauri/edge-window.ts';
 	import { identifyScreens, prepareIdentify } from '#lib/tauri/identify.ts';
 
@@ -28,8 +28,10 @@
 	]);
 </script>
 
+<!-- How the Edge turns its pages is in Edge > Pages, beside the previews that turn the same way. The
+     theme, which Ambient and this window share, is in App > Appearance. -->
 <PageHeader
-	title="Edge"
+	title="Edge display"
 	description="The Edge window is made for the Corsair Xeneon Edge and works on any monitor."
 >
 	{#snippet actions()}
@@ -40,7 +42,7 @@
 </PageHeader>
 
 <div class="grid gap-8">
-	<SettingsGroup title="Display">
+	<SettingsGroup title="Screen">
 		<SettingsRow label="Monitor" description="The monitor that the Edge shows on.">
 			<ChoiceSelect
 				class="w-80"
@@ -54,6 +56,5 @@
 		</SettingsRow>
 	</SettingsGroup>
 
-	<!-- How the Edge turns pages. The previews in Edge > Pages turn the same way. -->
-	<PageTurningSettings screen="the Edge" direction={pageDirection} transition={pageTransition} />
+	<BackgroundSettings />
 </div>

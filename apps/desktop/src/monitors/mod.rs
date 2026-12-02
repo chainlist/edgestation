@@ -1,6 +1,6 @@
-//! The names of the monitors, as the Edge settings show and save them. On Linux, Tauri names
-//! a monitor after its model, so two monitors of one model have the same name. There, the name
-//! also has the connector of the monitor, for example `XENEON EDGE (DP-2)`.
+//! The names of the monitors, as Settings > Edge > Display shows and saves them. On Linux, Tauri
+//! names a monitor after its model, so two monitors of one model have the same name. There, the
+//! name also has the connector of the monitor, for example `XENEON EDGE (DP-2)`.
 
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(target_os = "linux", path = "linux.rs")]

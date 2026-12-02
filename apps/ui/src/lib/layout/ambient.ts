@@ -12,7 +12,7 @@ export const AMBIENT = {
 	/** The space around the widgets of an open page, and between them (see GridPage). */
 	gap: 12,
 	/**
-	 * The pill shape (Settings > Ambient > Settings > Appearance) does not hang from the top edge:
+	 * The pill shape (Settings > Ambient > Display) does not hang from the top edge:
 	 * it floats `gap` below it, with no inward curves, and closed it is round at both ends. Open, it
 	 * keeps the size and the corners of open Ambient.
 	 */

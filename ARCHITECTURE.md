@@ -4,7 +4,7 @@ How EdgeStation is put together, for those who work on the app. To set it up, ru
 
 In the app and in this repository, "the Edge" means the display the dashboard is on: a Xeneon Edge, or whichever other display it was given.
 
-- **Edge window**: always open, full screen on the Edge (the first secondary display, unless another monitor is picked in Settings → Edge → Settings). Shows swipeable pages, each a grid of widgets.
+- **Edge window**: always open, full screen on the Edge (the first secondary display, unless another monitor is picked in Settings → Edge → Display). Shows swipeable pages, each a grid of widgets.
 - **Settings window**: opened from the tray icon (left click, or right click → Settings), or by starting EdgeStation again, since only one runs. Created on demand and destroyed on close, so it costs nothing while unused.
 
 Widgets are plain HTML/JS modules loaded at runtime from a folder, like Obsidian plugins. The built-in ones are written in Svelte and compiled to such a module. See [widgets/README.md](widgets/README.md) to write one.

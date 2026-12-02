@@ -2,7 +2,7 @@
 //! so CSS has nothing to blur there. The Ambient page draws the glass itself with WebGL
 //! (`lib/glass/` of the UI), from pictures of the screen behind its window that this module sends.
 //! The system leaves Ambient out of these pictures, so the glass never shows itself. Settings >
-//! Ambient > Settings picks the glass. Only Windows has Ambient, so the other sides do nothing.
+//! Ambient > Display picks the glass. Only Windows has Ambient, so the other sides do nothing.
 //!
 //! A picture is its width and height (u32, little-endian), then its BGRA pixels, top row first,
 //! at half a pixel for each CSS pixel. The glass blurs it anyway. The capture reads the screen

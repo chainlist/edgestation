@@ -4,23 +4,16 @@
 	import RectangleHorizontal from '@lucide/svelte/icons/rectangle-horizontal';
 	import Sun from '@lucide/svelte/icons/sun';
 	import SunMoon from '@lucide/svelte/icons/sun-moon';
-	import { cubicOut } from 'svelte/easing';
-	import { prefersReducedMotion } from 'svelte/motion';
-	import { slide } from 'svelte/transition';
 	import SegmentedControl from '#lib/components/settings/controls/SegmentedControl.svelte';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
-	import PageTurningSettings from '#lib/components/settings/PageTurningSettings.svelte';
+	import { reveal } from '#lib/components/settings/reveal.ts';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import {
 		ambientAppearance,
-		ambientAutoTurn,
-		ambientAutoTurnSeconds,
 		ambientGlassTone,
 		ambientOn,
-		ambientPageDirection,
-		ambientPageTransition,
 		ambientShape
 	} from '#lib/state/settings.svelte.ts';
 	import { switchAmbient } from '#lib/tauri/ambient.ts';
@@ -42,27 +35,6 @@
 		{ tone: 'dark', label: 'Dark', icon: Moon },
 		{ tone: 'light', label: 'Light', icon: Sun }
 	] as const;
-
-	/** How long closed Ambient shows a page before it turns to the next, in seconds. */
-	const INTERVALS = [
-		{ seconds: 5, label: '5 s' },
-		{ seconds: 10, label: '10 s' },
-		{ seconds: 30, label: '30 s' },
-		{ seconds: 60, label: '1 min' },
-		{ seconds: 300, label: '5 min' }
-	] as const;
-
-	/**
-	 * A row that comes with a setting opens like a drawer and fades in, and goes the same way. The
-	 * line above it grows and shrinks with it.
-	 */
-	function reveal(node: Element) {
-		const drawer = slide(node, {
-			duration: prefersReducedMotion.current ? 0 : 250,
-			easing: cubicOut
-		});
-		return { ...drawer, css: (t: number, u: number) => `${drawer.css?.(t, u) ?? ''};opacity:${t}` };
-	}
 </script>
 
 <!-- The two shapes under the top edge of the screen, drawn like the Lucide icons beside them. -->
@@ -87,11 +59,13 @@
 
 {#snippet glassNote()}
 	Liquid glass is a tryout. It reads the screen behind Ambient, so while it is on, Ambient does not
-	show in screenshots, recordings or screen sharing.
+	show in screenshots, recordings or screen sharing. The accent color and the corner radius come
+	from App > Appearance.
 {/snippet}
 
+<!-- How Ambient turns its pages is in Ambient > Pages, beside the previews that turn the same way. -->
 <PageHeader
-	title="Ambient"
+	title="Ambient display"
 	description="A notch or a pill at the top of the main screen. Closed, it shows one widget. Rest the pointer on it to open it and see a page of widgets."
 />
 
@@ -108,35 +82,7 @@
 			/>
 		</SettingsRow>
 	</SettingsGroup>
-	<PageTurningSettings
-		screen="Ambient"
-		direction={ambientPageDirection}
-		transition={ambientPageTransition}
-		note="Closed, Ambient turns its widget the same way. The Edge has its own settings for this."
-	>
-		<SettingsRow
-			label="Turn automatically"
-			description="Closed, Ambient goes to the next page on its own. After the last page, it starts again at the first."
-			for="{id}-auto-turn"
-		>
-			<Switch id="{id}-auto-turn" bind:checked={ambientAutoTurn.current} />
-		</SettingsRow>
-		{#if ambientAutoTurn.current}
-			<div transition:reveal>
-				<SettingsRow label="Show each page for" description="The time before the next page.">
-					<SegmentedControl
-						name="Time on each page"
-						items={INTERVALS}
-						selected={(i) => i.seconds === ambientAutoTurnSeconds.current}
-						onpick={(i) => (ambientAutoTurnSeconds.current = i.seconds)}
-					>
-						{#snippet label(i)}{i.label}{/snippet}
-					</SegmentedControl>
-				</SettingsRow>
-			</div>
-		{/if}
-	</PageTurningSettings>
-	<SettingsGroup title="Appearance" note={glassNote}>
+	<SettingsGroup title="Shape and material" note={glassNote}>
 		<SettingsRow
 			label="Shape"
 			description="A notch hangs from the top edge of the screen. A pill floats a little below it."

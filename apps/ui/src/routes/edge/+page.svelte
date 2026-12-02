@@ -87,7 +87,7 @@
 		)
 	);
 
-	// A page tab picked in Settings > Pages turns the Edge to that page. It stays there after.
+	// A page tab picked in Settings > Edge > Pages turns the Edge to that page. It stays there after.
 	$effect(() => onShowPageRequest((id) => carousel.show(id)));
 
 	// When another app is full screen, widget timers and animations stop until it leaves full
