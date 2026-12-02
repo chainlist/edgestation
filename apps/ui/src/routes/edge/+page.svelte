@@ -2,6 +2,7 @@
 	import Snowflake from '@lucide/svelte/icons/snowflake';
 	import AmbientIntro from '#lib/components/edge/AmbientIntro.svelte';
 	import BanNotice from '#lib/components/edge/BanNotice.svelte';
+	import CommunityIntro from '#lib/components/edge/CommunityIntro.svelte';
 	import EdgeBackground from '#lib/components/edge/EdgeBackground.svelte';
 	import PageCarousel from '#lib/components/edge/PageCarousel.svelte';
 	import UpdatePrompt from '#lib/components/edge/UpdatePrompt.svelte';
@@ -158,8 +159,9 @@
 		</div>
 	{/if}
 	<!-- The cards share a layer, so a later one covers an earlier one: an update or a ban comes
-	     before the introduction of Ambient. -->
+	     before the introductions. The community card waits for the Ambient card itself. -->
 	<AmbientIntro />
+	<CommunityIntro />
 	<UpdatePrompt />
 	<BanNotice />
 </main>

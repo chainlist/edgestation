@@ -1,13 +1,21 @@
 <!--
 	Introduces Ambient on the Edge, once. Ambient is off by default and shows on the main screen, so
 	a user who updates would not come across it. The card shows only on Windows, where Ambient runs,
-	and not once the user has met Ambient (`ambientIntroduced`).
+	and not once the user has met Ambient (`ambientIntroduced`). The card that introduces the
+	community waits for this one (see CommunityIntro).
 -->
+<script module lang="ts">
+	import { WINDOWS } from '#lib/platform.ts';
+	import { ambientIntroduced, ambientOn } from '#lib/state/settings.svelte.ts';
+
+	/** If true, the card shows. Reactive in a `$derived` or an effect. */
+	export const ambientIntroShows = () =>
+		WINDOWS && !ambientIntroduced.current && !ambientOn.current;
+</script>
+
 <script lang="ts">
 	import AmbientScreen from '#lib/components/settings/pages/AmbientScreen.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { WINDOWS } from '#lib/platform.ts';
-	import { ambientIntroduced, ambientOn } from '#lib/state/settings.svelte.ts';
 	import { switchAmbient } from '#lib/tauri/ambient.ts';
 	import { openSettings } from '#lib/tauri/settings-window.ts';
 	import { overlay } from '#lib/widgets/webview/motion.ts';
@@ -33,7 +41,7 @@
 
 	// The settings are read before the first render (see routes/+layout.ts), so the card does not
 	// flash for a user who has met Ambient.
-	const shows = $derived(WINDOWS && !ambientIntroduced.current && !ambientOn.current);
+	const shows = $derived(ambientIntroShows());
 
 	// The copy of closed Ambient shows the time, as the first Ambient page does by default.
 	const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });

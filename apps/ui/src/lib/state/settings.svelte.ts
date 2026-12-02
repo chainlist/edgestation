@@ -170,6 +170,11 @@ export const ambientHideOnFullscreen = persisted<boolean>('ambientHideOnFullscre
  * turned Ambient on. The card does not show again (see AmbientIntro).
  */
 export const ambientIntroduced = persisted<boolean>('ambientIntroduced', false);
+/**
+ * If true, the user has met the community: they answered the card that introduces the subreddit
+ * of EdgeStation on the Edge. The card does not show again (see CommunityIntro).
+ */
+export const communityIntroduced = persisted<boolean>('communityIntroduced', false);
 
 // Keep this after the last `persisted()` of the file, so that it waits for all of them.
 export const settingsReady = allRead();
