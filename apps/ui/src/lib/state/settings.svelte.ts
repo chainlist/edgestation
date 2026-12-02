@@ -151,8 +151,11 @@ export const ambientPageTransition = persisted<PageTransition>('ambientPageTrans
 export const ambientAutoTurn = persisted<boolean>('ambientAutoTurn', false);
 /** The time in seconds that closed Ambient shows a page before it turns to the next. */
 export const ambientAutoTurnSeconds = persisted<number>('ambientAutoTurnSeconds', 10);
-/** What Ambient is made of. */
-export const ambientAppearance = persisted<AmbientAppearance>('ambientAppearance', 'plain');
+/**
+ * What Ambient is made of. Liquid glass by default. Where the web view cannot draw the glass,
+ * Ambient is plain (see the Ambient page).
+ */
+export const ambientAppearance = persisted<AmbientAppearance>('ambientAppearance', 'glass');
 /** The shape of Ambient, whatever it is made of. */
 export const ambientShape = persisted<AmbientShape>('ambientShape', 'notch');
 /** The tone of Ambient as liquid glass. */
