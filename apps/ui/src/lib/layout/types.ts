@@ -26,7 +26,7 @@ export interface Page {
 	rows: number;
 	items: Placement[];
 	/**
-	 * Ambient pages only. The one widget that closed Ambient shows (`api.surface` is `pill`). Its
+	 * Ambient pages only. The one widget that closed Ambient shows (`api.surface` is `ambient`). Its
 	 * rect is not used. Without it, closed Ambient is empty.
 	 */
 	closed?: Placement;

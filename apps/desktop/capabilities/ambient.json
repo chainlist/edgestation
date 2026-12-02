@@ -1,7 +1,21 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "ambient",
-	"description": "Permissions of Ambient: reading the theme and its widget data. It shows, hides and clips itself through app commands.",
+	"description": "Permissions of Ambient: the same as the Edge (default and edge capabilities), so its widgets can do all they do on the Edge, such as api.fetch to any http or https URL and the writes of api.storage. It shows, hides and clips itself through app commands.",
 	"windows": ["ambient"],
-	"permissions": ["core:default", "store:allow-load", "store:allow-get"]
+	"permissions": [
+		"core:default",
+		"core:webview:allow-set-webview-background-color",
+		"core:window:allow-set-always-on-top",
+		"core:window:allow-set-background-color",
+		"store:default",
+		"updater:default",
+		"core:window:allow-show",
+		"global-shortcut:allow-register",
+		"global-shortcut:allow-unregister-all",
+		{
+			"identifier": "http:default",
+			"allow": [{ "url": "http://*:*" }, { "url": "https://*:*" }]
+		}
+	]
 }

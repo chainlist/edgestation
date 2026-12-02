@@ -3,8 +3,9 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import type { BannedWidget } from '#lib/widgets/types.ts';
 
 const EDGE = 'edge';
-const RELOAD = 'edge:reload';
-const SHOW_PAGE = 'edge:show-page';
+const AMBIENT = 'ambient';
+const RELOAD = 'widgets:reload';
+const SHOW_PAGE = 'pages:show';
 
 /**
  * Returns the function that stops the listener of `listening`. Tauri starts a listener
@@ -15,17 +16,34 @@ export const cleanupOf =
 	() =>
 		void listening.then((off) => off?.());
 
-/** Asks the Edge window to reload, for example after a change to widget files on disk. */
-export const reloadEdge = () => emitTo(EDGE, RELOAD);
+/**
+ * Asks the windows that show widgets, the Edge and Ambient, to reload, for example after a change
+ * to widget files on disk. Ambient has no window while it is off, and then nothing gets the event.
+ */
+export const reloadWidgetWindows = async () => {
+	await Promise.all([EDGE, AMBIENT].map((label) => emitTo(label, RELOAD)));
+};
 
-/** Recieves `reloadEdge` in the Edge window. Returns the function that stops the listener. */
+/**
+ * Receives `reloadWidgetWindows` in the Edge or the Ambient window. Returns the function that stops
+ * the listener.
+ */
 export const onReloadRequest = (fn: () => void) =>
 	cleanupOf(getCurrentWebviewWindow().listen(RELOAD, fn));
 
 /** Asks the Edge window to turn to the page `id`, for example the page tab picked in Settings. */
 export const showPageOnEdge = (id: string) => emitTo(EDGE, SHOW_PAGE, id);
 
-/** Receives `showPageOnEdge` in the Edge window. Returns the function that stops the listener. */
+/**
+ * Asks Ambient to turn to its page `id`, as `showPageOnEdge` does for the Edge. Ambient has no
+ * window while it is off, and then nothing gets the event.
+ */
+export const showPageOnAmbient = (id: string) => emitTo(AMBIENT, SHOW_PAGE, id);
+
+/**
+ * Receives `showPageOnEdge` in the Edge window, or `showPageOnAmbient` in the Ambient window.
+ * Returns the function that stops the listener.
+ */
 export const onShowPageRequest = (fn: (id: string) => void) =>
 	cleanupOf(getCurrentWebviewWindow().listen<string>(SHOW_PAGE, (event) => fn(event.payload)));
 

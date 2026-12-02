@@ -4,9 +4,11 @@
 	import type { Monitor } from '@tauri-apps/api/window';
 	import ChoiceSelect from '#lib/components/settings/controls/ChoiceSelect.svelte';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
-	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import PageTurningSettings from '#lib/components/settings/PageTurningSettings.svelte';
+	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
+	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { display } from '#lib/state/settings.svelte.ts';
+	import { display, pageDirection, pageTransition } from '#lib/state/settings.svelte.ts';
 	import { bringEdgeToFront, listMonitors } from '#lib/tauri/edge-window.ts';
 	import { identifyScreens, prepareIdentify } from '#lib/tauri/identify.ts';
 
@@ -27,8 +29,8 @@
 </script>
 
 <PageHeader
-	title="Display"
-	description="The Edge window is made for the Corsair Xeneon Edge and works on any monitor: pick the one it shows on."
+	title="Edge"
+	description="The Edge window is made for the Corsair Xeneon Edge and works on any monitor."
 >
 	{#snippet actions()}
 		<Button variant="outline" onclick={() => bringEdgeToFront().catch(console.error)}>
@@ -38,10 +40,10 @@
 </PageHeader>
 
 <div class="grid gap-8">
-	<SettingsSection title="Monitor">
-		<div class="flex flex-wrap gap-2">
+	<SettingsGroup title="Display">
+		<SettingsRow label="Monitor" description="The monitor that the Edge shows on.">
 			<ChoiceSelect
-				class="w-96"
+				class="w-80"
 				{choices}
 				value={display.current.monitor ?? AUTO}
 				onchange={(value) => (display.current = { monitor: value === AUTO ? null : value })}
@@ -49,6 +51,9 @@
 			<Button variant="outline" onclick={() => identifyScreens().catch(console.error)}>
 				<ScanEye />Identify screens
 			</Button>
-		</div>
-	</SettingsSection>
+		</SettingsRow>
+	</SettingsGroup>
+
+	<!-- How the Edge turns pages. The previews in Edge > Pages turn the same way. -->
+	<PageTurningSettings screen="the Edge" direction={pageDirection} transition={pageTransition} />
 </div>

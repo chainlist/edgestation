@@ -2,7 +2,7 @@
 //! and size that the display settings use for that monitor. Each box is a seperate window. It
 //! stays on top, lets clicks through and never takes the focus, so the settings window keeps it.
 //! Windows needs about half a second to start a new web view. Thus the app makes the boxes,
-//! hidden and drawn, while the Display settings are open, and a click only shows them.
+//! hidden and drawn, while the Edge settings are open, and a click only shows them.
 
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(target_os = "linux", path = "linux.rs")]
@@ -68,7 +68,7 @@ pub async fn identify_screens<R: Runtime>(app: AppHandle<R>) -> tauri::Result<()
     Ok(())
 }
 
-/// Destroys the boxes when the Display settings close.
+/// Destroys the boxes when the Edge settings close.
 #[tauri::command]
 pub async fn identify_release<R: Runtime>(app: AppHandle<R>) {
     release(&app);

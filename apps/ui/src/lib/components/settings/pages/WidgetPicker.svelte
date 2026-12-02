@@ -27,7 +27,7 @@
 		children
 	}: {
 		open?: boolean;
-		/** Lists only the widgets that can show there. The pill needs `ambient` in the manifest. */
+		/** Lists only the widgets that can show there. Closed Ambient needs `ambient` in the manifest. */
 		surface?: WidgetSurface;
 		/** The look of the button that opens the sheet. `children` is the content of the button. */
 		variant?: ButtonVariant;

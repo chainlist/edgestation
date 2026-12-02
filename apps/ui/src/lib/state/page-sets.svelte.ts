@@ -6,12 +6,14 @@ import { AMBIENT } from '#lib/layout/ambient.ts';
 import { showsWidget } from '#lib/layout/pages.ts';
 import type { GridSize, Page, Placement } from '#lib/layout/types.ts';
 import { WINDOWS } from '#lib/platform.ts';
-import { showPageOnEdge } from '#lib/tauri/events.ts';
+import { showPageOnAmbient, showPageOnEdge } from '#lib/tauri/events.ts';
 import { edgeScreen } from './edge-screen.svelte';
 import { pageActions, type PageActions } from './page-actions';
 import type { Persisted } from './persisted.svelte';
 import {
+	ambientPageDirection,
 	ambientPages,
+	ambientPageTransition,
 	pageDirection,
 	pages,
 	pageTransition,
@@ -55,8 +57,8 @@ export interface PageSet extends PageActions {
 	 * and Settings draws the pages in copies of Ambient, open and closed.
 	 */
 	closed: boolean;
-	/** Turns the screen to page `id` when the user picks its tab. */
-	show?: (id: string) => void;
+	/** Turns the screen to page `id` when the user picks its tab, so the user sees it there. */
+	show: (id: string) => void;
 }
 
 function pageSet(config: Omit<PageSet, keyof PageActions | 'waiting' | 'shown'>): PageSet {
@@ -75,7 +77,6 @@ export const edgePageSet = pageSet({
 	direction: pageDirection,
 	transition: pageTransition,
 	closed: false,
-	// The Edge turns to the page too, so the user sees it there.
 	show: (id) => void showPageOnEdge(id).catch(console.error)
 });
 
@@ -86,10 +87,11 @@ export const ambientPageSet = pageSet({
 	pages: ambientPages,
 	grid: NEW_AMBIENT_GRID,
 	screen: { aspect: AMBIENT.open.width / AMBIENT.open.height },
-	// Ambient has no setting for this. Its preview slides sidways.
-	direction: { current: 'horizontal' },
-	transition: { current: 'slide' },
-	closed: true
+	direction: ambientPageDirection,
+	transition: ambientPageTransition,
+	closed: true,
+	// Closed, Ambient shows the closed widget of the page.
+	show: (id) => void showPageOnAmbient(id).catch(console.error)
 });
 
 /** The page sets that Settings shows. Only Windows has Ambient. */

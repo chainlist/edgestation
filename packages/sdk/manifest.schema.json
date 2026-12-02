@@ -45,7 +45,7 @@
 		},
 		"ambient": {
 			"type": "boolean",
-			"description": "true when the widget has a layout for closed Ambient (api.surface is pill), a black bar of about 200 x 38 px. Only these widgets can be picked for closed Ambient. Every widget can show as a card."
+			"description": "true when the widget has a layout for closed Ambient (api.surface is ambient), about 200 x 38 px with room for one line. Only these widgets can be picked for closed Ambient. Every widget can show as a card."
 		},
 		"permissions": {
 			"type": "array",

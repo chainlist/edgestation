@@ -1,8 +1,11 @@
-//! Ambient: a black notch on the top edge of the main screen. It shows the time, and it opens to
-//! show the time and the media. Settings > General turns it on, and it is off by default.
+//! Ambient: a notch on the top edge of the main screen, or a pill a little below it, black or of
+//! liquid glass. It shows the time, and it opens to show the time and the media. Settings > General
+//! turns it on, and it is off by default.
 //!
-//! The window has the size of open Ambient and stays on top. Like the Edge, it never takes the
-//! focus. A region clips it to the shape, so the clicks around Ambient go to the windows below.
+//! The window has room for open Ambient, and for the gap of the pill and the shadow of the glass,
+//! and stays on top. Like the Edge, it never takes the focus. A region clips it to the shape, so
+//! the clicks around Ambient go to the windows below. Liquid glass gets the picture behind the
+//! window from `backdrop`.
 
 use tauri::{
     AppHandle, LogicalSize, Manager, PhysicalPosition, Runtime, WebviewUrl, WebviewWindowBuilder,
@@ -11,12 +14,15 @@ use tauri::{
 use tauri_plugin_store::StoreExt;
 
 use super::{native, set_visible};
+use crate::backdrop;
 
 const LABEL: &str = "ambient";
 /// The key in `settings.json`. Settings reads it as `ambientOn`.
 const KEY: &str = "ambient";
-/// The size of the window, wich is the size of open Ambient, in logical pixels.
-const SIZE: LogicalSize<f64> = LogicalSize::new(600.0, 170.0);
+/// The size of the window in logical pixels: open Ambient and its curves (600 x 170), and the room
+/// that liquid glass needs for its gap and its shadow around them (`AMBIENT` of
+/// `layout/ambient.ts`).
+const SIZE: LogicalSize<f64> = LogicalSize::new(640.0, 210.0);
 
 /// Creates Ambient at launch if the user turned it on.
 pub fn open_if_on<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
@@ -49,7 +55,7 @@ pub fn ambient_visible<R: Runtime>(window: Window<R>, visible: bool) -> tauri::R
 }
 
 /// Clips the calling window (Ambient) to a rectangle in logical pixels. The window draws and
-/// takes the pointer only there.
+/// takes the pointer only there. Liquid glass reads the screen only behind that part.
 #[tauri::command]
 pub fn ambient_clip<R: Runtime>(
     window: Window<R>,
@@ -60,7 +66,9 @@ pub fn ambient_clip<R: Runtime>(
 ) -> tauri::Result<()> {
     let scale = window.scale_factor()?;
     let px = |value: f64| (value * scale).round() as i32;
-    native::clip(&window, px(x), px(y), px(x + width), px(y + height))
+    let (left, top, right, bottom) = (px(x), px(y), px(x + width), px(y + height));
+    backdrop::set_shown(left, top, right, bottom);
+    native::clip(&window, left, top, right, bottom)
 }
 
 /// Creates the hidden Ambient window at the top center of the main screen. The page shows it when

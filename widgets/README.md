@@ -120,7 +120,7 @@ The API is intentionally small for now; it will grow.
 | `instanceId`                 | Id of this placement. Two copies of a widget get different ids.                                                                                                            |
 | `manifest`                   | The widget's manifest, with `id` set.                                                                                                                                      |
 | `settings`                   | This placement's setting values, by key (see Settings above).                                                                                                              |
-| `surface`                    | Where this placement shows: `'card'` in a grid (Edge pages, open Ambient) or `'pill'` in closed Ambient, a black bar about 200 x 38 CSS px that gets no clicks.            |
+| `surface`                    | Where this placement shows: `'card'` in a grid (Edge pages, open Ambient) or `'ambient'` in closed Ambient, a notch or pill about 200 x 38 CSS px that gets no clicks.     |
 | `system()`                   | Promise of the machine's performance (see below).                                                                                                                          |
 | `topPrograms(n)`             | Promise of the `n` programs using the most CPU (see below).                                                                                                                |
 | `media`                      | What is playing and its playback controls (see below).                                                                                                                     |

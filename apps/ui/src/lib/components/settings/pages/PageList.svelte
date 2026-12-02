@@ -8,7 +8,7 @@
 	import { flip } from 'svelte/animate';
 	import { quintOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
-	import type { TransitionConfig } from 'svelte/transition';
+	import { turnPage } from '#lib/components/edge/turn-page.ts';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
 	import { tabGlide } from '#lib/components/settings/tab-glide.svelte.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -30,21 +30,17 @@
 	const shown = $derived(pages.find((p) => p.id === set.shown.id) ?? pages[0]);
 	const index = $derived(pages.indexOf(shown));
 
-	/**
-	 * The time for the preview to turn to another page, as on the screen, and the space between two
-	 * pages when they pass.
-	 */
-	const TURN_MS = 250;
+	/** The space between two previews when they pass. */
 	const TURN_GAP_PX = 24;
 
 	/** The side of the open page: 1 if it is after the page that was open before, -1 if before. */
-	let turn = $state(1);
+	let side = $state(1);
 
-	/** Opens the tab of page `id`, and shows the page on its screen if the set can. */
+	/** Opens the tab of page `id`, and turns its screen to the page. */
 	function open(id: string) {
-		turn = Math.sign(pages.findIndex((p) => p.id === id) - index) || 1;
+		side = Math.sign(pages.findIndex((p) => p.id === id) - index) || 1;
 		set.shown.id = id;
-		set.show?.(id);
+		set.show(id);
 	}
 
 	/** Deletes the page `id` and opens the tab that takes its place. */
@@ -53,39 +49,17 @@
 		set.removePage(id);
 		// The next page takes its place. After the last page, the page before it takes its place.
 		const left = set.pages.current;
-		turn = i < left.length ? 1 : -1;
+		side = i < left.length ? 1 : -1;
 		set.shown.id = left[Math.min(i, left.length - 1)]?.id;
 	}
 
-	/**
-	 * Turns the preview to another page as the screen does (see its page transition). In slide
-	 * mode, the open page slides in along the swipe axis from `side` (1 is after, -1 is before). The
-	 * old page slides out the other way. A page that still slides in leaves from its curent
-	 * position. In fade mode, the old page fades out in place while the open page fades in.
-	 */
-	function turnPage(
-		node: HTMLElement,
-		{ side }: { side: number },
-		{ direction }: { direction: 'in' | 'out' | 'both' }
-	): TransitionConfig {
-		const duration = prefersReducedMotion.current ? 0 : TURN_MS;
-		if (set.transition.current === 'fade') {
-			return { duration, easing: quintOut, css: (t) => `opacity: ${t}` };
-		}
-		const vertical = set.direction.current === 'vertical';
-		const cell = node.parentElement!.getBoundingClientRect();
-		const box = node.getBoundingClientRect();
-		const from = direction === 'in' ? 0 : vertical ? box.top - cell.top : box.left - cell.left;
-		const to = side * ((vertical ? cell.height : cell.width) + TURN_GAP_PX);
-		return {
-			duration,
-			easing: quintOut,
-			css: (_, u) => {
-				const at = from + u * (to - from);
-				return `translate: ${vertical ? `0 ${at}px` : `${at}px 0`}`;
-			}
-		};
-	}
+	/** Turns the preview to another page as its screen does (see its page settings). */
+	const turn = (side: number) => ({
+		side,
+		direction: set.direction.current,
+		transition: set.transition.current,
+		gap: TURN_GAP_PX
+	});
 
 	const glide = tabGlide(() => shown?.id);
 </script>
@@ -182,8 +156,8 @@
 					<a
 						href="{set.href}/{shown.id}"
 						aria-label="Edit {shown.name}"
-						in:turnPage={{ side: turn }}
-						out:turnPage={{ side: -turn }}
+						in:turnPage={turn(side)}
+						out:turnPage={turn(-side)}
 						class="col-start-1 row-start-1 grid gap-3 rounded-lg outline-none [&>[data-preview]]:transition-[border-color,box-shadow] hover:[&>[data-preview]]:border-ring focus-visible:[&>[data-preview]]:border-ring focus-visible:[&>[data-preview]]:ring-3 focus-visible:[&>[data-preview]]:ring-ring/50"
 					>
 						{#if set.closed}

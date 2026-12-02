@@ -26,7 +26,7 @@
 	const closed = $derived(page.closed);
 	const widget = $derived(closed && installed.current.find((w) => w.id === closed.widget));
 	// Ambient does not mount a widget that has no layout for closed Ambient (see ClosedWidget).
-	const unfit = $derived(!!widget && !showsOn(widget, 'pill'));
+	const unfit = $derived(!!widget && !showsOn(widget, 'ambient'));
 </script>
 
 <!-- Closed Ambient with the closed widget of the page, at the scale of the copy of the open page

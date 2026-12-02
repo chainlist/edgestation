@@ -12,12 +12,13 @@ import type { WidgetSettingValues } from './settings.js';
  * Where a widget shows.
  *
  * - `card`: a card in a grid. The pages of the Edge and open Ambient show cards.
- * - `pill`: closed Ambient. This is a small black bar on the top edge of the main screen, about
- *   200 x 38 CSS px. It always uses the dark theme colors. It has room for one line of content.
- *   The pill gets no clicks or touches, because the pointer opens Ambient. Show information, not
- *   controls, and keep it short, so that the user can read it at a glance.
+ * - `ambient`: closed Ambient, at the top of the main screen, about 200 x 38 CSS px. It is a
+ *   notch or a pill, black or liquid glass. It uses the dark theme colors, or the light ones on
+ *   light liquid glass. It has room for one line of content. Closed Ambient gets no clicks or
+ *   touches, because the pointer opens it. Show information, not controls, and keep it short, so
+ *   that the user can read it at a glance.
  */
-export type WidgetSurface = 'card' | 'pill';
+export type WidgetSurface = 'card' | 'ambient';
 
 /**
  * What a widget gets from the host. It is small on purpose, because the full API is not
@@ -36,7 +37,7 @@ export interface WidgetApi {
 	 */
 	readonly settings: Readonly<WidgetSettingValues>;
 	/**
-	 * Where this placement shows: a card in a grid, or the pill of closed Ambient. Use it to adapt
+	 * Where this placement shows: a card in a grid, or closed Ambient. Use it to adapt
 	 * the layout. It does not change while the widget is mounted. If it must change, the host
 	 * mounts the widget again.
 	 */

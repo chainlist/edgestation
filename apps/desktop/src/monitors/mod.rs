@@ -1,4 +1,4 @@
-//! The names of the monitors, as the Display settings show and save them. On Linux, Tauri names
+//! The names of the monitors, as the Edge settings show and save them. On Linux, Tauri names
 //! a monitor after its model, so two monitors of one model have the same name. There, the name
 //! also has the connector of the monitor, for example `XENEON EDGE (DP-2)`.
 

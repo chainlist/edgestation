@@ -8,7 +8,7 @@
 	// `api` does not change. A changed setting mounts the widget again.
 	// svelte-ignore state_referenced_locally
 	const { api } = props;
-	const pill = api.surface === 'pill';
+	const ambient = api.surface === 'ambient';
 
 	/** All sessions. `undefined` until the first read. */
 	let sessions = $state.raw<MediaInfo[]>();
@@ -85,10 +85,10 @@
 
 <!-- `el` is the size container, so its padding cannot use cqh or cqw. Put the layout in it. -->
 {#if now !== undefined}
-	{#if pill}
-		<!-- One line: the art and the title. The pill gets no clicks, because the pointer opens
-		     Ambient, so it has no buttons. -->
-		<div class="pill" class:idle={!now}>
+	{#if ambient}
+		<!-- One line: the art and the title. Closed Ambient gets no clicks, because the pointer
+		     opens it, so it has no buttons. -->
+		<div class="ambient" class:idle={!now}>
 			<Cover {art} />
 			<p class="line">{title}</p>
 		</div>
@@ -133,11 +133,11 @@
 
 	/* The child components use the rules that follow. `:where()` keeps their specificity low, so
 	   a rule in a child component always overrides them. */
-	:where(.body, .pill) :global(p) {
+	:where(.body, .ambient) :global(p) {
 		margin: 0;
 	}
 
-	:where(.body, .pill) :global(button) {
+	:where(.body, .ambient) :global(button) {
 		padding: 0;
 		border: none;
 		background: transparent;
@@ -146,7 +146,7 @@
 		transition: transform 0.1s;
 	}
 
-	:where(.body, .pill) :global(button:not(:disabled):active) {
+	:where(.body, .ambient) :global(button:not(:disabled):active) {
 		transform: scale(0.9);
 	}
 
@@ -175,9 +175,9 @@
 		color: var(--muted-foreground);
 	}
 
-	/* The pill is one line. Its height sets the size of all parts, because it is much wider than
-	   it is high. */
-	.pill {
+	/* Closed Ambient is one line. Its height sets the size of all parts, because it is much wider
+	   than it is high. */
+	.ambient {
 		display: flex;
 		align-items: center;
 		gap: 20cqh;

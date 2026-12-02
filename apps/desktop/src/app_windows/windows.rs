@@ -1,16 +1,21 @@
 //! The Windows side.
 
 use tauri::{PhysicalPosition, Runtime, WebviewWindow, Window};
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
     DWM_BB_BLURREGION, DWM_BB_ENABLE, DWM_BLURBEHIND, DWMWA_TRANSITIONS_FORCEDISABLED,
     DwmEnableBlurBehindWindow, DwmSetWindowAttribute,
 };
-use windows::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject, SetWindowRgn};
+use windows::Win32::Graphics::Gdi::{
+    BLACK_BRUSH, CreateRectRgn, DeleteObject, FillRect, GetStockObject, HBRUSH, HDC, RDW_ERASE,
+    RDW_ERASENOW, RDW_INVALIDATE, RDW_NOCHILDREN, RedrawWindow, SetWindowRgn,
+};
+use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_STYLE, GetWindowLongW, SW_HIDE, SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE,
-    SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongW, SetWindowPos, ShowWindow, WINDOW_STYLE,
-    WS_CAPTION,
+    GWL_STYLE, GetClientRect, GetWindowLongW, STYLESTRUCT, SW_HIDE, SW_SHOWNOACTIVATE,
+    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongW,
+    SetWindowPos, ShowWindow, WINDOW_STYLE, WM_ERASEBKGND, WM_NCACTIVATE, WM_NCDESTROY,
+    WM_STYLECHANGING, WS_CAPTION, WS_THICKFRAME,
 };
 use windows::core::BOOL;
 
@@ -68,7 +73,7 @@ pub fn clip<R: Runtime>(
     bottom: i32,
 ) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
-    remove_title_bar(hwnd);
+    keep_frameless(hwnd);
     // SAFETY: plain calls on a window of this app. The window owns the region after a successful
     // call, so only a failed call frees it.
     unsafe {
@@ -76,19 +81,32 @@ pub fn clip<R: Runtime>(
         if SetWindowRgn(hwnd, Some(region), true) == 0 {
             let _ = DeleteObject(region.into());
         }
+        // Erase what Windows may have painted on the window itself (see `frameless`).
+        let _ = RedrawWindow(
+            Some(hwnd),
+            None,
+            None,
+            RDW_INVALIDATE | RDW_ERASE | RDW_ERASENOW | RDW_NOCHILDREN,
+        );
     }
     Ok(())
 }
 
-/// tao keeps a hidden title bar (`WS_CAPTION`) on a window without decorations. DWM draws no
-/// frame for a window with a region, so Windows itself then paints that title bar, in the old
-/// style, over the page. tao asks for that paint each time a Windows setting changes
-/// (`WM_SETTINGCHANGE`), so the title bar shows now and then. A window without the style has no
-/// title bar to paint. tao sets the style again only when one of its own window flags changes, so
-/// each clip removes it again if it is back.
-fn remove_title_bar(hwnd: HWND) {
-    // SAFETY: plain calls on a window of this app.
+/// The id of the `frameless` subclass.
+const FRAMELESS: usize = 1;
+
+/// tao keeps a hidden title bar (`WS_CAPTION`) on a window without decorations, and sets the
+/// whole style again, title bar included, each time one of its own window flags changes. DWM
+/// draws no frame for a window with a region, so Windows itself then paints that title bar, in
+/// the old style, onto the window, when the window becomes active or a Windows setting changes.
+/// The page covers it where it draws, but liquid glass leaves most of the window clear. This
+/// removes the title bar, and the `frameless` subclass keeps it from coming back. The subclass
+/// must be set from the thread of the window, as the commands that clip do. Setting it again only
+/// updates it.
+fn keep_frameless(hwnd: HWND) {
+    // SAFETY: plain calls on a window of this app, from its thread.
     unsafe {
+        let _ = SetWindowSubclass(hwnd, Some(frameless), FRAMELESS, 0);
         let style = WINDOW_STYLE(GetWindowLongW(hwnd, GWL_STYLE) as u32);
         if style & WS_CAPTION == WS_CAPTION {
             SetWindowLongW(hwnd, GWL_STYLE, (style & !WS_CAPTION).0 as i32);
@@ -103,6 +121,44 @@ fn remove_title_bar(hwnd: HWND) {
                 SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
             );
         }
+    }
+}
+
+/// Takes the title bar and the sizing frame out of each new style of the window, and asks Windows
+/// not to paint a frame when the window turns active or inactive (an `lparam` of -1). Windows
+/// paints with GDI on the window itself, under the page. GDI leaves the alpha at 0, so on a clear
+/// window its black is clear and its light colors add light. Nothing erases the window, as it has
+/// no background brush, so a paint stays until the window is erased in black.
+unsafe extern "system" fn frameless(
+    hwnd: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _id: usize,
+    _data: usize,
+) -> LRESULT {
+    // SAFETY: Windows sends these messages with the parameters that the cases read.
+    unsafe {
+        match message {
+            WM_STYLECHANGING if wparam.0 as i32 == GWL_STYLE.0 => {
+                let change = &mut *(lparam.0 as *mut STYLESTRUCT);
+                change.styleNew &= !(WS_CAPTION | WS_THICKFRAME).0;
+            }
+            WM_NCACTIVATE => return DefSubclassProc(hwnd, message, wparam, LPARAM(-1)),
+            WM_ERASEBKGND => {
+                let mut client = RECT::default();
+                if GetClientRect(hwnd, &mut client).is_ok() {
+                    let black = HBRUSH(GetStockObject(BLACK_BRUSH).0);
+                    FillRect(HDC(wparam.0 as *mut _), &client, black);
+                    return LRESULT(1);
+                }
+            }
+            WM_NCDESTROY => {
+                let _ = RemoveWindowSubclass(hwnd, Some(frameless), FRAMELESS);
+            }
+            _ => {}
+        }
+        DefSubclassProc(hwnd, message, wparam, lparam)
     }
 }
 

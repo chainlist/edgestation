@@ -16,7 +16,7 @@ vi.mock('#lib/scrollbars.ts', async () => (await import('./widget-api.mocks')).s
 describe('surface', () => {
 	it('gives the widget the surface that the host passed', () => {
 		expect(setup().api.surface).toBe('card');
-		expect(setup({ surface: 'pill' }).api.surface).toBe('pill');
+		expect(setup({ surface: 'ambient' }).api.surface).toBe('ambient');
 	});
 });
 

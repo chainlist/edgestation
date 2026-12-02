@@ -41,9 +41,8 @@
 		...hourOptions[api.settings.hours],
 		minute: '2-digit'
 	});
-	const pill = api.surface === 'pill';
-	// The pill has room for one line only, so it shows the time without the date.
-	const formatDate = pill ? undefined : dateFormatter(api.settings.date);
+	const ambient = api.surface === 'ambient';
+	const formatDate = dateFormatter(api.settings.date);
 
 	let now = $state(new Date());
 	api.every(1000, () => (now = new Date()));
@@ -54,7 +53,7 @@
 	const small = (part: Intl.DateTimeFormatPart) => part.type === 'dayPeriod' || !part.value.trim();
 </script>
 
-<div class="clock" class:pill>
+<div class="clock" class:ambient class:dated={!!formatDate}>
 	<time class="time">
 		{#each timeParts as part, i (i)}
 			<span class:period={small(part)}>{part.value}</span>
@@ -85,11 +84,6 @@
 		color: var(--primary);
 	}
 
-	/* In the pill, the height sets the size of the time. The pill is much wider than it is high. */
-	.pill .time {
-		font-size: min(50cqh, 20cqw);
-	}
-
 	.period {
 		font-size: 0.4em;
 		font-weight: 500;
@@ -99,5 +93,35 @@
 		margin: 0;
 		font-size: min(11cqh, 7cqw);
 		color: var(--muted-foreground);
+	}
+
+	/* Closed Ambient is much wider than it is high, so its height sets the sizes, and the date is
+	   next to the time. Without a date, the time takes most of the height. A long date, such as
+	   one with the year, takes two lines. */
+	.ambient {
+		flex-direction: row;
+		gap: 18cqh;
+		padding: 0 30cqh;
+	}
+
+	.ambient .time {
+		font-size: min(80cqh, 20cqw);
+	}
+
+	.ambient.dated .time {
+		flex: none;
+		font-size: 50cqh;
+	}
+
+	.ambient .date {
+		display: -webkit-box;
+		min-width: 0;
+		overflow: hidden;
+		font-size: 30cqh;
+		line-height: 1.15;
+		text-wrap: balance;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
 	}
 </style>

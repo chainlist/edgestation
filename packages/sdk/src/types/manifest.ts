@@ -37,7 +37,7 @@ export interface WidgetManifest {
 	size?: { w: number; h: number };
 	/**
 	 * Set it to `true` when the widget has a layout for closed Ambient, where `api.surface` is
-	 * `pill`. The user can pick only these widgets for closed Ambient, and the host does not
+	 * `ambient`. The user can pick only these widgets for closed Ambient, and the host does not
 	 * mount other widgets there. Every widget can show as a card, on the Edge and in open
 	 * Ambient.
 	 */

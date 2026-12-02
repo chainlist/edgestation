@@ -2,7 +2,7 @@ import { invoke, type Channel } from '@tauri-apps/api/core';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { flush } from '#lib/test-helpers.ts';
 import { createHomeButton, createKeyboardButton } from './corner-buttons';
-import { setMoving } from './motion';
+import { setMoving, setPagesShown } from './motion';
 import { openWebview } from './open-webview';
 import type { PageLoad } from './page-loads';
 import { createStandIn } from './stand-in';
@@ -106,6 +106,7 @@ export const opened: (() => void)[] = [];
 afterEach(() => {
 	opened.splice(0).forEach((close) => close());
 	setMoving(false);
+	setPagesShown(true);
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });

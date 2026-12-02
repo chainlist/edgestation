@@ -32,6 +32,24 @@ export type PageTransition = 'slide' | 'fade';
 export type BackgroundType = 'color' | 'image' | 'video' | 'transparent';
 
 /**
+ * What Ambient is made of. `plain` is solid black. `glass` is liquid glass: it blurs, bends and
+ * tints what is behind Ambient (see `lib/glass/`).
+ */
+export type AmbientAppearance = 'plain' | 'glass';
+
+/**
+ * The shape of Ambient. `notch` hangs from the top edge of the screen, joined to it by two inward
+ * curves. `pill` floats a little below the top edge, round at both ends when closed.
+ */
+export type AmbientShape = 'notch' | 'pill';
+
+/**
+ * The tone of liquid glass. `auto` is smoky with light text over a dark backdrop, and milky with
+ * dark text over a bright one. `dark` and `light` keep one tone whatever is behind.
+ */
+export type AmbientGlassTone = 'auto' | 'dark' | 'light';
+
+/**
  * A browser profile for widget web views, with its own sign-ins and cookies. The list does not
  * include the Default profile, wich is the browser data of the app.
  */
@@ -123,6 +141,22 @@ export const marketplaceOn = persisted<boolean>('marketplace', false);
 export const ambientOn = persisted<boolean>('ambient', false);
 /** The Ambient pages. Each has a grid for open Ambient and one widget for closed Ambient. */
 export const ambientPages = persisted<Page[]>('ambientPages', DEFAULT_AMBIENT_PAGES);
+/** How Ambient turns its pages, open and closed. The Edge has its own `pageDirection`. */
+export const ambientPageDirection = persisted<PageDirection>('ambientPageDirection', 'horizontal');
+export const ambientPageTransition = persisted<PageTransition>('ambientPageTransition', 'slide');
+/**
+ * If true, closed Ambient goes to the next page on its own every `ambientAutoTurnSeconds`. After
+ * the last page, it starts again at the first.
+ */
+export const ambientAutoTurn = persisted<boolean>('ambientAutoTurn', false);
+/** The time in seconds that closed Ambient shows a page before it turns to the next. */
+export const ambientAutoTurnSeconds = persisted<number>('ambientAutoTurnSeconds', 10);
+/** What Ambient is made of. */
+export const ambientAppearance = persisted<AmbientAppearance>('ambientAppearance', 'plain');
+/** The shape of Ambient, whatever it is made of. */
+export const ambientShape = persisted<AmbientShape>('ambientShape', 'notch');
+/** The tone of Ambient as liquid glass. */
+export const ambientGlassTone = persisted<AmbientGlassTone>('ambientGlassTone', 'auto');
 
 // Keep this after the last `persisted()` of the file, so that it waits for all of them.
 export const settingsReady = allRead();

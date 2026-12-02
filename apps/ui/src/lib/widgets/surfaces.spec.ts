@@ -7,9 +7,9 @@ describe('showsOn', () => {
 		expect(showsOn({ ambient: false }, 'card')).toBe(true);
 	});
 
-	it('shows only widgets with ambient set in the pill', () => {
-		expect(showsOn({}, 'pill')).toBe(false);
-		expect(showsOn({ ambient: false }, 'pill')).toBe(false);
-		expect(showsOn({ ambient: true }, 'pill')).toBe(true);
+	it('shows only widgets with ambient set in closed Ambient', () => {
+		expect(showsOn({}, 'ambient')).toBe(false);
+		expect(showsOn({ ambient: false }, 'ambient')).toBe(false);
+		expect(showsOn({ ambient: true }, 'ambient')).toBe(true);
 	});
 });

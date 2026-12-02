@@ -35,7 +35,7 @@
 	const configurable = $derived(closed && hasSettings(widget, closed.settings));
 	// A widget without `ambient: true` in its manifest, picked before the rule. Ambient does not
 	// mount it.
-	const unfit = $derived(widget && !showsOn(widget, 'pill'));
+	const unfit = $derived(widget && !showsOn(widget, 'ambient'));
 
 	function pick(widget: string | undefined) {
 		editPage(page.id, (p) => setClosedWidget(p, widget));
@@ -68,7 +68,7 @@
 				title="Closed widget"
 				description="Pick the widget that Ambient shows while it is closed. Only widgets made for it are listed."
 				verb="Show"
-				surface="pill"
+				surface="ambient"
 				onpick={(widget) => pick(widget.id)}
 			>
 				{closed ? 'Change' : 'Pick a widget'}

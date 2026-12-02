@@ -10,6 +10,7 @@ compile_error!("EdgeStation builds for Windows, Linux and macOS only");
 mod app_windows;
 mod apps;
 mod audio;
+mod backdrop;
 mod blocking;
 mod changes;
 mod focus;
@@ -86,6 +87,8 @@ pub fn run() {
             app_windows::ambient::ambient_switch,
             app_windows::ambient::ambient_visible,
             app_windows::ambient::ambient_clip,
+            backdrop::ambient_backdrop,
+            backdrop::ambient_backdrop_stop,
             fullscreen::fullscreen_watch,
             identify::identify_prepare,
             identify::identify_screens,

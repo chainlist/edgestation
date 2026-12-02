@@ -1,6 +1,5 @@
 <script lang="ts" module>
 	import Keyboard from '@lucide/svelte/icons/keyboard';
-	import Monitor from '@lucide/svelte/icons/monitor';
 	import Package from '@lucide/svelte/icons/package';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Settings from '@lucide/svelte/icons/settings';
@@ -32,8 +31,8 @@
 		{
 			label: 'Edge',
 			sections: [
+				{ href: '/settings/edge/settings', label: 'Settings', icon: SlidersHorizontal },
 				{ href: edgePageSet.href, label: 'Pages', icon: edgePageSet.icon },
-				{ href: '/settings/display', label: 'Display', icon: Monitor },
 				{ href: '/settings/appearance', label: 'Appearance', icon: Palette }
 			]
 		},
@@ -67,7 +66,8 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { reloadEdge } from '#lib/tauri/events.ts';
+	import { overlayScrollbars } from '#lib/scrollbars.ts';
+	import { reloadWidgetWindows } from '#lib/tauri/events.ts';
 
 	// Each starts as `null`, the fallback value of Button. A bind to `undefined` throws an error.
 	const links: Record<string, HTMLElement | null> = $state(
@@ -75,60 +75,73 @@
 	);
 	const active = $derived(SECTIONS.find(({ href }) => page.url.pathname.startsWith(href)));
 	const highlighted = $derived(active && links[active.href]);
+
+	// In a short window the links scroll, so the current one can be out of view, for example when
+	// the settings open on a section near the bottom.
+	$effect(() => highlighted?.scrollIntoView({ block: 'nearest' }));
 </script>
 
-<nav class="flex w-52 shrink-0 flex-col gap-1 border-r bg-sidebar px-3 pb-3">
+<nav class="flex w-52 shrink-0 flex-col gap-1 border-r bg-sidebar pb-3">
 	<!-- The left part of the title bar (see TitleBar), as high as it, and a drag region too. -->
 	<p
 		data-tauri-drag-region
-		class="-mx-3 mb-2 flex h-10 shrink-0 items-center px-5.5 text-sm font-semibold select-none"
+		class="mb-2 flex h-10 shrink-0 items-center px-5.5 text-sm font-semibold select-none"
 	>
 		EdgeStation
 	</p>
-	<div class="relative grid gap-4">
-		{#if highlighted}
-			<!-- The higlight of the current section, in the accent color of the theme. It slides
-			     from link to link, also across groups. -->
-			<span
-				class="absolute inset-x-0 top-0 h-9 rounded-md bg-primary/15 transition-transform duration-150 ease-out motion-reduce:transition-none"
-				style:translate="0 {highlighted.offsetTop}px"
-			></span>
-		{/if}
-		{#each GROUPS as group, index (group.label)}
-			<!-- A rule above each group but the first, and a small caps label, so the groups read
-			     apart from their links. No group is positioned: the links keep the grid as their
-			     offset parent, which the highlight relies on. -->
-			<div class={['grid gap-1', index > 0 && 'border-t pt-4']}>
-				<p
-					class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-				>
-					{group.label}
-				</p>
-				{#each group.sections as { href, label, icon: Icon } (href)}
-					<!-- The hover is a lighter tint of the accent. The current section has the
-					     highlight below it, so it gets no hover of its own. -->
-					<Button
-						bind:ref={links[href]}
-						{href}
-						variant="ghost"
-						aria-current={href === active?.href ? 'page' : undefined}
-						class={[
-							'relative justify-start',
-							href === active?.href
-								? 'text-primary hover:bg-transparent hover:text-primary dark:hover:bg-transparent'
-								: 'hover:bg-primary/10 dark:hover:bg-primary/10'
-						]}
-					>
-						<Icon />{label}
-					</Button>
-				{/each}
+	<!-- Holds the overlay scrollbars of the links, which fill it (see `overlayScrollbars`). In a
+	     short window the links scroll, and the title and the footer stay. OverlayScrollbars resets
+	     the padding of the viewport, so the padding goes on an inner wrapper. -->
+	<div class="min-h-0 flex-1">
+		<div {@attach overlayScrollbars}>
+			<div class="px-3 pb-3">
+				<div class="relative grid gap-6">
+					{#if highlighted}
+						<!-- The higlight of the current section, in the accent color of the theme. It
+						     slides from link to link, also across groups. -->
+						<span
+							class="absolute inset-x-0 top-0 h-9 rounded-md bg-primary/15 transition-transform duration-150 ease-out motion-reduce:transition-none"
+							style:translate="0 {highlighted.offsetTop}px"
+						></span>
+					{/if}
+					{#each GROUPS as group (group.label)}
+						<!-- The space between the groups and the small caps label set them apart from
+						     their links. No group is positioned: the links keep the grid as their
+						     offset parent, which the highlight relies on. -->
+						<div class="grid gap-1">
+							<p
+								class="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+							>
+								{group.label}
+							</p>
+							{#each group.sections as { href, label, icon: Icon } (href)}
+								<!-- The hover is a lighter tint of the accent. The current section has
+								     the highlight below it, so it gets no hover of its own. -->
+								<Button
+									bind:ref={links[href]}
+									{href}
+									variant="ghost"
+									aria-current={href === active?.href ? 'page' : undefined}
+									class={[
+										'relative justify-start',
+										href === active?.href
+											? 'text-primary hover:bg-transparent hover:text-primary dark:hover:bg-transparent'
+											: 'hover:bg-primary/10 dark:hover:bg-primary/10'
+									]}
+								>
+									<Icon />{label}
+								</Button>
+							{/each}
+						</div>
+					{/each}
+				</div>
 			</div>
-		{/each}
+		</div>
 	</div>
-	<footer class="mt-auto grid">
+	<footer class="grid px-3">
 		<Button
 			variant="ghost"
-			onclick={() => reloadEdge().catch(console.error)}
+			onclick={() => reloadWidgetWindows().catch(console.error)}
 			class="justify-start hover:bg-primary/10 dark:hover:bg-primary/10"
 		>
 			<RotateCcw />Reload Edge
