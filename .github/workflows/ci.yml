@@ -2,8 +2,9 @@ name: CI
 
 # Every check of the repository is in this one workflow, so a pull request makes one run. The first
 # job lists the parts with changed files. Each check job runs only for its part. A manual run checks
-# every part. A push to main starts no run. The release PR changes the version files of every part,
-# so its run checks all of them before a release.
+# every part. A push to main starts no run. The release PR of release-please changes only versions
+# and the changelog. The pull request from next checked the same code, so the release PR checks no
+# part.
 #
 # The ruleset of main requires only the last job, "CI passed". GitHub counts a skipped job as
 # passed, but it keeps the checks of a skipped workflow pending. So each pull request starts a run,
@@ -38,10 +39,14 @@ jobs:
       - id: parts
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          # A fork can give any name to its branch, so only a branch of this repository counts.
+          RELEASE: ${{ startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           all=false
           files=
-          if [ -z "$BASE" ] || ! git fetch --quiet --no-tags --depth=1 origin "$BASE"; then
+          if [ "$RELEASE" = true ]; then
+            echo "Release PR of release-please: no part to check"
+          elif [ -z "$BASE" ] || ! git fetch --quiet --no-tags --depth=1 origin "$BASE"; then
             all=true
           elif ! files=$(git diff --name-only "$BASE" HEAD); then
             all=true
