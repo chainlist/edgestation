@@ -69,11 +69,14 @@
 </script>
 
 <script lang="ts">
+	import MessageSquareHeart from '@lucide/svelte/icons/message-square-heart';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import { page } from '$app/state';
+	import { FEEDBACK_URL, SUBREDDIT } from '#lib/community.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { overlayScrollbars } from '#lib/scrollbars.ts';
 	import { reloadWidgetWindows } from '#lib/tauri/events.ts';
+	import { openLink } from '#lib/tauri/links.ts';
 
 	// Each starts as `null`, the fallback value of Button. A bind to `undefined` throws an error.
 	const links: Record<string, HTMLElement | null> = $state(
@@ -144,7 +147,17 @@
 			</div>
 		</div>
 	</div>
-	<footer class="grid px-3">
+	<footer class="grid gap-1 px-3">
+		<!-- Filled with the accent of the theme, so it stands out from the links and from the
+		     highlight of the current section. It opens a new post on the subreddit, where users
+		     also ask for help and suggest what comes next. -->
+		<Button
+			onclick={() => openLink(FEEDBACK_URL).catch(console.error)}
+			title="Opens a new post on {SUBREDDIT} in the browser"
+			class="justify-start"
+		>
+			<MessageSquareHeart />Send feedback
+		</Button>
 		<Button
 			variant="ghost"
 			onclick={() => reloadWidgetWindows().catch(console.error)}

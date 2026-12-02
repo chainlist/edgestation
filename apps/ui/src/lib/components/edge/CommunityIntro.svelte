@@ -6,6 +6,7 @@
 <script lang="ts">
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import { SUBREDDIT, SUBREDDIT_URL } from '#lib/community.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { communityIntroduced } from '#lib/state/settings.svelte.ts';
 	import { openLink } from '#lib/tauri/links.ts';
@@ -15,9 +16,6 @@
 
 	/** Large buttons, for a finger on the Edge. */
 	const BUTTON = 'h-14 rounded-2xl px-6 text-xl';
-
-	const SUBREDDIT = 'r/EdgeStationApp';
-	const SUBREDDIT_URL = 'https://www.reddit.com/r/EdgeStationApp/';
 
 	let error = $state<string>();
 
