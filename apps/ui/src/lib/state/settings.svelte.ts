@@ -165,6 +165,11 @@ export const ambientGlassTone = persisted<AmbientGlassTone>('ambientGlassTone', 
  * EdgeStation never count.
  */
 export const ambientHideOnFullscreen = persisted<boolean>('ambientHideOnFullscreen', true);
+/**
+ * If true, the user has met Ambient: they answered the card that introduces it on the Edge, or
+ * turned Ambient on. The card does not show again (see AmbientIntro).
+ */
+export const ambientIntroduced = persisted<boolean>('ambientIntroduced', false);
 
 // Keep this after the last `persisted()` of the file, so that it waits for all of them.
 export const settingsReady = allRead();

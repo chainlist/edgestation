@@ -84,6 +84,7 @@ pub fn run() {
             app_windows::edge_visible,
             app_windows::edge_see_through,
             app_windows::edge_fullscreen,
+            app_windows::settings_open,
             app_windows::ambient::ambient_switch,
             app_windows::ambient::ambient_visible,
             app_windows::ambient::ambient_clip,

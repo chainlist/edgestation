@@ -55,6 +55,15 @@ export const onWidgetsChanged = (fn: (ids: string[]) => void) =>
 	cleanupOf(listen<string[]>('widgets:changed', (event) => fn(event.payload)));
 
 /**
+ * Calls `fn` with the path of a settings page, when the host asks the open settings window to show
+ * it (see `openSettings`). Returns the function that stops the listener.
+ */
+export const onSettingsNavigate = (fn: (path: string) => void) =>
+	cleanupOf(
+		getCurrentWebviewWindow().listen<string>('settings:navigate', (event) => fn(event.payload))
+	);
+
+/**
  * Calls `fn` with the banned widgets that a marketplace read in Settings removed. Returns the
  * function that stops the listener.
  */

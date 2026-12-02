@@ -2,11 +2,12 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { AMBIENT } from '#lib/layout/ambient.ts';
-	import { ambientShape, theme } from '#lib/state/settings.svelte.ts';
+	import { type AmbientShape, ambientShape, theme } from '#lib/state/settings.svelte.ts';
 	import { themeStyle } from '#lib/theme/vars.ts';
 
 	let {
 		open,
+		shape: shapeOverride,
 		label,
 		children,
 		class: className,
@@ -15,6 +16,8 @@
 	}: HTMLAttributes<HTMLDivElement> & {
 		/** The shape of Ambient: open, which an Ambient page fills, or closed. */
 		open: boolean;
+		/** The shape to draw. Without it, the copy has the shape that the user picked. */
+		shape?: AmbientShape;
 		/** A caption in the bottom left corner, such as "Open". It hides if the copy is small. */
 		label?: string;
 		children: Snippet;
@@ -27,7 +30,7 @@
 	const OPEN_HEIGHT = AMBIENT.open.height + MARGIN;
 
 	const shape = $derived(open ? AMBIENT.open : AMBIENT.closed);
-	const pill = $derived(ambientShape.current === 'pill');
+	const pill = $derived((shapeOverride ?? ambientShape.current) === 'pill');
 	const radius = $derived(pill && !open ? AMBIENT.pill.closedRadius : shape.radius);
 	// The copy is black, so what it shows gets the dark colors.
 	const dark = $derived(themeStyle({ ...theme.current, mode: 'dark' }));

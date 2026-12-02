@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Snowflake from '@lucide/svelte/icons/snowflake';
+	import AmbientIntro from '#lib/components/edge/AmbientIntro.svelte';
 	import BanNotice from '#lib/components/edge/BanNotice.svelte';
 	import EdgeBackground from '#lib/components/edge/EdgeBackground.svelte';
 	import PageCarousel from '#lib/components/edge/PageCarousel.svelte';
@@ -156,6 +157,9 @@
 			<Snowflake class="size-5" />Paused
 		</div>
 	{/if}
+	<!-- The cards share a layer, so a later one covers an earlier one: an update or a ban comes
+	     before the introduction of Ambient. -->
+	<AmbientIntro />
 	<UpdatePrompt />
 	<BanNotice />
 </main>
