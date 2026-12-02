@@ -22,3 +22,9 @@ export function themeVars({ mode, hue, chroma, radius }: ThemeSettings): Record<
 	}
 	return vars;
 }
+
+/** The variables of `themeVars` as an inline style, for an element with its own colors. */
+export const themeStyle = (theme: ThemeSettings) =>
+	Object.entries(themeVars(theme))
+		.map(([name, value]) => `${name}:${value}`)
+		.join(';');

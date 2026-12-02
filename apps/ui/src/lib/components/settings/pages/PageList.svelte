@@ -14,6 +14,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { getPageSet } from '#lib/state/page-sets.svelte.ts';
+	import ClosedPreview from './ClosedPreview.svelte';
 	import GridPreview from './GridPreview.svelte';
 	import PreviewItem from './PreviewItem.svelte';
 
@@ -176,15 +177,19 @@
 			     or out when they are added to or removed from the open page. -->
 			<div class="grid overflow-clip [overflow-clip-margin:0.25rem]">
 				{#key shown.id}
-					<!-- The whole preview opens the editor too. -->
+					<!-- The whole preview opens the editor too. Ambient shows closed above open, as
+					     the pointer finds it. -->
 					<a
 						href="{set.href}/{shown.id}"
 						aria-label="Edit {shown.name}"
 						in:turnPage={{ side: turn }}
 						out:turnPage={{ side: -turn }}
-						class="col-start-1 row-start-1 block rounded-lg outline-none [&>[data-page]]:transition-[border-color,box-shadow] hover:[&>[data-page]]:border-ring focus-visible:[&>[data-page]]:border-ring focus-visible:[&>[data-page]]:ring-3 focus-visible:[&>[data-page]]:ring-ring/50"
+						class="col-start-1 row-start-1 grid gap-3 rounded-lg outline-none [&>[data-preview]]:transition-[border-color,box-shadow] hover:[&>[data-preview]]:border-ring focus-visible:[&>[data-preview]]:border-ring focus-visible:[&>[data-preview]]:ring-3 focus-visible:[&>[data-preview]]:ring-ring/50"
 					>
-						<GridPreview page={shown}>
+						{#if set.closed}
+							<ClosedPreview page={shown} label="Closed" />
+						{/if}
+						<GridPreview page={shown} label="Open">
 							{#each shown.items as item (item.id)}
 								<PreviewItem widget={item.widget} rect={item} />
 							{/each}

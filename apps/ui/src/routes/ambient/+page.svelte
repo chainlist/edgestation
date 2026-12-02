@@ -6,19 +6,28 @@
 <script lang="ts">
 	import PageCarousel from '#lib/components/edge/PageCarousel.svelte';
 	import WidgetHost from '#lib/components/edge/WidgetHost.svelte';
+	import { AMBIENT } from '#lib/layout/ambient.ts';
 	import { ambientPages, theme } from '#lib/state/settings.svelte.ts';
 	import { clipAmbient, setAmbientVisible } from '#lib/tauri/ambient.ts';
 	import { watchFullscreenApp } from '#lib/tauri/fullscreen.ts';
-	import { themeVars } from '#lib/theme/vars.ts';
+	import { themeStyle } from '#lib/theme/vars.ts';
 	import { createPause, setFrozen } from '#lib/widgets/api/timers.ts';
 
 	/** The size of closed Ambient, in CSS pixels. Open, it fills the window. */
-	const CLOSED = { width: 200, height: 38 };
+	const CLOSED = AMBIENT.closed;
 	/**
 	 * The radius of the inward curves that join Ambient to the top edge, in CSS pixels. They sit
 	 * outside the shape, so open Ambient is this much narrower than the window on each side.
 	 */
-	const EAR = 12;
+	const EAR = AMBIENT.ear;
+	/** The sizes that the styles below use. */
+	const SHAPE = [
+		`--closed-width:${CLOSED.width}px`,
+		`--closed-height:${CLOSED.height}px`,
+		`--closed-radius:${CLOSED.radius}px`,
+		`--open-radius:${AMBIENT.open.radius}px`,
+		`--ear:${EAR}px`
+	].join(';');
 	/** The time in ms that the pointer rests on Ambient before it opens. */
 	const OPEN_DELAY = 150;
 	/** The time in ms that the pointer stays away before Ambient closes. */
@@ -34,11 +43,7 @@
 	});
 
 	// Ambient is black in the two themes, so its widgets always get the dark colors.
-	const style = $derived(
-		Object.entries(themeVars({ ...theme.current, mode: 'dark' }))
-			.map(([name, value]) => `${name}:${value}`)
-			.join(';')
-	);
+	const style = $derived(themeStyle({ ...theme.current, mode: 'dark' }));
 
 	/** The index of the page that open Ambient shows. Closed Ambient shows its closed widget. */
 	let shown = $state(0);
@@ -102,7 +107,7 @@
 
 <div
 	class={['ambient dark', open && 'open']}
-	style="{style};--closed-width:{CLOSED.width}px;--closed-height:{CLOSED.height}px;--ear:{EAR}px"
+	style="{style};{SHAPE}"
 	role="presentation"
 	onpointerenter={enter}
 	onpointerleave={leave}
@@ -194,13 +199,13 @@
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
-		border-radius: 0 0 14px 14px;
+		border-radius: 0 0 var(--closed-radius) var(--closed-radius);
 		background: black;
 		transition: border-radius var(--morph);
 	}
 
 	.open .body {
-		border-radius: 0 0 24px 24px;
+		border-radius: 0 0 var(--open-radius) var(--open-radius);
 	}
 
 	/* The two contents keep their final size, and Ambient reveals them as it grows. */

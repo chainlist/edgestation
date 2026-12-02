@@ -52,7 +52,14 @@
 		{#snippet heading()}<PageForm {page} />{/snippet}
 		{#snippet actions()}<AddWidget {page} />{/snippet}
 	</PageHeader>
+	<!-- Ambient shows closed above open, as on the page list and on the screen. -->
+	{#if set.closed}
+		<div class="mb-8"><ClosedWidget {page} selected={editing?.id} onsettings={toggle} /></div>
+	{/if}
 	<div class="grid gap-3">
+		{#if set.closed}
+			<h2 class="text-sm font-medium">Open</h2>
+		{/if}
 		<GridEditor {page} selected={editing?.id} onselect={toggle} ondragstart={close} />
 		<p class="text-xs text-muted-foreground">
 			Changes show on {set.name} right away. Click a widget to change its settings, when it has some.
@@ -62,9 +69,6 @@
 		</p>
 		<WidgetSettings {page} item={editing} onclose={close} />
 	</div>
-	{#if set.closed}
-		<div class="mt-8"><ClosedWidget {page} onsettings={toggle} /></div>
-	{/if}
 {:else}
 	<PageHeader title="Page not found">
 		{#snippet actions()}

@@ -2,7 +2,7 @@ import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 import PanelTop from '@lucide/svelte/icons/panel-top';
 import { createContext } from 'svelte';
 import { NEW_AMBIENT_GRID, NEW_EDGE_GRID } from '#lib/layout/defaults.ts';
-import { AMBIENT_OPEN } from '#lib/layout/grid.ts';
+import { AMBIENT } from '#lib/layout/ambient.ts';
 import { showsWidget } from '#lib/layout/pages.ts';
 import type { GridSize, Page, Placement } from '#lib/layout/types.ts';
 import { WINDOWS } from '#lib/platform.ts';
@@ -50,7 +50,10 @@ export interface PageSet extends PageActions {
 	/** How the screen turns its pages. The preview on the page list turns the same way. */
 	direction: { readonly current: PageDirection };
 	transition: { readonly current: PageTransition };
-	/** True if each page also has the one widget of closed Ambient (see `Page.closed`). */
+	/**
+	 * True for Ambient: each page also has the one widget of closed Ambient (see `Page.closed`),
+	 * and Settings draws the pages in copies of Ambient, open and closed.
+	 */
 	closed: boolean;
 	/** Turns the screen to page `id` when the user picks its tab. */
 	show?: (id: string) => void;
@@ -82,7 +85,7 @@ export const ambientPageSet = pageSet({
 	href: '/settings/ambient/pages',
 	pages: ambientPages,
 	grid: NEW_AMBIENT_GRID,
-	screen: { aspect: AMBIENT_OPEN.width / AMBIENT_OPEN.height },
+	screen: { aspect: AMBIENT.open.width / AMBIENT.open.height },
 	// Ambient has no setting for this. Its preview slides sidways.
 	direction: { current: 'horizontal' },
 	transition: { current: 'slide' },

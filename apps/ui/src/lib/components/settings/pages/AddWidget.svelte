@@ -59,12 +59,13 @@
 
 <style>
 	/* During the flight, only the whole window and the flying row are captured. If the editor and
-	   its grid kept their own names, they would cover the sheet while it fades out. */
+	   its previews kept their own names, they would cover the sheet while it fades out. */
 	:global(:root:active-view-transition-type(add-widget)) {
 		view-transition-name: root;
 	}
 	:global(:root:active-view-transition-type(add-widget) main),
-	:global(:root:active-view-transition-type(add-widget) [data-page]) {
+	:global(:root:active-view-transition-type(add-widget) [data-page]),
+	:global(:root:active-view-transition-type(add-widget) [data-page-closed]) {
 		view-transition-name: none !important;
 	}
 	:global(::view-transition-group(added-widget)) {

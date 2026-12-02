@@ -9,12 +9,6 @@ export const XENEON_EDGE = { width: 2560, height: 720 };
 
 export const EDGE_ASPECT = XENEON_EDGE.width / XENEON_EDGE.height;
 
-/**
- * The size of open Ambient in CSS pixels. An Ambient page fills it. It is the Ambient window
- * (Rust `app_windows/ambient.rs`), 600 x 170, less the two curves of 12 px on the top corners.
- */
-export const AMBIENT_OPEN = { width: 576, height: 170 };
-
 export const MAX_COLS = 16;
 export const MAX_ROWS = 8;
 

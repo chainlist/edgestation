@@ -9,7 +9,7 @@ export const widgetSize = (widget: { size?: { w: number; h: number } }) =>
 
 /** The grid of a new Edge page. */
 export const NEW_EDGE_GRID: GridSize = { cols: 8, rows: 2 };
-/** The grid of a new Ambient page. Open Ambient is wide and low (see `AMBIENT_OPEN`). */
+/** The grid of a new Ambient page. Open Ambient is wide and low (see `AMBIENT`). */
 export const NEW_AMBIENT_GRID: GridSize = { cols: 3, rows: 1 };
 
 export const DEFAULT_PAGES: Page[] = [
