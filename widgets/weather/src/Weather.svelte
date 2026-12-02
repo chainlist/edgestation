@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { WidgetApi } from '@edgestation/sdk';
 	import Band from './Band.svelte';
+	import Closed from './Closed.svelte';
 	import Now from './Now.svelte';
 	import Today from './Today.svelte';
 	import { findPlace, loadForecast, type Forecast, type Place } from './forecast.ts';
@@ -14,6 +15,7 @@
 	const query = api.settings.city.trim();
 	const imperial = api.settings.units === 'imperial';
 	const hourStyle = hourOptions[api.settings.hours];
+	const ambient = api.surface === 'ambient';
 
 	/** After this age, the next tick gets a new forecast. Open-Meteo updates every 15 minutes. */
 	const STALE = 15 * 60_000;
@@ -55,7 +57,16 @@
 </script>
 
 <!-- `el` is the size container, so its padding cannot use cqh or cqw. Put the layout in it. -->
-{#if !query}
+{#if ambient}
+	<!-- Closed Ambient has room for one line, and gets no clicks. -->
+	{#if !query || place === null || (offline && !forecast)}
+		<p class="closed-message">
+			{!query ? 'No city' : place === null ? 'City not found' : 'No weather'}
+		</p>
+	{:else if forecast}
+		<Closed {forecast} {show} />
+	{/if}
+{:else if !query}
 	<div class="message">
 		<p class="title">No city yet</p>
 		<p class="hint">Set its city in Settings → Pages, by clicking this widget.</p>
@@ -128,6 +139,20 @@
 
 	.place {
 		font-size: min(8cqh, 7cqw);
+		color: var(--muted-foreground);
+	}
+
+	/* One line in the height of closed Ambient. */
+	.closed-message {
+		margin: 0;
+		padding: 0 30cqh;
+		overflow: hidden;
+		font-size: 34cqh;
+		font-weight: 600;
+		line-height: 100cqh;
+		text-align: center;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		color: var(--muted-foreground);
 	}
 

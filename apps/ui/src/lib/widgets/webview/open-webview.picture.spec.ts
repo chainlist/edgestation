@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { flush } from '#lib/test-helpers.ts';
-import { aboutToMove, layoutChanged, setMoving, viewsPlaced } from './motion';
+import { aboutToMove, layoutChanged, setMoving, setPagesShown, viewsPlaced } from './motion';
 import {
 	calls,
 	host,
@@ -50,6 +50,19 @@ describe('openWebview', () => {
 			['webview_place', { label: 'view-1', bounds: square({ ...onScreen, x: 400 }) }]
 		]);
 		expect(standIn().show).toHaveBeenCalledExactlyOnceWith(picture);
+	});
+
+	it('hides behind its picture while Ambient is closed, and shows once it is open', async () => {
+		await show(target(onScreen));
+		setPagesShown(false);
+		await flush();
+		setPagesShown(true);
+		await flush();
+		expect(calls()).toEqual([
+			['webview_capture', { label: 'view-1' }],
+			['webview_place', { label: 'view-1', bounds: null }],
+			['webview_place', { label: 'view-1', bounds: square(onScreen) }]
+		]);
 	});
 
 	it('hides behind its picture when its page leaves the screen', async () => {

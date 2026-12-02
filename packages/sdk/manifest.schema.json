@@ -43,6 +43,10 @@
 				"h": { "type": "integer", "minimum": 1 }
 			}
 		},
+		"ambient": {
+			"type": "boolean",
+			"description": "true when the widget has a layout for closed Ambient (api.surface is ambient), about 200 x 38 px with room for one line. Only these widgets can be picked for closed Ambient. Every widget can show as a card."
+		},
 		"permissions": {
 			"type": "array",
 			"description": "The parts of api the widget uses. The marketplace shows what each one allows before an install. A call to a part not listed here shows the error card. system also gives api.topPrograms. webview also gives the widget's settings a Profile choice.",

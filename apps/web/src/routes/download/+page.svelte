@@ -50,7 +50,7 @@
 		},
 		{
 			title: 'Open Settings from the tray',
-			text: 'Click the EdgeStation icon in the notification area (on Linux, choose Settings in its menu). Display picks another monitor if needed.'
+			text: 'Click the EdgeStation icon in the notification area (on Linux, choose Settings in its menu). Edge → Display picks another monitor if needed.'
 		},
 		{
 			title: 'Build your pages',

@@ -5,9 +5,12 @@
 @import 'overlayscrollbars/overlayscrollbars.css';
 @import '../lib/scrollbars.css';
 
-@custom-variant dark (&:is(.dark *));
+/* `.light` takes the light colors back inside a `.dark` page, as liquid glass Ambient does over a
+   bright background. */
+@custom-variant dark (&:is(.dark *):not(.light *));
 
-:root {
+:root,
+.light {
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0 0);
 	--card: oklch(1 0 0);

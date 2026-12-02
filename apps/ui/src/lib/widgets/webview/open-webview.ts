@@ -113,9 +113,9 @@ const box = (el: HTMLElement, buttons: number): Bounds => {
 /**
  * Tells if a native view can show over `target` at `b`. The view draws above the page, so it
  * cannot slide or fade with the page, and the page edges cannot cut it. So it shows only while
- * the pages do not move, `target` is visible and `b` is fully in the window. The check allows
- * 1 px of error for rounded values. Off-screen pages are outside the window. Faded out pages on
- * screen are hidden.
+ * the pages do not move and show in full (see `setPagesShown`), `target` is visible and `b` is
+ * fully in the window. The check allows 1 px of error for rounded values. Off-screen pages are
+ * outside the window. Faded out pages on screen are hidden.
  */
 const fits = (target: HTMLElement, b: Bounds) =>
 	!isMoving() &&

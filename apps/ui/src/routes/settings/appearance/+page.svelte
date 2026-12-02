@@ -2,7 +2,6 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
-	import BackgroundSettings from '#lib/components/settings/BackgroundSettings.svelte';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
 	import SegmentedControl from '#lib/components/settings/controls/SegmentedControl.svelte';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
@@ -28,14 +27,19 @@
 	>
 {/snippet}
 
+<!-- The theme of every window: the Edge, Ambient and Settings. What only one screen has, such as the
+     background of the Edge or the glass of Ambient, is in that screen's Display section. -->
 <PageHeader
 	title="Appearance"
-	description="Colors and corners of the Edge and this window, and what shows behind the Edge's pages."
+	description="Colors and corners of the Edge, Ambient and this window."
 />
 
 <div class="grid gap-8">
 	<SettingsGroup title="Theme">
-		<SettingsRow label="Mode" description="Light or dark surfaces and text.">
+		<SettingsRow
+			label="Mode"
+			description="Light or dark surfaces and text, on the Edge and in this window. Ambient stays dark, or takes the tone of its liquid glass."
+		>
 			<SegmentedControl
 				name="Mode"
 				items={MODES}
@@ -113,6 +117,4 @@
 			{@render cssVar('--muted-foreground')}.
 		{/snippet}
 	</SettingsGroup>
-
-	<BackgroundSettings />
 </div>

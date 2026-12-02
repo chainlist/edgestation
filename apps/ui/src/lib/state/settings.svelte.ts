@@ -1,5 +1,5 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
-import { DEFAULT_PAGES } from '#lib/layout/defaults.ts';
+import { DEFAULT_AMBIENT_PAGES, DEFAULT_PAGES } from '#lib/layout/defaults.ts';
 import type { Page } from '#lib/layout/types.ts';
 import type { ShortcutAction, ShortcutChanges } from '#lib/shortcuts/actions.ts';
 import { type BackgroundFrame, DEFAULT_FRAME } from '#lib/theme/background.ts';
@@ -30,6 +30,24 @@ export type PageTransition = 'slide' | 'fade';
  * an animated wallpaper such as Wallpaper Engine. Only Windows has it.
  */
 export type BackgroundType = 'color' | 'image' | 'video' | 'transparent';
+
+/**
+ * What Ambient is made of. `plain` is solid black. `glass` is liquid glass: it blurs, bends and
+ * tints what is behind Ambient (see `lib/glass/`).
+ */
+export type AmbientAppearance = 'plain' | 'glass';
+
+/**
+ * The shape of Ambient. `notch` hangs from the top edge of the screen, joined to it by two inward
+ * curves. `pill` floats a little below the top edge, round at both ends when closed.
+ */
+export type AmbientShape = 'notch' | 'pill';
+
+/**
+ * The tone of liquid glass. `auto` is smoky with light text over a dark backdrop, and milky with
+ * dark text over a bright one. `dark` and `light` keep one tone whatever is behind.
+ */
+export type AmbientGlassTone = 'auto' | 'dark' | 'light';
 
 /**
  * A browser profile for widget web views, with its own sign-ins and cookies. The list does not
@@ -92,9 +110,6 @@ export const widgetOpacity = persisted<number>('widgetOpacity', 0.5);
 /** The blur of what shows through the widget cards on the Edge, from 0 (sharp) to 1. */
 export const widgetBlur = persisted<number>('widgetBlur', 0.7);
 export const pages = persisted<Page[]>('pages', DEFAULT_PAGES);
-/** The pages that show widget `id`, in page order. */
-export const pagesShowing = (id: string) =>
-	pages.current.filter((page) => page.items.some((item) => item.widget === id));
 export const pageDirection = persisted<PageDirection>('pageDirection', 'horizontal');
 export const pageTransition = persisted<PageTransition>('pageTransition', 'slide');
 export const display = persisted<DisplaySettings>('display', { monitor: null });
@@ -118,6 +133,48 @@ export const browseSort = persisted<ListingSort>('browseSort', 'downloads');
  * Only `switchMarketplace` changes it, so the host can restart the widgets in every window.
  */
 export const marketplaceOn = persisted<boolean>('marketplace', false);
+
+/**
+ * If true, Ambient shows on the main screen. Only `switchAmbient` changes it, because the host
+ * opens and closes the window and reads the value at launch.
+ */
+export const ambientOn = persisted<boolean>('ambient', false);
+/** The Ambient pages. Each has a grid for open Ambient and one widget for closed Ambient. */
+export const ambientPages = persisted<Page[]>('ambientPages', DEFAULT_AMBIENT_PAGES);
+/** How Ambient turns its pages, open and closed. The Edge has its own `pageDirection`. */
+export const ambientPageDirection = persisted<PageDirection>('ambientPageDirection', 'horizontal');
+export const ambientPageTransition = persisted<PageTransition>('ambientPageTransition', 'slide');
+/**
+ * If true, closed Ambient goes to the next page on its own every `ambientAutoTurnSeconds`. After
+ * the last page, it starts again at the first.
+ */
+export const ambientAutoTurn = persisted<boolean>('ambientAutoTurn', false);
+/** The time in seconds that closed Ambient shows a page before it turns to the next. */
+export const ambientAutoTurnSeconds = persisted<number>('ambientAutoTurnSeconds', 10);
+/**
+ * What Ambient is made of. Liquid glass by default. Where the web view cannot draw the glass,
+ * Ambient is plain (see the Ambient page).
+ */
+export const ambientAppearance = persisted<AmbientAppearance>('ambientAppearance', 'glass');
+/** The shape of Ambient, whatever it is made of. */
+export const ambientShape = persisted<AmbientShape>('ambientShape', 'notch');
+/** The tone of Ambient as liquid glass. */
+export const ambientGlassTone = persisted<AmbientGlassTone>('ambientGlassTone', 'auto');
+/**
+ * If true, Ambient hides and its widgets pause while another app is full screen. The windows of
+ * EdgeStation never count.
+ */
+export const ambientHideOnFullscreen = persisted<boolean>('ambientHideOnFullscreen', true);
+/**
+ * If true, the user has met Ambient: they answered the card that introduces it on the Edge, or
+ * turned Ambient on. The card does not show again (see AmbientIntro).
+ */
+export const ambientIntroduced = persisted<boolean>('ambientIntroduced', false);
+/**
+ * If true, the user has met the community: they answered the card that introduces the subreddit
+ * of EdgeStation on the Edge. The card does not show again (see CommunityIntro).
+ */
+export const communityIntroduced = persisted<boolean>('communityIntroduced', false);
 
 // Keep this after the last `persisted()` of the file, so that it waits for all of them.
 export const settingsReady = allRead();

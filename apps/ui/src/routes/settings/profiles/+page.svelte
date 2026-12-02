@@ -9,8 +9,9 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { profileUsers } from '#lib/layout/pages.ts';
 	import type { Placement } from '#lib/layout/types.ts';
+	import { pageSets } from '#lib/state/page-sets.svelte.ts';
 	import { addProfile, deleteProfile, renameProfile } from '#lib/state/profile-actions.ts';
-	import { pages, profiles } from '#lib/state/settings.svelte.ts';
+	import { profiles } from '#lib/state/settings.svelte.ts';
 	import { installed, widgetName } from '#lib/widgets/installed.svelte.ts';
 	import { usesWebview } from '#lib/widgets/permissions.ts';
 	import { resolveSettings } from '#lib/widgets/settings.ts';
@@ -22,8 +23,14 @@
 
 	const webviews = $derived(new Set(installed.current.filter(usesWebview).map((w) => w.id)));
 
-	/** The web view widgets in profile `id`, with their pages. `undefined` is the Default profile. */
-	const usedBy = (id: string | undefined) => profileUsers(pages.current, id, webviews);
+	/**
+	 * The web view widgets in profile `id`, with their pages and page sets. `undefined` is the
+	 * Default profile.
+	 */
+	const usedBy = (id: string | undefined) =>
+		pageSets.flatMap((set) =>
+			profileUsers(set.pages.current, id, webviews).map((use) => ({ ...use, set }))
+		);
 
 	/**
 	 * What the placement shows, if its widget has a text setting, such as the address of the URL
@@ -57,23 +64,29 @@
 </script>
 
 <!-- The widgets that use a profile, one row for each, with the widget name, what it shows and its
-     page. A row opens the widget settings in its page, where the user selects its profile. -->
+     page, with the icon of its screen. A row opens the widget settings in its page, where the user
+     selects its profile. -->
 {#snippet users(list: ReturnType<typeof usedBy>)}
 	<Card.Content>
 		{#if list.length}
 			<ul
 				class="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)_auto_auto] gap-x-3 overflow-hidden rounded-lg border"
 			>
-				{#each list as { page, item } (item.id)}
+				{#each list as { set, page, item } (item.id)}
 					{@const shows = detail(item)}
 					<li class="col-span-4 grid grid-cols-subgrid not-last:border-b">
 						<a
-							href="/settings/pages/{page.id}?widget={item.id}"
+							href="{set.href}/{page.id}?widget={item.id}"
 							class="col-span-4 grid grid-cols-subgrid items-center px-3 py-2 transition-colors hover:bg-muted/50"
 						>
 							<span class="font-medium">{widgetName(item.widget)}</span>
 							<span class="truncate text-muted-foreground" title={shows}>{shows}</span>
-							<span class="text-muted-foreground">{page.name}</span>
+							<span
+								class="flex items-center gap-1.5 text-muted-foreground"
+								title="On the {page.name} page of {set.name}"
+							>
+								<set.icon class="size-4" />{page.name}
+							</span>
 							<ChevronRight class="size-4 text-muted-foreground" />
 						</a>
 					</li>
@@ -87,7 +100,7 @@
 
 <PageHeader
 	title="Browser profiles"
-	description="Each profile keeps its own sign-ins and cookies, so two widgets showing the same site can use different accounts. Pick a widget's profile in its settings, under Pages."
+	description="Each profile keeps its own sign-ins and cookies, so two widgets showing the same site can use different accounts. Pick a widget's profile in its settings, in the editor of its page."
 >
 	{#snippet actions()}
 		<Button onclick={addProfile}><Plus />Add profile</Button>

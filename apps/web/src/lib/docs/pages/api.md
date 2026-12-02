@@ -21,6 +21,7 @@ The API is deliberately small for now, and will grow. Set the manifest's [`minAp
 | `instanceId`                 | Id of this placement. Two copies of a widget get different ids.                                                 |
 | `manifest`                   | The widget's [manifest](/docs/manifest), with `id` set to its folder name.                                      |
 | `settings`                   | This placement's [setting values](/docs/settings#read-them), by key.                                            |
+| `surface`                    | Where this placement shows: a card in a grid, or closed Ambient. [Surface](#surface)                            |
 | `system()`                   | The machine's CPU, memory, GPU, network and Wi-Fi. [System and programs](/docs/api/system)                      |
 | `topPrograms(n)`             | The `n` programs using the most CPU. [System and programs](/docs/api/system#api-topprograms)                    |
 | `media`                      | What is playing, and its playback controls. [Media](/docs/api/media)                                            |
@@ -53,3 +54,22 @@ Everything a widget registers through the `api` is released when it unmounts: `e
 ## instanceId
 
 A string that identifies this placement of the widget, and stays the same across restarts. Two copies of the widget on the Edge get different ids. [`api.storage.instance`](/docs/api/storage) already keeps data per placement; use `instanceId` when you need the id itself, for example as a key in data shared through `api.storage.widget`.
+
+## surface
+
+Where this placement shows, so the widget can fit its layout to the space it gets:
+
+- `'card'`: a card in a grid. The pages of the Edge and open Ambient show cards, in any size the user gives them.
+- `'ambient'`: closed Ambient, at the top of the main screen, about 200 x 38 CSS px. The user picks its look: a notch on the top edge or a pill a little below it, black or liquid glass. It uses the dark theme colors, or the light ones when the liquid glass is light. There is room for one line of content. Closed Ambient gets no clicks or touches, because the pointer opens it, so show information rather than controls, short enough to read at a glance.
+
+The value doesn't change while the widget is mounted. If the placement moves to the other surface, the host mounts the widget again.
+
+A widget gets `'ambient'` only if its manifest has `"ambient": true`. Settings offers only those widgets for closed Ambient, and the host does not mount other widgets there. Every widget can show as a card.
+
+```js
+export default {
+	mount(el, api) {
+		el.classList.toggle('closed-ambient', api.surface === 'ambient');
+	}
+};
+```

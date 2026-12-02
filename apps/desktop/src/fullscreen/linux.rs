@@ -87,7 +87,7 @@ struct Watch<'a> {
     /// The last window of another app that had the focus. It stays when a window of this
     /// app gets the focus.
     target: Option<Window>,
-    /// The last state sent to the Edge window.
+    /// The last state sent to the windows.
     sent: Option<bool>,
 }
 
@@ -119,7 +119,7 @@ impl Watch<'_> {
         let _ = self.x11.conn.flush();
     }
 
-    /// Tells the Edge window wether the target covers its monitor. It sends only a changed
+    /// Tells the windows wether the target covers its monitor. It sends only a changed
     /// state.
     fn check(&mut self) {
         let fullscreen = self.target.is_some_and(|window| self.is_fullscreen(window));

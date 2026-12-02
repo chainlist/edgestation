@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+	createPage,
 	findPages,
 	leaveProfile,
 	movePlacements,
 	newPlacement,
+	placementsOf,
 	placeWaiting,
 	profileUsers,
 	resizePage,
+	setClosedWidget,
 	setPlacementProfile,
-	setPlacementSetting
+	setPlacementSetting,
+	showsWidget
 } from './pages';
 import type { Page } from './types';
 
@@ -18,6 +22,53 @@ const page = (): Page => ({
 	cols: 4,
 	rows: 2,
 	items: [{ id: 'a', widget: 'clock', x: 2, y: 0, w: 2, h: 1 }]
+});
+
+/** An Ambient page, with the media widget as its closed widget. */
+const ambient = (): Page => ({
+	...page(),
+	closed: { id: 'c', widget: 'media', x: 0, y: 0, w: 1, h: 1 }
+});
+
+it('createPage makes an empty page with the given grid', () => {
+	expect(createPage('Work', { cols: 3, rows: 1 })).toMatchObject({
+		name: 'Work',
+		cols: 3,
+		rows: 1,
+		items: []
+	});
+});
+
+it('placementsOf puts the closed widget before the grid widgets', () => {
+	expect(placementsOf(ambient()).map((item) => item.id)).toEqual(['c', 'a']);
+	expect(placementsOf(page()).map((item) => item.id)).toEqual(['a']);
+});
+
+it('showsWidget finds a widget on the grid or as the closed widget', () => {
+	expect(showsWidget(ambient(), 'clock')).toBe(true);
+	expect(showsWidget(ambient(), 'media')).toBe(true);
+	expect(showsWidget(page(), 'media')).toBe(false);
+});
+
+describe('setClosedWidget', () => {
+	it('sets a new placement of the widget', () => {
+		const next = setClosedWidget(page(), 'clock');
+		expect(next.closed).toMatchObject({ widget: 'clock' });
+		expect(next.closed?.id).not.toBe('a');
+	});
+	it('gives another widget a new id and no settings', () => {
+		const set = setPlacementSetting(ambient(), 'c', 'size', 'big');
+		const next = setClosedWidget(set, 'clock');
+		expect(next.closed?.id).not.toBe('c');
+		expect(next.closed?.settings).toBeUndefined();
+	});
+	it('keeps the same page for the same widget', () => {
+		const before = ambient();
+		expect(setClosedWidget(before, 'media')).toBe(before);
+	});
+	it('removes the closed widget for undefined', () => {
+		expect(setClosedWidget(ambient(), undefined).closed).toBeUndefined();
+	});
 });
 
 it('resizePage keeps existing widgets inside the new grid', () => {
@@ -73,10 +124,26 @@ it('setPlacementSetting merges one value into the placement settings', () => {
 	expect(twice.items[0].settings).toEqual({ metric: 'net', period: 'avg5m' });
 });
 
+it('setPlacementSetting also changes the closed widget', () => {
+	const next = setPlacementSetting(ambient(), 'c', 'style', 'bars');
+	expect(next.closed?.settings).toEqual({ style: 'bars' });
+	expect(next.items[0].settings).toBeUndefined();
+});
+
+it('setPlacementSetting does not add a closed widget to a page without one', () => {
+	expect(setPlacementSetting(page(), 'a', 'metric', 'net')).not.toHaveProperty('closed');
+});
+
 it('setPlacementProfile sets the profile, or clears it for Default', () => {
 	const work = setPlacementProfile(page(), 'a', 'work');
 	expect(work.items[0].profile).toBe('work');
 	expect(setPlacementProfile(work, 'a', undefined).items[0].profile).toBeUndefined();
+});
+
+it('setPlacementProfile also changes the closed widget', () => {
+	const next = setPlacementProfile(ambient(), 'c', 'work');
+	expect(next.closed?.profile).toBe('work');
+	expect(next.items[0].profile).toBeUndefined();
 });
 
 describe('profileUsers', () => {
@@ -110,6 +177,11 @@ describe('profileUsers', () => {
 		expect(ids('work')).toEqual(['p2/e']);
 		expect(ids('home')).toEqual([]);
 	});
+	it('lists the closed widget before the grid widgets of its page', () => {
+		const closed = { ...pages[1], closed: { id: 'f', widget: 'url', x: 3, y: 1, w: 1, h: 1 } };
+		const list = profileUsers([closed], undefined, webviews).map(({ item }) => item.id);
+		expect(list).toEqual(['f', 'd']);
+	});
 });
 
 it('leaveProfile moves only the placements in that profile to Default', () => {
@@ -122,6 +194,11 @@ it('leaveProfile moves only the placements in that profile to Default', () => {
 	};
 	const [left] = leaveProfile([two], 'work');
 	expect(left.items.map((item) => item.profile)).toEqual([undefined, 'home']);
+});
+
+it('leaveProfile also moves the closed widget to Default', () => {
+	const [left] = leaveProfile([setPlacementProfile(ambient(), 'c', 'work')], 'work');
+	expect(left.closed?.profile).toBeUndefined();
 });
 
 describe('findPages', () => {

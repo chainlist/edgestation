@@ -1,13 +1,24 @@
 # Changelog
 
+## [0.11.0](https://github.com/chainlist/edgestation/compare/v0.10.0...v0.11.0) (2026-11-30)
+
+
+### Features
+
+* add video and transparent Edge backgrounds, and fit, position and zoom for the background ([fa8e0af](https://github.com/chainlist/edgestation/commit/fa8e0af8094fbb8ce264953bf023d919aac2a506))
+* link the website changelog from the update prompt and Settings ([9db0bf3](https://github.com/chainlist/edgestation/commit/9db0bf36588d94399cc082b7dab35cb89c60bf50))
+
+
+### Bug Fixes
+
+* start apps from the AppImage with the environment of the session ([c12dfdb](https://github.com/chainlist/edgestation/commit/c12dfdb28492be45e899d1e2b5177612bdc2761d))
+
 ## [0.10.0](https://github.com/chainlist/edgestation/compare/v0.9.0...v0.10.0) (2026-11-19)
 
 
 ### Features
 
-* add Open Graph and Twitter card tags with a share image to every website page ([09c83f1](https://github.com/chainlist/edgestation/commit/09c83f123cee7b86ea85c8f34046d91281a7f156))
 * add Open Graph and Twitter card tags with a share image to every website page ([b7301d4](https://github.com/chainlist/edgestation/commit/b7301d4c983fb393746e60f5cae73293e8da1d9a))
-* build the desktop app for macOS with stub platform sides, and lint and test it in CI ([69e65b5](https://github.com/chainlist/edgestation/commit/69e65b53c4c0cd874d7924089df02e787ef98736))
 * build the desktop app for macOS with stub platform sides, and lint and test it in CI ([3f8eabd](https://github.com/chainlist/edgestation/commit/3f8eabdb9d94d37459897bbd951c4e8698bb1a95))
 * keep the Edge window always on top ([4b5d4c1](https://github.com/chainlist/edgestation/commit/4b5d4c16d6b06c100997009f0ce7e7807dc451eb))
 * let widgets open links in the default browser with api.openUrl and the links permission ([6d5af83](https://github.com/chainlist/edgestation/commit/6d5af83890eca1d9cd75fc809f8401e77dcaa8b0))

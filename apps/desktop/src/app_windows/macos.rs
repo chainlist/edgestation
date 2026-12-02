@@ -14,6 +14,16 @@ pub fn see_through<R: Runtime>(_window: &Window<R>, _on: bool) -> tauri::Result<
     Ok(())
 }
 
+/// Ambient is for Windows only. Settings does not offer it here.
+pub fn clip<R: Runtime>(_window: &Window<R>, _: i32, _: i32, _: i32, _: i32) -> tauri::Result<()> {
+    Ok(())
+}
+
+/// Ambient is for Windows only.
+pub fn no_fade_in<R: Runtime>(_window: &WebviewWindow<R>) -> tauri::Result<()> {
+    Ok(())
+}
+
 /// Full screen applies to the monitor that holds the window, so the window moves there first.
 /// macOS puts a full-screen window in a Space of its own. The real side covers the monitor and
 /// its menu bar without a new Space.

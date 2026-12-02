@@ -1,6 +1,6 @@
 [package]
 name = "edgestation"
-version = "0.10.0"
+version = "0.11.0"
 description = "Widget dashboard for a secondary display, made for the Corsair Xeneon Edge"
 license = "GPL-3.0-or-later"
 edition = "2024"
@@ -31,7 +31,7 @@ tauri-plugin-updater = "2"
 # Only one EdgeStation runs. A second launch opens the settings, which is the way in where the
 # tray icon gets no clicks (Linux).
 tauri-plugin-single-instance = "2"
-# Settings > Appearance picks the background video. The app plays the file from its place.
+# Settings > Edge > Display picks the background video. The app plays the file from its place.
 tauri-plugin-dialog = "2"
 serde_json = "1.0"
 percent-encoding = "2"
@@ -47,7 +47,8 @@ futures-util = "0.3"
 # These crates give the Wi-Fi network name to the system sampler and the media sessions to the
 # media widget. They give window events to the full-screen freeze, and process CPU times and
 # names to the top programs. They give rounded corners to the identify boxes and the Start menu
-# apps to the launcher widget. The audio mixer gets the devices, sessions and thier volumes.
+# apps to the launcher widget. The audio mixer gets the devices, sessions and thier volumes. The
+# liquid glass of Ambient reads the screen behind it with Direct3D 11 and DXGI.
 [target."cfg(windows)".dependencies]
 # App icons for the launcher widget. Tauri already brings this crate into the tree. Linux draws
 # them with gdk-pixbuf.
@@ -60,7 +61,11 @@ windows-core = "0.62"
 windows = { version = "0.62", features = [
   "Wdk_System_SystemInformation",
   "Win32_Foundation",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D11",
   "Win32_Graphics_Dwm",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
   "Win32_Graphics_Gdi",
   "Win32_Media_Audio",
   "Win32_Media_Audio_Endpoints",
@@ -75,6 +80,7 @@ windows = { version = "0.62", features = [
   "Win32_NetworkManagement_IpHelper",
   "Win32_NetworkManagement_Ndis",
   "Win32_UI_Accessibility",
+  "Win32_UI_HiDpi",
   "Win32_UI_Shell",
   "Win32_UI_Shell_Common",
   "Win32_UI_Shell_PropertiesSystem",

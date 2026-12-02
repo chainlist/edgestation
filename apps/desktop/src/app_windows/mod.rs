@@ -1,3 +1,4 @@
+pub mod ambient;
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(target_os = "linux", path = "linux.rs")]
 #[cfg_attr(target_os = "macos", path = "macos.rs")]
@@ -6,12 +7,14 @@ mod native;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::window::Color;
-use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_store::StoreExt;
 
 use crate::identify;
 
 const SETTINGS: &str = "settings";
+/// Sent to an open settings window with the path of the page to show (see `settings_open`).
+const SETTINGS_NAVIGATE: &str = "settings:navigate";
 
 /// Returns the page background for the saved theme. This is `--background` of layout.css.
 /// A window shows its own color until its page is drawn, and that color is white by default.
@@ -37,14 +40,48 @@ pub fn show_settings<R: Runtime>(app: &AppHandle<R>) {
 /// closes it, Tauri destroys it, so it uses no memory. Only the Edge window stays for the whole
 /// session.
 pub fn open_settings<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    open_settings_at(app, None)
+}
+
+/// Opens the settings on the page at `path`, such as `/settings/ambient/display`, as
+/// `open_settings` does. If the settings are open, their page goes there. The Edge calls it when
+/// the user turns Ambient on from its introduction.
+// This command is async because a window created on the main thread makes a deadlock.
+#[tauri::command]
+pub async fn settings_open<R: Runtime>(app: AppHandle<R>, path: String) -> Result<(), String> {
+    let route = settings_route(&path)?;
+    open_settings_at(&app, Some(route)).map_err(|error| error.to_string())
+}
+
+/// Returns `path` without its leading slash, or an error if it is not a page of the settings.
+/// Only letters, digits, dashes and slashes pass, so the window loads nothing else.
+fn settings_route(path: &str) -> Result<&str, String> {
+    let route = path.strip_prefix('/').unwrap_or(path);
+    let page = route.strip_prefix("settings/").filter(|page| {
+        !page.is_empty()
+            && !page.split('/').any(str::is_empty)
+            && page.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '/')
+    });
+    match page {
+        Some(_) => Ok(route),
+        None => Err(format!("Not a settings page: {path}")),
+    }
+}
+
+/// Opens the settings on `route` (a path without its leading slash), or on their first page.
+fn open_settings_at<R: Runtime>(app: &AppHandle<R>, route: Option<&str>) -> tauri::Result<()> {
     if let Some(window) = app.get_webview_window(SETTINGS) {
+        if let Some(route) = route {
+            window.emit_to(SETTINGS, SETTINGS_NAVIGATE, format!("/{route}"))?;
+        }
         window.unminimize()?;
         return window.set_focus();
     }
     // The page draws its own title bar (TitleBar.svelte), the same on Windows and Linux, so the
     // window has no frame. It can still resize from its edges, and on Windows it keeps its shadow
     // and round corners.
-    let window = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("settings".into()))
+    let url = WebviewUrl::App(route.unwrap_or(SETTINGS).into());
+    let window = WebviewWindowBuilder::new(app, SETTINGS, url)
         .title("EdgeStation Settings")
         .inner_size(1100.0, 720.0)
         .min_inner_size(760.0, 520.0)
@@ -121,4 +158,31 @@ pub fn edge_see_through<R: Runtime>(window: tauri::Window<R>, on: bool) -> tauri
 #[tauri::command]
 pub fn edge_fullscreen<R: Runtime>(window: tauri::Window<R>, x: i32, y: i32) -> tauri::Result<()> {
     native::fullscreen_on(&window, x, y)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::settings_route;
+
+    #[test]
+    fn keeps_settings_pages() {
+        assert_eq!(settings_route("/settings/ambient/display"), Ok("settings/ambient/display"));
+        assert_eq!(settings_route("settings/general"), Ok("settings/general"));
+    }
+
+    #[test]
+    fn refuses_other_paths() {
+        for path in [
+            "",
+            "/settings",
+            "/settings/",
+            "/edge",
+            "/settings//general",
+            "/settings/../edge",
+            "/settings/general?x=1",
+            "https://example.com/settings/general",
+        ] {
+            assert!(settings_route(path).is_err(), "{path}");
+        }
+    }
 }

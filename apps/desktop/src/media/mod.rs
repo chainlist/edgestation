@@ -1,8 +1,8 @@
 //! What plays on the machine, from the media sessions that apps publish to Windows, or the MPRIS
 //! players on Linux. The volume flyout of Windows and the media controls of Linux desktops show
 //! the same sessions. The host reads them when a widget asks. While a widget listens, the system
-//! tells the app when they change, and the Edge window gets `media:changed`. Nothing runs at other
-//! times.
+//! tells the app when they change, and the listening windows get `media:changed`. Nothing runs at
+//! other times.
 
 #[cfg_attr(windows, path = "windows/mod.rs")]
 #[cfg_attr(target_os = "linux", path = "linux/mod.rs")]
@@ -20,13 +20,14 @@ use tauri::webview::PageLoadPayload;
 use tauri::{AppHandle, Runtime, Webview};
 
 use crate::blocking;
-use crate::changes::{self, Throttled};
+use crate::changes::{self, Listeners, Throttled};
 use progress::Progress;
 
 static PROGRESS: Mutex<Progress> = Mutex::new(Progress::new());
 static CHANGED: Throttled = Throttled::new("media:changed");
+static LISTENERS: Listeners = Listeners::new();
 
-/// Tells the Edge window that a session opened, closed or changed.
+/// Tells the windows that a session opened, closed or changed.
 fn changed(app: &AppHandle) {
     CHANGED.send(app);
 }
@@ -157,27 +158,46 @@ pub async fn media_seek(position: f64, id: Option<String>) -> Result<bool, Strin
     blocking::run(move || seek(position, id.as_deref())).await
 }
 
-/// While `on` is true, sends `media:changed` to the Edge window when a session opens, closes or
-/// becomes current, or when its track, playback state or timeline changes.
+/// While `on` is true, sends `media:changed` to the calling window when a session opens, closes or
+/// becomes current, or when its track, playback state or timeline changes. The watch runs while
+/// one window or more listens.
 #[tauri::command]
-pub async fn media_watch(app: AppHandle, on: bool) -> Result<(), String> {
+pub async fn media_watch(app: AppHandle, webview: Webview, on: bool) -> Result<(), String> {
+    let label = webview.label().to_owned();
     blocking::run(move || {
-        native::watch(&app, on)?;
-        let mut progress = PROGRESS.lock().unwrap_or_else(PoisonError::into_inner);
-        progress.watching(on.then(Instant::now));
-        Ok(())
+        LISTENERS.update(&label, on, |before, after| {
+            if before == after {
+                return Ok(());
+            }
+            native::watch(&app, after)?;
+            let mut progress = PROGRESS.lock().unwrap_or_else(PoisonError::into_inner);
+            progress.watching(after.then(Instant::now));
+            Ok(())
+        })
     })
     .await
 }
 
-/// Stops the watch when the Edge page starts to load. The widgets that listened are gone then.
+/// Stops the watch of a window when its page starts to load. The widgets that listened there are
+/// gone then.
 pub fn stop_on_reload<R: Runtime>(page: &Webview<R>, payload: &PageLoadPayload<'_>) {
-    if changes::edge_reloads(page, payload) {
-        tauri::async_runtime::spawn_blocking(|| {
-            native::unwatch();
-            PROGRESS.lock().unwrap_or_else(PoisonError::into_inner).watching(None);
-        });
+    if let Some(label) = changes::reloading(page, payload) {
+        leave(label);
     }
+}
+
+/// Removes the window `label` from the listeners, also when the window closes. The watch stops if
+/// no other window listens.
+pub fn leave(label: &str) {
+    let label = label.to_owned();
+    tauri::async_runtime::spawn_blocking(move || {
+        LISTENERS.update(&label, false, |before, after| {
+            if before && !after {
+                native::unwatch();
+                PROGRESS.lock().unwrap_or_else(PoisonError::into_inner).watching(None);
+            }
+        });
+    });
 }
 
 use native::{control, read, read_all, seek};

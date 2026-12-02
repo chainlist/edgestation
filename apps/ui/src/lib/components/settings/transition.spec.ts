@@ -26,6 +26,13 @@ describe('settingsTransition', () => {
 		expect(settingsTransition(widgets, installed, sections)).toBe('down');
 		expect(settingsTransition(`${installed}/clock`, installed, sections)).toBe('back');
 	});
+	it('tells the Edge pages from the Ambient pages', () => {
+		const ambient = '/settings/ambient/pages';
+		const both = [{ href: '/settings/pages' }, { href: ambient }];
+		expect(settingsTransition('/settings/pages/home', ambient, both)).toBe('down');
+		expect(settingsTransition(ambient, `${ambient}/home`, both)).toBe('forward');
+		expect(settingsTransition(`${ambient}/home`, '/settings/pages', both)).toBe('up');
+	});
 	it('stays still on the same page', () => {
 		expect(settingsTransition('/settings/appearance', '/settings/appearance', sections)).toBeNull();
 	});

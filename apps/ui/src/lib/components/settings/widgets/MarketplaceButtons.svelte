@@ -5,7 +5,7 @@
 	import Trash from '@lucide/svelte/icons/trash';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { pagesShowing } from '#lib/state/settings.svelte.ts';
+	import { pagesShowing } from '#lib/state/page-sets.svelte.ts';
 	import { installed } from '#lib/widgets/installed.svelte.ts';
 	import { listingStatus } from '#lib/widgets/marketplace/listing.ts';
 	import { addedPermissions, declaredPermissions, PERMISSIONS } from '#lib/widgets/permissions.ts';
@@ -40,6 +40,12 @@
 	const busy = $derived(marketplace.busy(id));
 	/** The pages that show the widget. They lose it when it is uninstalled. */
 	const usedOn = $derived(pagesShowing(id));
+	/** The pages in a sentence, such as "Home, Work on the Edge and Home on Ambient". */
+	const usedOnText = $derived(
+		usedOn
+			.map(({ set, pages }) => `${pages.map((page) => page.name).join(', ')} on ${set.name}`)
+			.join(' and ')
+	);
 
 	let confirming = $state(false);
 	/** The dialog is open. It tells what the widget can do before an install or an update. */
@@ -102,8 +108,8 @@
 		<AlertDialog.Header>
 			<AlertDialog.Title>Uninstall {name}?</AlertDialog.Title>
 			<AlertDialog.Description>
-				It's on {usedOn.map((page) => page.name).join(', ')}. Its tiles there show an error until
-				you remove them or install it again.
+				It's on {usedOnText}. Its tiles there show an error until you remove them or install it
+				again.
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
