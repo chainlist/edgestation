@@ -340,6 +340,8 @@
 		user-select: none;
 		outline: none;
 		--ear: calc(12 * var(--px));
+		/* The radius of the bottom corners of the notch. */
+		--radius: calc(14 * var(--px));
 		--fill: black;
 		--tile: oklch(0.27 0.02 270 / 60%);
 		--dim: oklch(1 0 0 / 60%);
@@ -353,6 +355,7 @@
 	.ambient.open {
 		width: calc(576 * var(--px));
 		height: calc(170 * var(--px));
+		--radius: calc(24 * var(--px));
 		--morph: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
@@ -367,34 +370,45 @@
 		--morph: 0.5s cubic-bezier(0.3, 1.45, 0.5, 1);
 	}
 
-	/* The inward curves on the left and the right of the top edge. A circle at the far bottom
-	   corner of each square cuts the curve out. */
-	.ambient::before,
-	.ambient::after {
+	.ambient::before {
 		position: absolute;
-		top: 0;
-		width: var(--ear);
-		height: var(--ear);
-		background: var(--fill);
 		content: '';
 	}
 
-	.ambient::before {
-		right: 100%;
-		mask-image: radial-gradient(
-			circle at 0 100%,
-			transparent calc(var(--ear) - 0.75px),
-			black var(--ear)
-		);
-	}
-
-	.ambient::after {
-		left: 100%;
-		mask-image: radial-gradient(
-			circle at 100% 100%,
-			transparent calc(var(--ear) - 0.75px),
-			black var(--ear)
-		);
+	/* The notch is one layer under the body: its fill, or its glass, with the inward curves that
+	   join it to the top edge, so the curves blur with the body and leave no seam. A mask cuts the
+	   shape out: beside the body, a square less a circle at its far bottom corner for each curve,
+	   and the body as two rectangles and two round corners. Each part reaches 1px into the next,
+	   so they leave no seam either. The corners follow those of the body as it opens. */
+	.ambient.notch::before {
+		inset: 0 calc(-1 * var(--ear));
+		background: var(--fill);
+		/* The edges of the circles blur over 0.75px centered on them, so the curves meet the
+		   straight edges exactly. */
+		--outside-ear: transparent calc(var(--ear) - 0.375px), black calc(var(--ear) + 0.375px);
+		--inside-corner: black calc(100% - 0.375px), transparent calc(100% + 0.375px);
+		mask-image:
+			radial-gradient(circle at 0 100%, var(--outside-ear)),
+			radial-gradient(circle at 100% 100%, var(--outside-ear)), linear-gradient(black, black),
+			linear-gradient(black, black),
+			radial-gradient(circle farthest-side at 100% 0, var(--inside-corner)),
+			radial-gradient(circle farthest-side at 0 0, var(--inside-corner));
+		mask-position:
+			0 0,
+			100% 0,
+			50% 0,
+			50% 100%,
+			left var(--ear) bottom 0,
+			right var(--ear) bottom 0;
+		mask-size:
+			calc(var(--ear) + 1px) var(--ear),
+			calc(var(--ear) + 1px) var(--ear),
+			calc(100% - 2 * var(--ear)) calc(100% - var(--radius) + 1px),
+			calc(100% - 2 * var(--ear) - 2 * var(--radius) + 2px) var(--radius),
+			var(--radius) var(--radius),
+			var(--radius) var(--radius);
+		mask-repeat: no-repeat;
+		transition: mask-size var(--morph);
 	}
 
 	/* The pill floats a little below the top edge, with no curves. The gap above it still takes
@@ -404,18 +418,10 @@
 	}
 
 	.ambient.pill::before {
-		top: auto;
 		right: 0;
 		bottom: 100%;
 		left: 0;
-		width: auto;
 		height: calc(8 * var(--px));
-		background: none;
-		mask-image: none;
-	}
-
-	.ambient.pill::after {
-		display: none;
 	}
 
 	.body {
@@ -423,26 +429,21 @@
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
-		border-radius: 0 0 calc(14 * var(--px)) calc(14 * var(--px));
-		background: var(--fill);
+		border-radius: 0 0 var(--radius) var(--radius);
 		transition: border-radius var(--morph);
-	}
-
-	.open .body {
-		border-radius: 0 0 calc(24 * var(--px)) calc(24 * var(--px));
 	}
 
 	.pill .body {
 		border-radius: calc(19 * var(--px));
+		background: var(--fill);
 	}
 
 	.pill.open .body {
 		border-radius: calc(24 * var(--px));
 	}
 
-	.glass .body,
 	.glass.notch::before,
-	.glass.notch::after {
+	.glass.pill .body {
 		backdrop-filter: blur(calc(9 * var(--px))) saturate(1.7) brightness(0.9);
 	}
 
@@ -634,6 +635,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.ambient,
+		.ambient::before,
 		.body,
 		.closed,
 		.opened {

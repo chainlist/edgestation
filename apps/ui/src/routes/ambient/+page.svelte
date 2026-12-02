@@ -363,31 +363,34 @@
 	}
 
 	/* The inward curves on the left and the right of the top edge. A circle at the far bottom
-	   corner of each square cuts the curve out of the black. */
+	   corner of each square cuts the curve out of the black, its edge blurred over 0.75px
+	   centered on it, so the curve meets the top edge and the side of the body exactly. Each
+	   square reaches 1px into the body, black on black, so no seam shows between them while
+	   Ambient grows or shrinks. */
 	.ambient::before,
 	.ambient::after {
 		position: absolute;
 		top: 0;
-		width: var(--ear);
+		width: calc(var(--ear) + 1px);
 		height: var(--ear);
 		content: '';
 	}
 
 	.ambient::before {
-		right: 100%;
+		right: calc(100% - 1px);
 		background: radial-gradient(
 			circle at 0 100%,
-			transparent calc(var(--ear) - 0.75px),
-			black var(--ear)
+			transparent calc(var(--ear) - 0.375px),
+			black calc(var(--ear) + 0.375px)
 		);
 	}
 
 	.ambient::after {
-		left: 100%;
+		left: calc(100% - 1px);
 		background: radial-gradient(
 			circle at 100% 100%,
-			transparent calc(var(--ear) - 0.75px),
-			black var(--ear)
+			transparent calc(var(--ear) - 0.375px),
+			black calc(var(--ear) + 0.375px)
 		);
 	}
 

@@ -74,9 +74,12 @@ float roundedBox(vec2 p, vec2 halfSize, float radius) {
 	return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
-// The signed distance to the box from its corner low to its corner high.
-float box(vec2 p, vec2 low, vec2 high) {
-	return roundedBox(p - (low + high) * 0.5, (high - low) * 0.5, 0.0);
+// The union of two shapes from their signed distances, with a curve of radius r where they meet:
+// a quarter circle where they meet at a right angle. Inside, the distance stays smooth, so the
+// rim, the light and the bending follow the curve.
+float roundUnion(float a, float b, float r) {
+	vec2 u = max(vec2(r - a, r - b), 0.0);
+	return max(r, min(a, b)) - length(u);
 }
 
 // The signed distance to the glass at a point of the view, in CSS px: negative inside. Without
@@ -93,20 +96,9 @@ float glassDistance(vec2 css, bool ears) {
 	low.y -= ABOVE;
 	float body = roundedBox(css - (low + high) * 0.5, (high - low) * 0.5, radius);
 	if (!ears) return body;
-	// Each curve is a square beside the top of the body, less a disk at its far bottom corner, as
-	// in the styles of the page. The square reaches into the body, so they leave no seam.
-	float ear = u_ear;
-	vec2 leftCenter = vec2(low.x - ear, top + ear);
-	vec2 rightCenter = vec2(high.x + ear, top + ear);
-	float left = max(
-		box(css, vec2(low.x - ear, low.y), vec2(low.x + ear, top + ear)),
-		ear - length(css - leftCenter)
-	);
-	float right = max(
-		box(css, vec2(high.x - ear, low.y), vec2(high.x + ear, top + ear)),
-		ear - length(css - rightCenter)
-	);
-	return min(body, min(left, right));
+	// The curves join the body to the space above the view, which ends at the top edge. That
+	// space covers no pixel of the view, so only the curves show.
+	return roundUnion(body, css.y - top, u_ear);
 }
 
 vec3 backdrop(vec2 css) {
