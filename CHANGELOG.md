@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/chainlist/edgestation/compare/v0.11.0...v0.12.0) (2026-12-02)
+
+
+### Features
+
+* Ambient feature + Settings refactoring ([#13](https://github.com/chainlist/edgestation/issues/13)) ([34adb86](https://github.com/chainlist/edgestation/commit/34adb866af6452eb8c6e28258efc6da6c5cb4062))
+* Ambient feature + Settings refactoring ([#13](https://github.com/chainlist/edgestation/issues/13)) ([b9dba1f](https://github.com/chainlist/edgestation/commit/b9dba1f26779e94bab3f4ea5ff099fd1dcbc6aa6))
+
 ## [0.11.0](https://github.com/chainlist/edgestation/compare/v0.10.0...v0.11.0) (2026-11-30)
 
 

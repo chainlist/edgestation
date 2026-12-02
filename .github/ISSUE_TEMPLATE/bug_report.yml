@@ -30,7 +30,7 @@ body:
     attributes:
       label: EdgeStation version
       description: '**Settings → General** shows it under Updates.'
-      placeholder: '0.11.0' # x-release-please-version
+      placeholder: '0.12.0' # x-release-please-version
     validations:
       required: true
 
