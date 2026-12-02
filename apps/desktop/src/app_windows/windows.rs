@@ -1,12 +1,17 @@
 //! The Windows side.
 
 use tauri::{PhysicalPosition, Runtime, WebviewWindow, Window};
+use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Dwm::{
     DWM_BB_BLURREGION, DWM_BB_ENABLE, DWM_BLURBEHIND, DWMWA_TRANSITIONS_FORCEDISABLED,
     DwmEnableBlurBehindWindow, DwmSetWindowAttribute,
 };
 use windows::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject, SetWindowRgn};
-use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GWL_STYLE, GetWindowLongW, SW_HIDE, SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongW, SetWindowPos, ShowWindow, WINDOW_STYLE,
+    WS_CAPTION,
+};
 use windows::core::BOOL;
 
 pub fn set_visible<R: Runtime>(window: &Window<R>, visible: bool) -> tauri::Result<()> {
@@ -63,6 +68,7 @@ pub fn clip<R: Runtime>(
     bottom: i32,
 ) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
+    remove_title_bar(hwnd);
     // SAFETY: plain calls on a window of this app. The window owns the region after a successful
     // call, so only a failed call frees it.
     unsafe {
@@ -72,6 +78,32 @@ pub fn clip<R: Runtime>(
         }
     }
     Ok(())
+}
+
+/// tao keeps a hidden title bar (`WS_CAPTION`) on a window without decorations. DWM draws no
+/// frame for a window with a region, so Windows itself then paints that title bar, in the old
+/// style, over the page. tao asks for that paint each time a Windows setting changes
+/// (`WM_SETTINGCHANGE`), so the title bar shows now and then. A window without the style has no
+/// title bar to paint. tao sets the style again only when one of its own window flags changes, so
+/// each clip removes it again if it is back.
+fn remove_title_bar(hwnd: HWND) {
+    // SAFETY: plain calls on a window of this app.
+    unsafe {
+        let style = WINDOW_STYLE(GetWindowLongW(hwnd, GWL_STYLE) as u32);
+        if style & WS_CAPTION == WS_CAPTION {
+            SetWindowLongW(hwnd, GWL_STYLE, (style & !WS_CAPTION).0 as i32);
+            // Windows reads the new frame only after this call.
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+            );
+        }
+    }
 }
 
 /// Full screen applies to the monitor that holds the window, so the window moves there
