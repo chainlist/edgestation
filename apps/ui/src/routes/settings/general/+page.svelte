@@ -7,7 +7,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { createAppUpdate, openChangelog } from '#lib/state/app-update.svelte.ts';
-	import { freezeOnFullscreen } from '#lib/state/settings.svelte.ts';
+	import { freezeOnFullscreen, returnMouseAfterTouch } from '#lib/state/settings.svelte.ts';
 	import { appVersion } from '#lib/tauri/app-version.ts';
 
 	const id = $props.id();
@@ -72,6 +72,21 @@
 				id="{id}-startup"
 				bind:checked={() => openAtStartup ?? false, setOpenAtStartup}
 				disabled={openAtStartup === undefined}
+			/>
+		</SettingsRow>
+	</SettingsGroup>
+
+	<SettingsGroup title="Touch">
+		<SettingsRow
+			label="Keep the mouse where it was"
+			description="On Windows, a touch on the Edge moves the mouse pointer there. With this on, the pointer goes back to where you left it as soon as your finger lifts."
+			for="{id}-mouse"
+		>
+			<Switch
+				id="{id}-mouse"
+				bind:checked={
+					() => returnMouseAfterTouch.current, (on) => (returnMouseAfterTouch.current = on)
+				}
 			/>
 		</SettingsRow>
 	</SettingsGroup>

@@ -13,6 +13,7 @@ mod audio;
 mod backdrop;
 mod blocking;
 mod changes;
+mod cursor;
 mod focus;
 mod fullscreen;
 mod http;
@@ -79,6 +80,7 @@ pub fn run() {
             audio::audio_set_output,
             audio::audio_watch,
             audio::audio_meters,
+            cursor::cursor_return,
             focus::focus_borrow,
             focus::focus_return,
             app_windows::edge_visible,
@@ -120,6 +122,8 @@ pub fn run() {
             widgets::webview::profiles::webview_profile_delete
         ])
         .setup(|app| {
+            // Keeps where the real mouse is, so a touch on the Edge can give the pointer back.
+            cursor::watch();
             // The page shows this window when it is on the Edge, maybe before the page is drawn.
             if let Some(edge) = app.get_webview_window(changes::EDGE) {
                 edge.set_background_color(Some(app_windows::page_background(app.handle())))?;

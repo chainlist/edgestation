@@ -115,6 +115,8 @@ export const pageTransition = persisted<PageTransition>('pageTransition', 'slide
 export const display = persisted<DisplaySettings>('display', { monitor: null });
 /** If true, the widgets on the Edge pause while another app is full screen. */
 export const freezeOnFullscreen = persisted<boolean>('freezeOnFullscreen', true);
+/** If true, the mouse pointer goes back where it was after a touch on the Edge (Windows). */
+export const returnMouseAfterTouch = persisted<boolean>('returnMouseAfterTouch', true);
 export const profiles = persisted<Profile[]>('profiles', []);
 
 /** The shortcuts that the user changed or turned off. The other shortcuts keep the the default. */

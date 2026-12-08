@@ -24,6 +24,7 @@
 	import { widgetGlassStyle } from '#lib/theme/background.ts';
 	import { bringEdgeToFront, placeEdgeWindow, setEdgeVisible } from '#lib/tauri/edge-window.ts';
 	import { onReloadRequest, onShowPageRequest } from '#lib/tauri/events.ts';
+	import { giveMouseBackAfterTouch } from '#lib/tauri/cursor.ts';
 	import { lendFocusToTextFields } from '#lib/tauri/focus.ts';
 	import { watchFullscreenApp } from '#lib/tauri/fullscreen.ts';
 	import { bindShortcuts } from '#lib/tauri/shortcuts.ts';
@@ -53,6 +54,9 @@
 
 	// The keyboard stays with the app in front, also a game. Only a touched text field takes it.
 	$effect(lendFocusToTextFields);
+
+	// A touch moves the mouse pointer onto the Edge on Windows. The host puts it back.
+	$effect(giveMouseBackAfterTouch);
 
 	// A file or link that the user drags in from another app opens in place of the Edge page if
 	// no element takes it. A widget that takes a drop cancels `dragover` before this listener runs.
