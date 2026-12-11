@@ -12,11 +12,11 @@ button.addEventListener(
 
 ## Members
 
-| Member            | What it does                                                                                                                                                                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `list()`          | Promise of every app, by name: `{ id, name }`. Read when called (a few hundred ms on Windows), so call it when you show the list, not on a timer.                                                                                                                        |
-| `launch(id)`      | Starts the app with its default action. On Windows, its window is asked for on the main screen rather than the Edge (apps that remember their position may still open where they were). On Linux, the window manager places it. Rejects when the app is no longer there. |
-| `icon(id, size?)` | URL of the app's icon, a PNG `size` pixels square (16 to 256, default 64), for an `<img>`. The image fails to load when the app is gone.                                                                                                                                 |
+| Member            | What it does                                                                                                                                                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list()`          | Promise of every app, by name: `{ id, name }`. Read when called (a few hundred ms on Windows), so call it when you show the list, not on a timer.                                                                                                                                                                               |
+| `launch(id)`      | Starts the app with its default action. On Windows, its window is asked for on the main screen rather than the Edge (apps that remember their position may still open where they were). On Linux, KDE Plasma 6 moves it to the main screen; other window managers place it themselves. Rejects when the app is no longer there. |
+| `icon(id, size?)` | URL of the app's icon, a PNG `size` pixels square (16 to 256, default 64), for an `<img>`. The image fails to load when the app is gone.                                                                                                                                                                                        |
 
 ## App ids
 

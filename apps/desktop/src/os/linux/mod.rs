@@ -1,10 +1,10 @@
 pub mod dbus;
+pub mod kwin;
 pub mod launch;
 pub mod x11;
 
-/// Child web views (`api.webview`), global shortcuts and window positions need X11. Under
-/// Wayland, GTK then uses XWayland, and `GDK_BACKEND=wayland` can still pick Wayland. Apps that
-/// the app starts keep the default of the session, because the environment stays the same.
+/// Child web views, global shortcuts and window positions need X11 (XWayland under Wayland).
+/// `GDK_BACKEND=wayland` can still pick Wayland. Started apps keep the session default.
 pub fn prepare() {
     gtk::gdk::set_allowed_backends("x11,*");
 }
