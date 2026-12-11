@@ -278,6 +278,7 @@
 				{pages}
 				direction={ambientPageDirection.current}
 				transition={ambientPageTransition.current}
+				compact
 				paused={!open}
 				onturn={turned}
 			/>
