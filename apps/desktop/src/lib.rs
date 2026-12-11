@@ -13,6 +13,7 @@ mod audio;
 mod backdrop;
 mod blocking;
 mod changes;
+mod cursor;
 mod focus;
 mod fullscreen;
 mod http;
@@ -79,6 +80,8 @@ pub fn run() {
             audio::audio_set_output,
             audio::audio_watch,
             audio::audio_meters,
+            cursor::cursor_keep,
+            cursor::cursor_return,
             focus::focus_borrow,
             focus::focus_return,
             app_windows::edge_visible,
