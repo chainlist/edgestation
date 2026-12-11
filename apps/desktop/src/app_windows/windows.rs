@@ -1,5 +1,3 @@
-//! The Windows side.
-
 use tauri::{PhysicalPosition, Runtime, WebviewWindow, Window};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
@@ -21,17 +19,17 @@ use windows::core::BOOL;
 
 pub fn set_visible<R: Runtime>(window: &Window<R>, visible: bool) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
-    // SAFETY: a plain call on a window of this app.
     let _ = unsafe { ShowWindow(hwnd, if visible { SW_SHOWNOACTIVATE } else { SW_HIDE }) };
     Ok(())
 }
 
-/// Lets the desktop show where the page draws nothing, as tao does for a `transparent` window.
-/// The window still gets the touches there. A blur region that is empty keeps the transparency
-/// and blurs nothing.
+/// An empty blur region keeps the window transparent and blurs nothing.
 pub fn see_through<R: Runtime>(window: &Window<R>, on: bool) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
-    // SAFETY: plain calls on a window of this app. The region is freed after the call.
+    if on {
+        keep_frameless(hwnd);
+        erase(hwnd);
+    }
     unsafe {
         let region = CreateRectRgn(0, 0, -1, -1);
         let behind = DWM_BLURBEHIND {
@@ -46,12 +44,9 @@ pub fn see_through<R: Runtime>(window: &Window<R>, on: bool) -> tauri::Result<()
     Ok(())
 }
 
-/// The first time a new window shows, Windows fades it in for about 0.15 s. This turns the fade off,
-/// so the window shows at once.
 pub fn no_fade_in<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
     let off = BOOL::from(true);
-    // SAFETY: a plain call on a window of this app, with a value that lives during the call.
     let _ = unsafe {
         DwmSetWindowAttribute(
             hwnd,
@@ -63,8 +58,6 @@ pub fn no_fade_in<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Windows draws only the rectangle, in pixels of the window, and the clicks outside it go to the
-/// windows below.
 pub fn clip<R: Runtime>(
     window: &Window<R>,
     left: i32,
@@ -74,43 +67,39 @@ pub fn clip<R: Runtime>(
 ) -> tauri::Result<()> {
     let hwnd = window.hwnd()?;
     keep_frameless(hwnd);
-    // SAFETY: plain calls on a window of this app. The window owns the region after a successful
-    // call, so only a failed call frees it.
+    // SAFETY: the window owns the region after a successful call, so only a failed call frees it.
     unsafe {
         let region = CreateRectRgn(left, top, right, bottom);
         if SetWindowRgn(hwnd, Some(region), true) == 0 {
             let _ = DeleteObject(region.into());
         }
-        // Erase what Windows may have painted on the window itself (see `frameless`).
-        let _ = RedrawWindow(
+    }
+    erase(hwnd);
+    Ok(())
+}
+
+fn erase(hwnd: HWND) {
+    let _ = unsafe {
+        RedrawWindow(
             Some(hwnd),
             None,
             None,
             RDW_INVALIDATE | RDW_ERASE | RDW_ERASENOW | RDW_NOCHILDREN,
-        );
-    }
-    Ok(())
+        )
+    };
 }
 
-/// The id of the `frameless` subclass.
 const FRAMELESS: usize = 1;
 
-/// tao keeps a hidden title bar (`WS_CAPTION`) on a window without decorations, and sets the
-/// whole style again, title bar included, each time one of its own window flags changes. DWM
-/// draws no frame for a window with a region, so Windows itself then paints that title bar, in
-/// the old style, onto the window, when the window becomes active or a Windows setting changes.
-/// The page covers it where it draws, but liquid glass leaves most of the window clear. This
-/// removes the title bar, and the `frameless` subclass keeps it from coming back. The subclass
-/// must be set from the thread of the window, as the commands that clip do. Setting it again only
-/// updates it.
+/// tao keeps a hidden title bar on a window without decorations, and puts it back when its flags
+/// change. Windows paints it on a window with a region, and the glass leaves it visible. Set the
+/// subclass from the thread of the window.
 fn keep_frameless(hwnd: HWND) {
-    // SAFETY: plain calls on a window of this app, from its thread.
     unsafe {
         let _ = SetWindowSubclass(hwnd, Some(frameless), FRAMELESS, 0);
         let style = WINDOW_STYLE(GetWindowLongW(hwnd, GWL_STYLE) as u32);
         if style & WS_CAPTION == WS_CAPTION {
             SetWindowLongW(hwnd, GWL_STYLE, (style & !WS_CAPTION).0 as i32);
-            // Windows reads the new frame only after this call.
             let _ = SetWindowPos(
                 hwnd,
                 None,
@@ -124,11 +113,8 @@ fn keep_frameless(hwnd: HWND) {
     }
 }
 
-/// Takes the title bar and the sizing frame out of each new style of the window, and asks Windows
-/// not to paint a frame when the window turns active or inactive (an `lparam` of -1). Windows
-/// paints with GDI on the window itself, under the page. GDI leaves the alpha at 0, so on a clear
-/// window its black is clear and its light colors add light. Nothing erases the window, as it has
-/// no background brush, so a paint stays until the window is erased in black.
+/// GDI paints with an alpha of 0, so on a clear window its black does not show and its light colors
+/// add light. Nothing else erases the window, so `erase` fills it with black.
 unsafe extern "system" fn frameless(
     hwnd: HWND,
     message: u32,
@@ -137,7 +123,6 @@ unsafe extern "system" fn frameless(
     _id: usize,
     _data: usize,
 ) -> LRESULT {
-    // SAFETY: Windows sends these messages with the parameters that the cases read.
     unsafe {
         match message {
             WM_STYLECHANGING if wparam.0 as i32 == GWL_STYLE.0 => {
@@ -162,16 +147,13 @@ unsafe extern "system" fn frameless(
     }
 }
 
-/// Full screen applies to the monitor that holds the window, so the window moves there
-/// first.
 pub fn fullscreen_on<R: Runtime>(window: &Window<R>, x: i32, y: i32) -> tauri::Result<()> {
     window.set_fullscreen(false)?;
     window.set_position(PhysicalPosition::new(x, y))?;
     window.set_fullscreen(true)
 }
 
-/// Windows keeps the place that the app asks for a window that does not show yet, so it never
-/// places a window again.
+/// Windows keeps the place that the app asks for a hidden window, so there is nothing to do.
 pub fn place_again_on_map<R: Runtime>(
     _window: &WebviewWindow<R>,
     _place: impl Fn() + Send + 'static,
