@@ -24,11 +24,6 @@ impl Rect {
         self.width() <= 0 || self.height() <= 0
     }
 
-    /// The area in pixels, 0 for an empty rectangle.
-    pub fn area(self) -> i64 {
-        if self.is_empty() { 0 } else { i64::from(self.width()) * i64::from(self.height()) }
-    }
-
     /// The same rectangle, `dx` pixels to the right and `dy` pixels down.
     pub fn offset(self, dx: i32, dy: i32) -> Self {
         Self {
@@ -183,7 +178,5 @@ mod tests {
         assert_eq!(a.offset(100, -10), Rect { left: 110, top: 0, right: 120, bottom: 20 });
         let window = Rect { left: 0, top: 0, right: 15, bottom: 100 };
         assert_eq!(a.grown(5).intersect(window), Rect { left: 5, top: 5, right: 15, bottom: 35 });
-        assert_eq!(a.area(), 200);
-        assert_eq!(Rect { left: 5, top: 0, right: 0, bottom: 5 }.area(), 0);
     }
 }

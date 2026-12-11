@@ -1,60 +1,48 @@
 import { BLUR_FRAGMENT, FULLSCREEN_VERTEX, GLASS_FRAGMENT } from './shaders.ts';
 
-/** What is behind the window, as pixels that cover the whole view. */
 export interface BackdropFrame {
 	width: number;
 	height: number;
 	pixels: Uint8Array;
-	/** The order of the bytes of each pixel. The host sends BGRA. */
+	/** The host sends BGRA. */
 	order: 'bgra' | 'rgba';
 }
 
-/** The outline of the glass in CSS pixels, from the top-left corner of the view. */
 export interface GlassShape {
 	x: number;
 	y: number;
 	width: number;
 	height: number;
-	/** The radius of the corners. Half the height or more makes a pill. */
 	radius: number;
-	/**
-	 * The radius of the inward curves that join a notch to the top edge of the view, one on each
-	 * side, outside the shape. With 0, the shape floats as a rounded rectangle. Otherwise it hangs
-	 * from the top edge, and only its bottom corners are round.
-	 */
+	/** The radius of the curves that join a notch to the top edge. 0 makes a floating shape. */
 	ear: number;
-	/** The strength of the shadow, from 0 (none) to 1. */
 	shadow: number;
+	/** CSS pixels. The glass bends what lies up to about this far past its edge. */
+	rim: number;
+	opacity: number;
 }
 
 export interface GlassView {
-	/** The size of the view in CSS pixels. */
 	width: number;
 	height: number;
 	dpr: number;
 }
 
 export interface GlassOptions {
-	/** Makes the glass almost opaque, for `prefers-reduced-transparency`. */
 	solid: boolean;
-	/**
-	 * From smoky glass for light text (0) to milky glass for dark text (1). Values between blend
-	 * the two while the tone changes.
-	 */
+	/** 0 is smoky glass for light text, 1 is milky glass for dark text. */
 	tone: number;
 }
 
-/**
- * The blur passes as (across, spread), with the spread in pixels of the picture for each tap. Two
- * rounds of the 9-tap kernel give a smooth frost of about 6 CSS pixels on a picture at half the
- * resolution.
- */
 const BLUR_PASSES: [across: boolean, spread: number][] = [
 	[true, 1.4],
 	[false, 1.4],
 	[true, 1.0],
 	[false, 1.0]
 ];
+
+/** CSS pixels: the 6 px offset of the shadow, its 20 px fade and a little room. */
+const SHADOW_ROOM = 28;
 
 interface Program {
 	program: WebGLProgram;
@@ -66,11 +54,6 @@ interface Target {
 	framebuffer: WebGLFramebuffer;
 }
 
-/**
- * Draws liquid glass on a WebGL2 canvas that covers the view: a blurred, bent and tinted picture
- * of what is behind the window, inside a rounded shape. The picture is blurred once when it
- * comes. Drawing the shape is a single pass, so it is cheap to draw on every animation frame.
- */
 export class GlassRenderer {
 	#canvas: HTMLCanvasElement;
 	#gl: WebGL2RenderingContext;
@@ -82,7 +65,6 @@ export class GlassRenderer {
 	#size = { width: 0, height: 0 };
 	#hasBackdrop = false;
 
-	/** Throws when the web view has no WebGL2. */
 	constructor(canvas: HTMLCanvasElement) {
 		const gl = canvas.getContext('webgl2', {
 			alpha: true,
@@ -100,7 +82,6 @@ export class GlassRenderer {
 		this.#source = createTexture(gl);
 	}
 
-	/** Takes a new picture of what is behind the window, and blurs it. */
 	setBackdrop(frame: BackdropFrame): void {
 		const gl = this.#gl;
 		const { width, height } = frame;
@@ -143,8 +124,7 @@ export class GlassRenderer {
 		this.#hasBackdrop = true;
 	}
 
-	/** Draws the glass. Call it when the shape, the view or the picture changes. */
-	render(shape: GlassShape, view: GlassView, options: GlassOptions): void {
+	render(shapes: GlassShape[], view: GlassView, options: GlassOptions): void {
 		const gl = this.#gl;
 		const width = Math.max(1, Math.round(view.width * view.dpr));
 		const height = Math.max(1, Math.round(view.height * view.dpr));
@@ -165,14 +145,30 @@ export class GlassRenderer {
 		gl.uniform1i(glass.uniform('u_backdrop'), 0);
 		gl.uniform2f(glass.uniform('u_view'), view.width, view.height);
 		gl.uniform1f(glass.uniform('u_dpr'), view.dpr);
-		gl.uniform4f(glass.uniform('u_rect'), shape.x, shape.y, shape.width, shape.height);
-		gl.uniform1f(glass.uniform('u_radius'), shape.radius);
-		gl.uniform1f(glass.uniform('u_ear'), shape.ear);
-		gl.uniform1f(glass.uniform('u_shadow'), shape.shadow);
 		gl.uniform1i(glass.uniform('u_hasBackdrop'), this.#hasBackdrop ? 1 : 0);
 		gl.uniform1i(glass.uniform('u_solid'), options.solid ? 1 : 0);
 		gl.uniform1f(glass.uniform('u_tone'), options.tone);
-		gl.drawArrays(gl.TRIANGLES, 0, 3);
+		gl.enable(gl.SCISSOR_TEST);
+		gl.enable(gl.BLEND);
+		gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+		for (const shape of shapes) {
+			const room = shape.shadow > 0 ? SHADOW_ROOM : 1;
+			const left = Math.floor((shape.x - room - shape.ear) * view.dpr);
+			const right = Math.ceil((shape.x + shape.width + room + shape.ear) * view.dpr);
+			// The scissor box counts up from the bottom edge.
+			const bottom = Math.floor(height - (shape.y + shape.height + room) * view.dpr);
+			const top = Math.ceil(height - (shape.y - room) * view.dpr);
+			gl.scissor(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
+			gl.uniform4f(glass.uniform('u_rect'), shape.x, shape.y, shape.width, shape.height);
+			gl.uniform1f(glass.uniform('u_radius'), shape.radius);
+			gl.uniform1f(glass.uniform('u_ear'), shape.ear);
+			gl.uniform1f(glass.uniform('u_shadow'), shape.shadow);
+			gl.uniform1f(glass.uniform('u_rim'), shape.rim);
+			gl.uniform1f(glass.uniform('u_opacity'), shape.opacity);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+		}
+		gl.disable(gl.SCISSOR_TEST);
+		gl.disable(gl.BLEND);
 	}
 
 	dispose(): void {
@@ -188,7 +184,6 @@ export class GlassRenderer {
 		gl.getExtension('WEBGL_lose_context')?.loseContext();
 	}
 
-	/** The texture with the result of the last blur pass. */
 	#blurred(): WebGLTexture | undefined {
 		return this.#targets?.[(BLUR_PASSES.length - 1) % 2]?.texture;
 	}
