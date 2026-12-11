@@ -12,8 +12,18 @@ use tauri::{Runtime, Window};
 
 /// After a reload, the new channel replaces the old one and gets the last picture at once.
 #[tauri::command]
-pub fn glass_backdrop<R: Runtime>(window: Window<R>, channel: Channel) -> Result<(), String> {
-    native::start(&window, channel)
+pub fn glass_backdrop<R: Runtime>(
+    window: Window<R>,
+    channel: Channel,
+    ms: u64,
+) -> Result<(), String> {
+    native::start(&window, channel, ms)
+}
+
+/// The time between two reads of the screen, from 16 to 1000 ms.
+#[tauri::command]
+pub fn glass_backdrop_interval<R: Runtime>(window: Window<R>, ms: u64) {
+    native::set_interval(&window, ms);
 }
 
 #[tauri::command]

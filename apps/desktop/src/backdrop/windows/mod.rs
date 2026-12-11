@@ -27,15 +27,13 @@ use image::{Rect, header};
 const RESOLUTION: f64 = 0.5;
 /// CSS pixels. The rim bends up to about 20 px past the edge, and the blur reaches a few more.
 const REACH: f64 = 26.0;
-const OPEN_INTERVAL: Duration = Duration::from_millis(33);
-const CLOSED_INTERVAL: Duration = Duration::from_millis(80);
 const WAIT: Duration = Duration::from_millis(100);
 const PLACE_INTERVAL: Duration = Duration::from_millis(500);
 const RETRY: Duration = Duration::from_secs(2);
 
-pub fn start<R: Runtime>(window: &Window<R>, channel: Channel) -> Result<(), String> {
+pub fn start<R: Runtime>(window: &Window<R>, channel: Channel, ms: u64) -> Result<(), String> {
     let hwnd = window.hwnd().map_err(|error| error.to_string())?;
-    let Some(run) = subscribe(hwnd.0 as isize, channel) else { return Ok(()) };
+    let Some(run) = subscribe(hwnd.0 as isize, channel, interval(ms)) else { return Ok(()) };
     // Without this, the capture sees the glass and feeds it back into the glass. Only the main
     // thread, wich owns the window, can make this call.
     if let Err(error) = unsafe { SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) } {
@@ -58,6 +56,18 @@ pub fn stop<R: Runtime>(window: &Window<R>) -> Result<(), String> {
     unsafe { SetWindowDisplayAffinity(hwnd, WDA_NONE) }.map_err(|error| error.to_string())
 }
 
+pub fn set_interval<R: Runtime>(window: &Window<R>, ms: u64) {
+    let Ok(hwnd) = window.hwnd() else { return };
+    let mut captures = lock(&CAPTURES);
+    if let Some(capture) = captures.iter_mut().find(|capture| capture.window == hwnd.0 as isize) {
+        capture.interval = interval(ms);
+    }
+}
+
+fn interval(ms: u64) -> Duration {
+    Duration::from_millis(ms.clamp(16, 1000))
+}
+
 pub fn set_shown<R: Runtime>(window: &Window<R>, left: i32, top: i32, right: i32, bottom: i32) {
     if let Ok(hwnd) = window.hwnd() {
         *lock(&SHOWN) = (hwnd.0 as isize, Rect { left, top, right, bottom });
@@ -71,6 +81,7 @@ struct Capture {
     window: isize,
     channel: Channel,
     last: Vec<u8>,
+    interval: Duration,
 }
 
 static CAPTURES: Mutex<Vec<Capture>> = Mutex::new(Vec::new());
@@ -80,17 +91,18 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn subscribe(window: isize, channel: Channel) -> Option<u64> {
+fn subscribe(window: isize, channel: Channel, interval: Duration) -> Option<u64> {
     let mut captures = lock(&CAPTURES);
     if let Some(capture) = captures.iter_mut().find(|capture| capture.window == window) {
         if !capture.last.is_empty() {
             send_to(&channel, capture.last.clone());
         }
         capture.channel = channel;
+        capture.interval = interval;
         return None;
     }
     let run = NEXT_RUN.fetch_add(1, Ordering::Relaxed);
-    captures.push(Capture { run, window, channel, last: Vec::new() });
+    captures.push(Capture { run, window, channel, last: Vec::new(), interval });
     Some(run)
 }
 
@@ -278,7 +290,7 @@ fn capture(window: isize, run: u64) {
             }
         }
         // Changes in the meantime add up in the next desktop image.
-        let open = shown_in_window.area() * 4 > place.window.area();
-        thread::sleep(if open { OPEN_INTERVAL } else { CLOSED_INTERVAL });
+        let pause = lock(&CAPTURES).iter().find(|capture| capture.run == run).map(|c| c.interval);
+        thread::sleep(pause.unwrap_or(WAIT));
     }
 }

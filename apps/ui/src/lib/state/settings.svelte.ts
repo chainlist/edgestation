@@ -75,6 +75,16 @@ export const widgetBlur = persisted<number>('widgetBlur', 0.7);
 export const widgetMaterial = persisted<WidgetMaterial>('widgetMaterial', 'frosted');
 export const liquidCards = () => WINDOWS && widgetMaterial.current === 'glass';
 export const edgeSeeThrough = () => backgroundType.current === 'transparent' || liquidCards();
+
+/** Milliseconds between two reads of the screen behind liquid glass. */
+export interface GlassInterval {
+	active: number;
+	idle: number;
+}
+
+const GLASS_INTERVAL: GlassInterval = { active: 33, idle: 80 };
+
+export const edgeGlassInterval = persisted<GlassInterval>('edgeGlassInterval', GLASS_INTERVAL);
 export const pages = persisted<Page[]>('pages', DEFAULT_PAGES);
 export const pageDirection = persisted<PageDirection>('pageDirection', 'horizontal');
 export const pageTransition = persisted<PageTransition>('pageTransition', 'slide');
@@ -100,6 +110,11 @@ export const ambientAutoTurnSeconds = persisted<number>('ambientAutoTurnSeconds'
 export const ambientAppearance = persisted<AmbientAppearance>('ambientAppearance', 'glass');
 export const ambientShape = persisted<AmbientShape>('ambientShape', 'notch');
 export const ambientGlassTone = persisted<AmbientGlassTone>('ambientGlassTone', 'auto');
+
+export const ambientGlassInterval = persisted<GlassInterval>(
+	'ambientGlassInterval',
+	GLASS_INTERVAL
+);
 export const ambientHideOnFullscreen = persisted<boolean>('ambientHideOnFullscreen', true);
 export const ambientIntroduced = persisted<boolean>('ambientIntroduced', false);
 export const communityIntroduced = persisted<boolean>('communityIntroduced', false);

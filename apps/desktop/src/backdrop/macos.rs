@@ -1,9 +1,11 @@
 use tauri::ipc::Channel;
 use tauri::{Runtime, Window};
 
-pub fn start<R: Runtime>(_window: &Window<R>, _channel: Channel) -> Result<(), String> {
+pub fn start<R: Runtime>(_window: &Window<R>, _channel: Channel, _ms: u64) -> Result<(), String> {
     Err(crate::os::macos::MISSING.into())
 }
+
+pub fn set_interval<R: Runtime>(_window: &Window<R>, _ms: u64) {}
 
 pub fn stop<R: Runtime>(_window: &Window<R>) -> Result<(), String> {
     Ok(())

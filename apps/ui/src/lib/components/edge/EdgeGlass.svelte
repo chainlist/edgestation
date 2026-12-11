@@ -1,18 +1,22 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { MediaQuery, type SvelteSet } from 'svelte/reactivity';
 	import { devicePixelRatio, innerHeight, innerWidth } from 'svelte/reactivity/window';
 	import { type BackdropFrame, GlassRenderer, type GlassShape } from '#lib/glass/renderer.ts';
 	import type { GlassTone } from '#lib/glass/tone.ts';
-	import { onBackdrop } from '#lib/tauri/backdrop.ts';
+	import { onBackdrop, setBackdropInterval } from '#lib/tauri/backdrop.ts';
 
 	let {
 		cards,
 		live,
+		interval,
 		tone,
 		onfail
 	}: {
 		cards: SvelteSet<HTMLElement>;
 		live: boolean;
+		/** Milliseconds between two reads of the screen. */
+		interval: number;
 		tone: GlassTone;
 		onfail: () => void;
 	} = $props();
@@ -140,7 +144,14 @@
 	$effect(() => {
 		const take = receive;
 		if (!live || !take) return;
-		return onBackdrop(take);
+		return onBackdrop(
+			untrack(() => interval),
+			take
+		);
+	});
+
+	$effect(() => {
+		if (live && receive) setBackdropInterval(interval);
 	});
 </script>
 

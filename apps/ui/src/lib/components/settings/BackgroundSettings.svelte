@@ -10,6 +10,7 @@
 	import Video from '@lucide/svelte/icons/video';
 	import { open } from '@tauri-apps/plugin-dialog';
 	import EdgePreview from '#lib/components/settings/EdgePreview.svelte';
+	import GlassIntervalRow from '#lib/components/settings/GlassIntervalRow.svelte';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import SegmentedControl from '#lib/components/settings/controls/SegmentedControl.svelte';
@@ -31,6 +32,7 @@
 		widgetBlur,
 		liquidCards,
 		widgetMaterial,
+		edgeGlassInterval,
 		widgetOpacity
 	} from '#lib/state/settings.svelte.ts';
 	import { edgeMonitorSize } from '#lib/tauri/edge-window.ts';
@@ -120,6 +122,12 @@
 				{#snippet label(m)}<m.icon />{m.label}{/snippet}
 			</SegmentedControl>
 		</SettingsRow>
+		{#if !frosted}
+			<GlassIntervalRow
+				setting={edgeGlassInterval}
+				when="Active lasts 10 seconds after a touch or the pointer on the Edge. Idle is the rest of the time."
+			/>
+		{/if}
 	{/if}
 	{#if frosted}
 		<SettingsRow label="Type" description="What shows behind the Edge's pages.">

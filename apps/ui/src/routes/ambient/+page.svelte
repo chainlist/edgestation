@@ -17,6 +17,7 @@
 		ambientAppearance,
 		ambientAutoTurn,
 		ambientAutoTurnSeconds,
+		ambientGlassInterval,
 		ambientGlassTone,
 		ambientHideOnFullscreen,
 		ambientPageDirection,
@@ -243,6 +244,7 @@
 		target={ambient}
 		shape={ambientShape.current}
 		toneSetting={ambientGlassTone.current}
+		interval={open ? ambientGlassInterval.current.active : ambientGlassInterval.current.idle}
 		onfail={() => (glassFailed = true)}
 		bind:tone={glassTone}
 	/>

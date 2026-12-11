@@ -7,18 +7,21 @@
 	import { brightnessBehind, type GlassTone, toneFor } from '#lib/glass/tone.ts';
 	import { AMBIENT } from '#lib/layout/ambient.ts';
 	import type { AmbientGlassTone, AmbientShape } from '#lib/state/settings.svelte.ts';
-	import { onBackdrop } from '#lib/tauri/backdrop.ts';
+	import { onBackdrop, setBackdropInterval } from '#lib/tauri/backdrop.ts';
 
 	let {
 		target,
 		shape,
 		toneSetting,
+		interval,
 		onfail,
 		tone = $bindable('dark')
 	}: {
 		target: HTMLElement;
 		shape: AmbientShape;
 		toneSetting: AmbientGlassTone;
+		/** Milliseconds between two reads of the screen. */
+		interval: number;
 		onfail: () => void;
 		tone?: GlassTone;
 	} = $props();
@@ -101,11 +104,14 @@
 			onfail();
 		};
 		canvas.addEventListener('webglcontextlost', lost);
-		const stop = onBackdrop((next) => {
-			picture = next;
-			renderer.setBackdrop(next);
-			schedule();
-		});
+		const stop = onBackdrop(
+			untrack(() => interval),
+			(next) => {
+				picture = next;
+				renderer.setBackdrop(next);
+				schedule();
+			}
+		);
 		redraw = schedule;
 		return () => {
 			redraw = undefined;
@@ -115,6 +121,10 @@
 			cancelAnimationFrame(frame);
 			renderer.dispose();
 		};
+	});
+
+	$effect(() => {
+		if (redraw) setBackdropInterval(interval);
 	});
 
 	// The pill moves without a change of size, wich the observer does not see.

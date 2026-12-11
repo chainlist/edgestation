@@ -80,6 +80,7 @@ pub fn run() {
             app_windows::ambient::ambient_clip,
             backdrop::glass_backdrop,
             backdrop::glass_backdrop_stop,
+            backdrop::glass_backdrop_interval,
             fullscreen::fullscreen_watch,
             identify::identify_prepare,
             identify::identify_screens,

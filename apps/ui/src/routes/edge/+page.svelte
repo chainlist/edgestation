@@ -15,6 +15,7 @@
 		backgroundMedia,
 		edgeSeeThrough,
 		display,
+		edgeGlassInterval,
 		freezeOnFullscreen,
 		pageDirection,
 		pages,
@@ -134,6 +135,29 @@
 			return () => cards.delete(card);
 		}
 	});
+
+	// A touch inside a widget frame does not reach this page. The pointer over the frame does.
+	const IDLE_MS = 10_000;
+	const INPUTS = ['pointerdown', 'pointerover', 'wheel'] as const;
+	let busy = $state(true);
+	$effect(() => {
+		if (!liquid) return;
+		let timer = setTimeout(() => (busy = false), IDLE_MS);
+		const input = () => {
+			busy = true;
+			clearTimeout(timer);
+			timer = setTimeout(() => (busy = false), IDLE_MS);
+		};
+		const options = { capture: true, passive: true };
+		for (const name of INPUTS) document.addEventListener(name, input, options);
+		return () => {
+			clearTimeout(timer);
+			for (const name of INPUTS) document.removeEventListener(name, input, options);
+		};
+	});
+	const glassInterval = $derived(
+		busy ? edgeGlassInterval.current.active : edgeGlassInterval.current.idle
+	);
 </script>
 
 <main
@@ -154,6 +178,7 @@
 		<EdgeGlass
 			{cards}
 			live={!still}
+			interval={glassInterval}
 			tone={theme.current.mode}
 			onfail={() => (glassFailed = true)}
 		/>
