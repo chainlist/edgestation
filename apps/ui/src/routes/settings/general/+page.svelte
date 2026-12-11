@@ -7,7 +7,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { createAppUpdate, openChangelog } from '#lib/state/app-update.svelte.ts';
-	import { freezeOnFullscreen } from '#lib/state/settings.svelte.ts';
+	import { freezeOnFullscreen, returnMouseAfterTouch } from '#lib/state/settings.svelte.ts';
 	import { appVersion } from '#lib/tauri/app-version.ts';
 
 	const id = $props.id();
@@ -58,7 +58,7 @@
 
 <PageHeader
 	title="General"
-	description="How EdgeStation runs: whether it opens when you sign in, whether the Edge rests while another app is full screen, and how it updates."
+	description="How EdgeStation runs: whether it opens when you sign in, whether the Edge rests while another app is full screen, where the mouse pointer goes after a touch, and how it updates."
 />
 
 <div class="grid gap-8">
@@ -90,6 +90,21 @@
 		{#snippet note()}
 			Switching to another app, or leaving full screen, resumes them; touching the Edge doesn't.
 		{/snippet}
+	</SettingsGroup>
+
+	<SettingsGroup title="Touch">
+		<SettingsRow
+			label="Keep the mouse where it was"
+			description="On Windows and on Linux with X11, a touch on the Edge moves the mouse pointer there. With this on, the pointer goes back to where you left it as soon as your finger lifts."
+			for="{id}-mouse"
+		>
+			<Switch
+				id="{id}-mouse"
+				bind:checked={
+					() => returnMouseAfterTouch.current, (on) => (returnMouseAfterTouch.current = on)
+				}
+			/>
+		</SettingsRow>
 	</SettingsGroup>
 
 	<SettingsGroup title="Updates">
