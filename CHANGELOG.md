@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.13.0](https://github.com/chainlist/edgestation/compare/v0.12.0...v0.13.0) (2026-12-14)
+
+
+### Features
+
+* glass refresh settings and skip unchanged screen reads ([30fd1f4](https://github.com/chainlist/edgestation/commit/30fd1f4c548e1e4f947f32207693754a127dc346))
+* liquid glass widget cards on the Edge ([955502f](https://github.com/chainlist/edgestation/commit/955502f22948dfc9e7d4434e2a1636cb9ebf6586))
+* put the mouse pointer back after a touch on the Edge ([#19](https://github.com/chainlist/edgestation/issues/19)) ([6576b98](https://github.com/chainlist/edgestation/commit/6576b9899483ec082c8e3447adab534384ff515b))
+* swipe the page bar to turn pages, show the page name on change ([e1e8723](https://github.com/chainlist/edgestation/commit/e1e8723a4b45a06fe0b341e33f19547434ce3e94))
+
+
+### Bug Fixes
+
+* open launched apps on the main screen under KDE ([#21](https://github.com/chainlist/edgestation/issues/21)) ([c9bfb6b](https://github.com/chainlist/edgestation/commit/c9bfb6b7559e93f13452b462de1c3110cb72da30))
+
 ## [0.12.0](https://github.com/chainlist/edgestation/compare/v0.11.0...v0.12.0) (2026-12-02)
 
 
