@@ -6,12 +6,14 @@
 	import SunMoon from '@lucide/svelte/icons/sun-moon';
 	import SegmentedControl from '#lib/components/settings/controls/SegmentedControl.svelte';
 	import PageHeader from '#lib/components/settings/PageHeader.svelte';
+	import GlassIntervalRow from '#lib/components/settings/GlassIntervalRow.svelte';
 	import { reveal } from '#lib/components/settings/reveal.ts';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import {
 		ambientAppearance,
+		ambientGlassInterval,
 		ambientGlassTone,
 		ambientHideOnFullscreen,
 		ambientOn,
@@ -137,6 +139,10 @@
 						{#snippet label(t)}<t.icon />{t.label}{/snippet}
 					</SegmentedControl>
 				</SettingsRow>
+				<GlassIntervalRow
+					setting={ambientGlassInterval}
+					when="Active is open Ambient. Idle is closed Ambient."
+				/>
 			</div>
 		{/if}
 	</SettingsGroup>

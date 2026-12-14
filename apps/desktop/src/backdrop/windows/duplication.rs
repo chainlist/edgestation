@@ -60,6 +60,9 @@ pub struct Duplicator {
     fresh: bool,
     /// Room for the changed areas. u64 keeps it aligned for RECT and DXGI_OUTDUPL_MOVE_RECT.
     metadata: Vec<u64>,
+    /// The last area read at full size, BGRA, rows without padding. A read that finds the same
+    /// pixels skips the shrink: the window's own repaints mark its area changed.
+    full: Vec<u8>,
     /// The last picture read, BGRA, top row first.
     pixels: Vec<u8>,
 }
@@ -125,6 +128,7 @@ impl Duplicator {
                 stale: false,
                 fresh: true,
                 metadata: Vec::new(),
+                full: Vec::new(),
                 pixels: Vec::new(),
             })
         }
@@ -269,6 +273,7 @@ impl Duplicator {
         let (copy, width, height) = (copy.clone(), *width, *height);
         let staging =
             texture(&self.device, &mut self.staging, (width, height), D3D11_USAGE_STAGING)?;
+        let mut changed;
         // SAFETY: both textures have the same size and format. The mapped memory is read only
         // while it is mapped, and holds `height` rows of `RowPitch` bytes.
         unsafe {
@@ -276,10 +281,21 @@ impl Duplicator {
             let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
             self.context.Map(&staging, 0, D3D11_MAP_READ, 0, Some(&raw mut mapped))?;
             let pitch = mapped.RowPitch as usize;
-            let len = pitch * (height as usize - 1) + width as usize * 4;
+            let row = width as usize * 4;
+            let len = pitch * (height as usize - 1) + row;
             let src = std::slice::from_raw_parts(mapped.pData.cast::<u8>(), len);
-            downsample(src, pitch, (width, height), &mut self.pixels, size);
+            changed = self.full.len() != row * height as usize;
+            self.full.resize(row * height as usize, 0);
+            for (kept, new) in self.full.chunks_exact_mut(row).zip(src.chunks(pitch)) {
+                if *kept != new[..row] {
+                    kept.copy_from_slice(&new[..row]);
+                    changed = true;
+                }
+            }
             self.context.Unmap(&staging, 0);
+        }
+        if changed || self.pixels.len() != size.0 as usize * size.1 as usize * 4 {
+            downsample(&self.full, width as usize * 4, (width, height), &mut self.pixels, size);
         }
         self.stale = false;
         Ok(&self.pixels)

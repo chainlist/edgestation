@@ -16,12 +16,15 @@
 		pages,
 		direction,
 		transition,
+		compact = false,
 		paused = false,
 		onturn
 	}: {
 		pages: Page[];
 		direction: PageDirection;
 		transition: PageTransition;
+		/** A smaller page bar and page name, for the small screen of Ambient. */
+		compact?: boolean;
 		/** Pauses the widgets of every page, for example while Ambient is closed. */
 		paused?: boolean;
 		/** Gets the index of the open page each time it changes. */
@@ -88,7 +91,7 @@
 	/** The Go to page box is open. */
 	let finding = $state(false);
 	// Native views (`api.webview`) cannot slide with the pages, and they would cover the page
-	// number and the Go to page box. Thus they hide in all these states (see `motion.ts`).
+	// bar and the Go to page box. Thus they hide in all these states (see `motion.ts`).
 	$effect(() => setMoving(dragging || snapping || scrubbing || holding || finding));
 	$effect(() => {
 		void pages;
@@ -133,7 +136,7 @@
 	}
 
 	/**
-	 * Turns `by` pages for a shortcut. After the last page it goes back to the first, and the
+	 * Turns `by` pages for a shortcut or the page bar. After the last page it goes back to the first, and the
 	 * other way. Thus one shortcut can go through all the pages.
 	 */
 	export function turn(by: number) {
@@ -282,8 +285,11 @@
 			bind:open={scrubbing}
 			count={pages.length}
 			{active}
+			name={pages[active].name}
+			{compact}
 			{vertical}
 			onselect={(i) => go(() => i)}
+			onstep={turn}
 		/>
 	{/if}
 	<PageSwitcher bind:this={switcher} bind:open={finding} {pages} {active} onselect={goTo} />

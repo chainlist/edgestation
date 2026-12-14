@@ -1,13 +1,16 @@
 <script lang="ts">
+	import Droplets from '@lucide/svelte/icons/droplets';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import Image from '@lucide/svelte/icons/image';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import Palette from '@lucide/svelte/icons/palette';
+	import RectangleHorizontal from '@lucide/svelte/icons/rectangle-horizontal';
 	import SquareDashed from '@lucide/svelte/icons/square-dashed';
 	import Trash from '@lucide/svelte/icons/trash';
 	import Video from '@lucide/svelte/icons/video';
 	import { open } from '@tauri-apps/plugin-dialog';
 	import EdgePreview from '#lib/components/settings/EdgePreview.svelte';
+	import GlassIntervalRow from '#lib/components/settings/GlassIntervalRow.svelte';
 	import SettingsGroup from '#lib/components/settings/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import SegmentedControl from '#lib/components/settings/controls/SegmentedControl.svelte';
@@ -27,12 +30,14 @@
 		pages,
 		theme,
 		widgetBlur,
+		liquidCards,
+		widgetMaterial,
+		edgeGlassInterval,
 		widgetOpacity
 	} from '#lib/state/settings.svelte.ts';
 	import { edgeMonitorSize } from '#lib/tauri/edge-window.ts';
 	import { DEFAULT_FRAME, MAX_ZOOM, readBackground } from '#lib/theme/background.ts';
 
-	// Only Windows can show the desktop through the Edge (Rust `edge_see_through`).
 	const TYPES = (
 		[
 			{ type: 'color', label: 'Color', icon: Palette },
@@ -41,6 +46,11 @@
 			{ type: 'transparent', label: 'Transparent', icon: SquareDashed }
 		] as const
 	).filter((t) => WINDOWS || t.type !== 'transparent');
+
+	const MATERIALS = [
+		{ material: 'frosted', label: 'Frosted', icon: RectangleHorizontal },
+		{ material: 'glass', label: 'Liquid glass', icon: Droplets }
+	] as const;
 
 	const FITS = [
 		{ fit: 'fill', label: 'Fill' },
@@ -55,6 +65,7 @@
 	const type = $derived(backgroundType.current);
 	const media = $derived(backgroundMedia());
 	const videoName = $derived(backgroundVideo.current?.split(/[\\/]/).pop());
+	const frosted = $derived(!liquidCards());
 
 	let picker = $state<HTMLInputElement>();
 	let reading = $state(false);
@@ -67,7 +78,6 @@
 		picker.value = '';
 		reading = true;
 		error = undefined;
-		// Size the image for the monitor of the Edge, or for a Xeneon Edge if the monitor is not found.
 		const screen = await edgeMonitorSize().catch((e: unknown) => void console.error(e));
 		try {
 			backgroundImage.current = await readBackground(file, screen ?? XENEON_EDGE);
@@ -97,109 +107,129 @@
 	}
 </script>
 
-<!-- The widget settings apply only when something shows behind the widgets. -->
 <SettingsGroup title="Background">
-	<SettingsRow label="Type" description="What shows behind the Edge's pages.">
-		<SegmentedControl
-			name="Background type"
-			items={TYPES}
-			selected={(t) => t.type === type}
-			onpick={(t) => {
-				error = undefined;
-				backgroundType.current = t.type;
-			}}
-		>
-			{#snippet label(t)}<t.icon />{t.label}{/snippet}
-		</SegmentedControl>
-	</SettingsRow>
-	{#if type === 'image' || type === 'video'}
+	{#if WINDOWS}
 		<SettingsRow
-			label={type === 'video' ? 'Video' : 'Image'}
-			description={media
-				? `${type === 'video' ? `${videoName}, without sound. ` : ''}Drag the preview to choose the part that shows.`
-				: undefined}
-			{error}
+			label="Widget material"
+			description="Frosted widgets show the background below. Liquid glass, as Ambient, has no background: it blurs and bends the desktop behind the Edge."
 		>
-			{#if media}
-				<!-- A small copy of the Edge with the widgets of the first page. It shows the result of
-				     all the settings below. -->
-				<EdgePreview
-					src={media.src}
-					video={media.video}
-					frame={media.frame.current}
-					blur={backgroundBlur.current}
-					opacity={widgetOpacity.current}
-					widgetBlur={widgetBlur.current}
-					radius={theme.current.radius}
-					page={pages.current[0]}
-					onmove={(position) => patch(media.frame, position)}
-					onerror={() =>
-						(error = `Couldn't play ${videoName}. The file may have moved, or its format does not play here.`)}
-				/>
-				<Button
-					variant="ghost"
-					size="icon"
-					title="Change {type}"
-					aria-label="Change {type}"
-					disabled={reading}
-					onclick={choose}
-				>
-					<FolderOpen />
-				</Button>
-				<Button
-					variant="ghost"
-					size="icon"
-					title="Remove {type}"
-					aria-label="Remove {type}"
-					onclick={remove}
-				>
-					<Trash />
-				</Button>
-			{:else}
-				<Button variant="outline" disabled={reading} onclick={choose}>
-					{#if type === 'video'}<Video />Choose video{:else}<ImagePlus />{reading
-							? 'Reading…'
-							: 'Choose image'}{/if}
-				</Button>
-			{/if}
-			<input bind:this={picker} type="file" accept="image/*" hidden onchange={pickImage} />
+			<SegmentedControl
+				name="Widget material"
+				items={MATERIALS}
+				selected={(m) => m.material === widgetMaterial.current}
+				onpick={(m) => (widgetMaterial.current = m.material)}
+			>
+				{#snippet label(m)}<m.icon />{m.label}{/snippet}
+			</SegmentedControl>
 		</SettingsRow>
-		{#if media}
-			<SettingsRow label="Fit" description="Fill crops the edges. Fit shows all of it.">
-				<SegmentedControl
-					name="Fit"
-					items={FITS}
-					selected={(f) => f.fit === media.frame.current.fit}
-					onpick={(f) => patch(media.frame, { fit: f.fit })}
-				>
-					{#snippet label(f)}{f.label}{/snippet}
-				</SegmentedControl>
-			</SettingsRow>
-			<SettingsRow label="Zoom" for="{id}-zoom">
-				<SliderInput
-					id="{id}-zoom"
-					value={media.frame.current.zoom}
-					min={1}
-					max={MAX_ZOOM}
-					step={0.05}
-					format={(v) => `${v.toFixed(2)}×`}
-					onchange={(zoom) => patch(media.frame, { zoom })}
-				/>
-			</SettingsRow>
-			<SettingsRow label="Blur" for="{id}-blur">
-				<SliderInput
-					id="{id}-blur"
-					value={backgroundBlur.current}
-					min={0}
-					max={1}
-					step={0.05}
-					format={(v) => v.toFixed(2)}
-					onchange={(blur) => (backgroundBlur.current = blur)}
-				/>
-			</SettingsRow>
+		{#if !frosted}
+			<GlassIntervalRow
+				setting={edgeGlassInterval}
+				when="Active lasts 10 seconds after a touch or the pointer on the Edge. Idle is the rest of the time."
+			/>
 		{/if}
 	{/if}
-	{#if media || type === 'transparent'}
+	{#if frosted}
+		<SettingsRow label="Type" description="What shows behind the Edge's pages.">
+			<SegmentedControl
+				name="Background type"
+				items={TYPES}
+				selected={(t) => t.type === type}
+				onpick={(t) => {
+					error = undefined;
+					backgroundType.current = t.type;
+				}}
+			>
+				{#snippet label(t)}<t.icon />{t.label}{/snippet}
+			</SegmentedControl>
+		</SettingsRow>
+		{#if type === 'image' || type === 'video'}
+			<SettingsRow
+				label={type === 'video' ? 'Video' : 'Image'}
+				description={media
+					? `${type === 'video' ? `${videoName}, without sound. ` : ''}Drag the preview to choose the part that shows.`
+					: undefined}
+				{error}
+			>
+				{#if media}
+					<EdgePreview
+						src={media.src}
+						video={media.video}
+						frame={media.frame.current}
+						blur={backgroundBlur.current}
+						opacity={widgetOpacity.current}
+						widgetBlur={widgetBlur.current}
+						radius={theme.current.radius}
+						page={pages.current[0]}
+						onmove={(position) => patch(media.frame, position)}
+						onerror={() =>
+							(error = `Couldn't play ${videoName}. The file may have moved, or its format does not play here.`)}
+					/>
+					<Button
+						variant="ghost"
+						size="icon"
+						title="Change {type}"
+						aria-label="Change {type}"
+						disabled={reading}
+						onclick={choose}
+					>
+						<FolderOpen />
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon"
+						title="Remove {type}"
+						aria-label="Remove {type}"
+						onclick={remove}
+					>
+						<Trash />
+					</Button>
+				{:else}
+					<Button variant="outline" disabled={reading} onclick={choose}>
+						{#if type === 'video'}<Video />Choose video{:else}<ImagePlus />{reading
+								? 'Reading…'
+								: 'Choose image'}{/if}
+					</Button>
+				{/if}
+				<input bind:this={picker} type="file" accept="image/*" hidden onchange={pickImage} />
+			</SettingsRow>
+			{#if media}
+				<SettingsRow label="Fit" description="Fill crops the edges. Fit shows all of it.">
+					<SegmentedControl
+						name="Fit"
+						items={FITS}
+						selected={(f) => f.fit === media.frame.current.fit}
+						onpick={(f) => patch(media.frame, { fit: f.fit })}
+					>
+						{#snippet label(f)}{f.label}{/snippet}
+					</SegmentedControl>
+				</SettingsRow>
+				<SettingsRow label="Zoom" for="{id}-zoom">
+					<SliderInput
+						id="{id}-zoom"
+						value={media.frame.current.zoom}
+						min={1}
+						max={MAX_ZOOM}
+						step={0.05}
+						format={(v) => `${v.toFixed(2)}×`}
+						onchange={(zoom) => patch(media.frame, { zoom })}
+					/>
+				</SettingsRow>
+				<SettingsRow label="Blur" for="{id}-blur">
+					<SliderInput
+						id="{id}-blur"
+						value={backgroundBlur.current}
+						min={0}
+						max={1}
+						step={0.05}
+						format={(v) => v.toFixed(2)}
+						onchange={(blur) => (backgroundBlur.current = blur)}
+					/>
+				</SettingsRow>
+			{/if}
+		{/if}
+	{/if}
+	{#if frosted && (media || type === 'transparent')}
 		<SettingsRow
 			label="Widget opacity"
 			description="Below 1, the background shows through the widgets."
@@ -216,7 +246,7 @@
 			/>
 		</SettingsRow>
 	{/if}
-	{#if media}
+	{#if frosted && media}
 		<SettingsRow
 			label="Widget blur"
 			description="Frosts the background seen through the widgets."
@@ -235,7 +265,11 @@
 		</SettingsRow>
 	{/if}
 	{#snippet note()}
-		{#if type === 'transparent'}
+		{#if !frosted}
+			The Edge shows the desktop, also an animated wallpaper such as Wallpaper Engine. Liquid glass
+			reads the screen behind the Edge, so while it is on, the Edge does not show in screenshots or
+			screen sharing.
+		{:else if type === 'transparent'}
 			The Edge shows the desktop wallpaper, also an animated one such as Wallpaper Engine. The
 			desktop icons on that screen show too.
 		{:else if media}
