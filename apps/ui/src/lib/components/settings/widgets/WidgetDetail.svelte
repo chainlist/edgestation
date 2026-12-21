@@ -35,7 +35,7 @@
 		let current = true;
 		fetch(url)
 			.then((response) =>
-				response.ok ? response.text() : Promise.reject(new Error(`it answered ${response.status}`))
+				response.ok ? response.text() : Promise.reject(new Error(`返回了 ${response.status}`))
 			)
 			.then(
 				(markdown) => current && (readme = renderReadme(markdown, url)),
@@ -87,9 +87,9 @@
 						{@html readme}
 					</div>
 				{:else if readmeError}
-					<p class="text-muted-foreground">No README to show: {readmeError}</p>
+					<p class="text-muted-foreground">没有可显示的 README：{readmeError}</p>
 				{:else}
-					<p class="text-muted-foreground">Loading its README…</p>
+					<p class="text-muted-foreground">正在加载 README…</p>
 				{/if}
 			</Card.Root>
 		{/if}
@@ -97,9 +97,9 @@
 {:else if marketplace.error}
 	<p class="text-destructive">{marketplace.error}</p>
 {:else if marketplace.listing}
-	<p class="text-muted-foreground">This widget isn't in the marketplace.</p>
+	<p class="text-muted-foreground">这个小部件不在市场中。</p>
 {:else}
-	<p class="text-muted-foreground">Looking for it…</p>
+	<p class="text-muted-foreground">正在查找…</p>
 {/if}
 
 <style>

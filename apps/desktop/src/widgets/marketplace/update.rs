@@ -62,7 +62,7 @@ async fn update_all<R: Runtime>(app: &AppHandle<R>) -> Result<Vec<Attempt>, Stri
             attempts.push(Attempt {
                 id: entry.id,
                 error: Some(
-                    "Its new version asks for more access. Click its Update button to see what."
+                    "它的新版本请求更多权限。点击“更新”按钮查看详情。"
                         .into(),
                 ),
             });

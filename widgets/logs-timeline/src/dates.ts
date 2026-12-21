@@ -38,8 +38,8 @@ export function dayBefore(day: string) {
 
 /** The label of `day` in the day selector: a word for today and yesterday, or the date. */
 export function dayName(day: string, today: string) {
-	if (day === today) return 'Today';
-	if (day === dayBefore(today)) return 'Yesterday';
+	if (day === today) return '今天';
+	if (day === dayBefore(today)) return '昨天';
 	const format = day.slice(0, 4) === today.slice(0, 4) ? dateFormat : yearFormat;
 	return format.format(dateOf(day));
 }

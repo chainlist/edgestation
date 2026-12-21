@@ -15,8 +15,8 @@
 		{/if}
 		{fact.text}
 		{#if fact.verified}
-			<span class="relative text-primary" title="Verified">
-				<BadgeCheck class="size-3.5" aria-label="Verified" />
+			<span class="relative text-primary" title="已验证">
+				<BadgeCheck class="size-3.5" aria-label="已验证" />
 			</span>
 		{/if}
 	</span>

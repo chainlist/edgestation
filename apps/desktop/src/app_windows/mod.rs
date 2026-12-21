@@ -82,7 +82,7 @@ fn open_settings_at<R: Runtime>(app: &AppHandle<R>, route: Option<&str>) -> taur
     // and round corners.
     let url = WebviewUrl::App(route.unwrap_or(SETTINGS).into());
     let window = WebviewWindowBuilder::new(app, SETTINGS, url)
-        .title("EdgeStation Settings")
+        .title("EdgeStation 设置")
         .inner_size(1100.0, 720.0)
         .min_inner_size(760.0, 520.0)
         .decorations(false)

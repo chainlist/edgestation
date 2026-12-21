@@ -36,7 +36,7 @@
 			await api.loading(update());
 			offline = false;
 		} catch (error) {
-			console.warn('Weather:', error);
+			console.warn('天气：', error);
 			offline = true;
 		} finally {
 			busy = false;
@@ -61,27 +61,27 @@
 	<!-- Closed Ambient has room for one line, and gets no clicks. -->
 	{#if !query || place === null || (offline && !forecast)}
 		<p class="closed-message">
-			{!query ? 'No city' : place === null ? 'City not found' : 'No weather'}
+			{!query ? 'No city' : place === null ? '找不到该城市' : '暂无天气数据'}
 		</p>
 	{:else if forecast}
 		<Closed {forecast} {show} />
 	{/if}
 {:else if !query}
 	<div class="message">
-		<p class="title">No city yet</p>
-		<p class="hint">Set its city in Settings → Pages, by clicking this widget.</p>
+		<p class="title">尚未设置城市</p>
+		<p class="hint">点击这个小部件，在「设置 → 页面」里设置城市。</p>
 	</div>
 {:else if place === null}
 	<div class="message">
-		<p class="title">City not found</p>
+		<p class="title">找不到该城市</p>
 		<p class="hint">{query}</p>
 	</div>
 {:else if !forecast}
 	<!-- Until the first forecast comes, the app shows dots for `api.loading`. -->
 	{#if offline}
 		<div class="message">
-			<p class="title">No weather</p>
-			<p class="hint">Open-Meteo can't be reached. Trying again every minute.</p>
+			<p class="title">暂无天气数据</p>
+			<p class="hint">无法连接 Open-Meteo，每分钟自动重试。</p>
 		</div>
 	{/if}
 {:else if show === 'today'}

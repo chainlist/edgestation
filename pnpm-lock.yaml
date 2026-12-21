@@ -374,6 +374,8 @@ importers:
 
   widgets/clock: {}
 
+  widgets/image: {}
+
   widgets/launcher: {}
 
   widgets/logs-timeline: {}

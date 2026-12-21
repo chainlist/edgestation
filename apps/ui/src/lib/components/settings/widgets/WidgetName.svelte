@@ -28,6 +28,6 @@
 		<span class="text-xs text-muted-foreground tabular-nums">{widget.version}</span>
 	{/if}
 	{#if widget.source === 'local'}
-		<Badge variant="secondary" title="From your widgets folder">Local</Badge>
+		<Badge variant="secondary" title="来自你的小部件文件夹">本地</Badge>
 	{/if}
 </p>

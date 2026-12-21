@@ -22,7 +22,7 @@
 	/** Notes that show below the shortcuts of a group. */
 	const NOTES: Record<string, string> = {
 		Pages:
-			'From the last page, Next page wraps around to the first. Scrolling over the page dots on the Edge turns pages too.'
+			'在最后一页按“下一页”会回到第一页。在副屏上滚动页码圆点也可以翻页。'
 	};
 
 	const current = $derived(resolveShortcuts(shortcuts.current));
@@ -30,18 +30,17 @@
 
 	function taken(action: ShortcutAction, shortcut: string) {
 		const other = usedBy(current, shortcut, action);
-		return other ? `${SHORTCUT_ACTIONS[other].label} already uses these keys.` : null;
+		return other ? `「${SHORTCUT_ACTIONS[other].label}」已经使用了这组按键。` : null;
 	}
 </script>
 
 <PageHeader
-	title="Shortcuts"
-	description="Keyboard shortcuts that work from any app, so you can drive the Edge without reaching for it. Click a shortcut, then press the keys you want."
+	title="快捷键"
+	description="全局快捷键在任何应用里都生效，不用伸手去碰副屏也能操作。点击某个快捷键，然后按下你想要的新按键。"
 >
 	{#snippet actions()}
 		<Button variant="outline" disabled={!changed} onclick={() => (shortcuts.current = {})}>
-			<RotateCcw />Restore defaults
-		</Button>
+			<RotateCcw />恢复默认</Button>
 	{/snippet}
 </PageHeader>
 

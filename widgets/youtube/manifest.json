@@ -2,21 +2,32 @@
 	"$schema": "../../packages/sdk/manifest.schema.json",
 	"name": "YouTube",
 	"version": "1.0.0",
-	"description": "YouTube, opening on your Subscriptions. Sign in once inside it. It takes the touches on its area, so swipe pages from outside it.",
+	"description": "YouTube，打开后显示你的订阅内容。在其中登录一次即可。它会接管所在区域的触摸操作，因此请从它的区域外滑动翻页。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 3, "h": 2 },
-	"permissions": ["webview"],
+	"size": {
+		"w": 3,
+		"h": 2
+	},
+	"permissions": [
+		"webview"
+	],
 	"settings": [
 		{
 			"key": "layout",
-			"label": "Layout",
+			"label": "布局",
 			"type": "select",
 			"default": "desktop",
 			"options": [
-				{ "value": "desktop", "label": "Desktop" },
-				{ "value": "mobile", "label": "Mobile (for narrow cells)" }
+				{
+					"value": "desktop",
+					"label": "桌面版"
+				},
+				{
+					"value": "mobile",
+					"label": "手机版（适合较窄的格子）"
+				}
 			]
 		}
 	]

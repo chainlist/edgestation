@@ -8,7 +8,7 @@
 </script>
 
 <div class="flex size-full flex-col items-center justify-center gap-2 p-4 text-center">
-	<p class="text-sm font-medium text-destructive">{name} stopped working</p>
+	<p class="text-sm font-medium text-destructive">{name} 已停止运行</p>
 	<p class="line-clamp-3 text-xs break-all text-muted-foreground">{message}</p>
-	<Button size="sm" variant="outline" onclick={reset}>Retry</Button>
+	<Button size="sm" variant="outline" onclick={reset}>重试</Button>
 </div>

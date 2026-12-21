@@ -1,22 +1,34 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "Logs timeline",
+	"name": "时间线日志",
 	"version": "1.0.0",
-	"description": "A log of your day: type what you are doing and it joins a timeline at the current time. Tap an entry to edit or delete it, and browse earlier days at the top.",
+	"description": "记录你的一天：输入正在做的事，它会按当前时间加入时间线。点按条目可编辑或删除，在顶部可以浏览更早的日期。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 2, "h": 2 },
+	"size": {
+		"w": 2,
+		"h": 2
+	},
 	"settings": [
 		{
 			"key": "hours",
-			"label": "Time format",
+			"label": "时间格式",
 			"type": "select",
 			"default": "auto",
 			"options": [
-				{ "value": "auto", "label": "Automatic" },
-				{ "value": "12", "label": "12-hour (AM/PM)" },
-				{ "value": "24", "label": "24-hour" }
+				{
+					"value": "auto",
+					"label": "自动"
+				},
+				{
+					"value": "12",
+					"label": "12 小时制（上午/下午）"
+				},
+				{
+					"value": "24",
+					"label": "24 小时制"
+				}
 			]
 		}
 	]

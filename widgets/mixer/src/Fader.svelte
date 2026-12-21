@@ -33,7 +33,7 @@
 	class:rows
 	role="slider"
 	tabindex={off ? -1 : 0}
-	aria-label="{name} volume"
+	aria-label="{name} 音量"
 	aria-valuemin={0}
 	aria-valuemax={100}
 	aria-valuenow={Math.round(shown * 100)}

@@ -15,7 +15,7 @@
 		try {
 			await switchMarketplace(on);
 		} catch (reason) {
-			error = `Couldn't turn the marketplace ${on ? 'on' : 'off'}. ${reason}`;
+			error = `无法${on ? '开启' : '关闭'}小部件市场。${reason}`;
 		}
 	}
 </script>
@@ -24,8 +24,8 @@
      accepted, and the host saves the change. -->
 <Card.Root class="gap-0 py-0">
 	<SettingsRow
-		label="Community widgets"
-		description="While this is off, the marketplace widgets you installed don't run."
+		label="社区小部件"
+		description="关闭此项时，你从市场安装的小部件不会运行。"
 		{error}
 		for={id}
 	>
@@ -39,26 +39,19 @@
 <AlertDialog.Root bind:open={asking}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Turn on the marketplace?</AlertDialog.Title>
-			<AlertDialog.Description>
-				The marketplace lists widgets that other people make and share.
-			</AlertDialog.Description>
+			<AlertDialog.Title>开启小部件市场？</AlertDialog.Title>
+			<AlertDialog.Description>小部件市场列出了其他人制作并分享的小部件。</AlertDialog.Description>
 		</AlertDialog.Header>
-		<p class="text-sm">
-			Each widget is reviewed when it's first listed, not at every update. It runs with the same
-			access as the built-in widgets, so pick the ones whose authors you trust.
-		</p>
-		<p class="text-xs text-muted-foreground">You can turn the marketplace off at any time.</p>
+		<p class="text-sm">每个小部件只在首次上架时审核，后续更新不会逐一审核。它与内置小部件拥有相同的权限，请只选择你信任的作者。</p>
+		<p class="text-xs text-muted-foreground">你可以随时关闭小部件市场。</p>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Cancel>取消</AlertDialog.Cancel>
 			<AlertDialog.Action
 				onclick={() => {
 					asking = false;
 					void turn(true);
 				}}
-			>
-				Turn on
-			</AlertDialog.Action>
+			>开启</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

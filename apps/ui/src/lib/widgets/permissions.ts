@@ -4,46 +4,46 @@ type Declares = Pick<WidgetManifest, 'permissions'>;
 
 /**
  * What each permission lets a widget do, in display order. `label` names it on a widget row, and
- * `allows` is a line of the install dialog. `tried` completes "It tried to ..." on the error card.
+ * `allows` is a line of the install dialog. `tried` completes "它试图…" on the error card.
  */
 export const PERMISSIONS: Record<
 	WidgetPermission,
 	{ label: string; allows: string; tried: string }
 > = {
 	system: {
-		label: 'PC use',
-		allows: 'See your CPU, GPU and network use, and the busiest programs.',
-		tried: 'read how busy your PC is'
+		label: '电脑使用',
+		allows: '查看 CPU、GPU 和网络占用，以及占用最高的程序。',
+		tried: '读取电脑的负载情况'
 	},
 	media: {
-		label: 'Media',
-		allows: 'See what is playing, and play, pause, skip or rewind it.',
-		tried: 'control what is playing'
+		label: '媒体',
+		allows: '查看正在播放的内容，并进行播放、暂停、跳过或快退。',
+		tried: '控制正在播放的内容'
 	},
 	apps: {
-		label: 'Apps',
-		allows: 'See the apps of your Start menu or app menu and open them.',
-		tried: 'reach your apps'
+		label: '应用',
+		allows: '查看开始菜单或应用菜单中的应用并打开它们。',
+		tried: '访问你的应用'
 	},
 	audio: {
-		label: 'Sound',
-		allows: 'See and change the volume of your speakers, microphone and apps.',
-		tried: 'reach your sound settings'
+		label: '声音',
+		allows: '查看并调节扬声器、麦克风和各个应用的音量。',
+		tried: '访问你的声音设置'
 	},
 	fetch: {
-		label: 'Internet',
-		allows: 'Connect to any website or online service.',
-		tried: 'connect to the internet'
+		label: '互联网',
+		allows: '连接任意网站或在线服务。',
+		tried: '连接互联网'
 	},
 	webview: {
-		label: 'Web pages',
-		allows: 'Open web pages with the sign-ins of a browser profile.',
-		tried: 'open a web page'
+		label: '网页',
+		allows: '使用浏览器配置的登录状态打开网页。',
+		tried: '打开网页'
 	},
 	links: {
-		label: 'Links',
-		allows: 'Open web pages in your default browser.',
-		tried: 'open a link in your browser'
+		label: '链接',
+		allows: '在默认浏览器中打开网页。',
+		tried: '在浏览器中打开链接'
 	}
 };
 

@@ -11,7 +11,7 @@
 		Low: 145,
 		Moderate: 95,
 		High: 55,
-		'Very high': 25,
+		'很高': 25,
 		Extreme: 320
 	};
 </script>
@@ -82,13 +82,13 @@
 			label: 'Sunrise',
 			icon: ICONS.sunrise,
 			color: tint(80),
-			value: today.sunrise == null ? 'None' : time.format(today.sunrise)
+			value: today.sunrise == null ? '不显示' : time.format(today.sunrise)
 		},
 		{
 			label: 'Sunset',
 			icon: ICONS.sunset,
 			color: tint(20),
-			value: today.sunset == null ? 'None' : time.format(today.sunset)
+			value: today.sunset == null ? '不显示' : time.format(today.sunset)
 		}
 	]);
 </script>

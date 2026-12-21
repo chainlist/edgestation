@@ -83,7 +83,7 @@
 							<span class="truncate text-muted-foreground" title={shows}>{shows}</span>
 							<span
 								class="flex items-center gap-1.5 text-muted-foreground"
-								title="On the {page.name} page of {set.name}"
+								title="位于{set.name}的「{page.name}」页面"
 							>
 								<set.icon class="size-4" />{page.name}
 							</span>
@@ -93,28 +93,28 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="text-muted-foreground">No widget uses it.</p>
+			<p class="text-muted-foreground">没有小部件在使用它。</p>
 		{/if}
 	</Card.Content>
 {/snippet}
 
 <PageHeader
-	title="Browser profiles"
-	description="Each profile keeps its own sign-ins and cookies, so two widgets showing the same site can use different accounts. Pick a widget's profile in its settings, in the editor of its page."
+	title="浏览器配置"
+	description="每个配置都会单独保存登录状态和 Cookie，因此两个显示同一网站的网页小部件可以使用不同账号。可在页面编辑器里的小部件设置中选择它使用的配置。"
 >
 	{#snippet actions()}
-		<Button onclick={addProfile}><Plus />Add profile</Button>
+		<Button onclick={addProfile}><Plus />添加配置</Button>
 	{/snippet}
 </PageHeader>
 
 <div class="grid gap-4">
 	<Card.Root>
 		<Card.Header>
-			<Card.Title>Default</Card.Title>
+			<Card.Title>默认</Card.Title>
 			<Card.Description
-				>The app's own browser data, used until you pick another profile.</Card.Description
+				>应用自带的浏览器数据，在你选择其他配置前使用。</Card.Description
 			>
-			<Card.Action><Badge variant="secondary">Built-in</Badge></Card.Action>
+			<Card.Action><Badge variant="secondary">内置</Badge></Card.Action>
 		</Card.Header>
 		{@render users(usedBy(undefined))}
 	</Card.Root>
@@ -127,7 +127,7 @@
 				<Input
 					value={profile.name}
 					class="w-64"
-					aria-label="Name"
+					aria-label="名称"
 					onchange={(event) => {
 						const name = event.currentTarget.value.trim();
 						if (name) renameProfile(profile.id, name);
@@ -138,7 +138,7 @@
 					<Button
 						size="icon-sm"
 						variant="ghost"
-						aria-label="Delete"
+						aria-label="删除"
 						disabled={deleting}
 						onclick={() => ask(profile.id)}
 					>
@@ -149,28 +149,21 @@
 			{@render users(list)}
 			{#if confirming === profile.id}
 				<Card.Content class="grid gap-3">
-					<p class="text-sm">
-						Deleting {profile.name} signs it out of every site and erases its data.
-						{#if list.length}Its widgets switch to Default.{/if}
+					<p class="text-sm">正在删除{profile.name}会退出所有网站的登录并清除它的数据。{#if list.length}它的小部件会切换为“默认”配置。{/if}
 					</p>
 					{#if error}
-						<p class="text-sm text-destructive">Couldn't delete it: {error}</p>
+						<p class="text-sm text-destructive">删除失败：{error}</p>
 					{/if}
 					<div class="flex gap-2">
 						<Button variant="destructive" disabled={deleting} onclick={() => remove(profile.id)}>
-							{deleting ? 'Deleting…' : 'Delete profile'}
+							{deleting ? '正在删除…' : '删除配置'}
 						</Button>
-						<Button variant="outline" disabled={deleting} onclick={() => (confirming = undefined)}>
-							Cancel
-						</Button>
+						<Button variant="outline" disabled={deleting} onclick={() => (confirming = undefined)}>取消</Button>
 					</div>
 				</Card.Content>
 			{/if}
 		</Card.Root>
 	{/each}
 
-	<p class="text-sm text-muted-foreground">
-		Each profile with a widget on screen runs its own browser in the background, which takes memory:
-		keep to the profiles you need.
-	</p>
+	<p class="text-sm text-muted-foreground">每个有网页小部件在显示的配置都会在后台运行独立的浏览器进程并占用内存，请只保留需要的配置。</p>
 </div>

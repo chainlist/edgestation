@@ -31,7 +31,7 @@ const PERIODS: Record<string, string> = {
 	avg5m: ' · 5 min avg',
 	avg15m: ' · 15 min avg'
 };
-const DIRECTIONS: Record<string, string> = { down: 'Download', up: 'Upload', both: 'Internet' };
+const DIRECTIONS: Record<string, string> = { down: '下载', up: '上传', both: '互联网' };
 /**
  * In closed Ambient, the arrows tell that the values are speeds, so the label of an average names
  * only its period. Two speeds leave little room for it.
@@ -53,7 +53,7 @@ export function numeric({
 	switch (metric) {
 		case 'cpuLoad':
 			return {
-				label: 'CPU load',
+				label: 'CPU 占用',
 				short: 'CPU',
 				format: percent.format,
 				max: 100,
@@ -62,7 +62,7 @@ export function numeric({
 			};
 		case 'memory':
 			return {
-				label: 'Memory usage',
+				label: '内存使用',
 				short: 'Memory',
 				format: percent.format,
 				max: 100,
@@ -70,7 +70,7 @@ export function numeric({
 			};
 		case 'gpuLoad':
 			return {
-				label: 'GPU load',
+				label: 'GPU 占用',
 				short: 'GPU',
 				format: percent.format,
 				max: 100,
@@ -78,7 +78,7 @@ export function numeric({
 			};
 		case 'gpuTemp':
 			return {
-				label: 'GPU temperature',
+				label: 'GPU 温度',
 				short: 'GPU temp',
 				format: celsius.format,
 				max: 100,

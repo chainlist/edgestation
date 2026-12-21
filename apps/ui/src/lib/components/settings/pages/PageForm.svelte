@@ -16,8 +16,8 @@
 <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-2">
 	<!-- It looks like a heading until the user hovers over it or focuses it. -->
 	<input
-		aria-label="Page name"
-		title="Rename"
+		aria-label="页面名称"
+		title="重命名"
 		value={page.name}
 		class="field-sizing-content h-9 max-w-full min-w-24 rounded-md border border-transparent bg-transparent px-2 text-xl font-semibold transition-[color,box-shadow,border-color] outline-none hover:border-input focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 		onchange={(event) => {
@@ -26,10 +26,8 @@
 			else event.currentTarget.value = page.name;
 		}}
 	/>
-	<div class="flex items-center gap-2 text-sm text-muted-foreground">
-		Grid
-		<NumberField
-			label="Columns"
+	<div class="flex items-center gap-2 text-sm text-muted-foreground">网格<NumberField
+			label="列数"
 			value={page.cols}
 			min={1}
 			max={MAX_COLS}
@@ -37,7 +35,7 @@
 		/>
 		×
 		<NumberField
-			label="Rows"
+			label="行数"
 			value={page.rows}
 			min={1}
 			max={MAX_ROWS}

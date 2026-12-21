@@ -93,7 +93,7 @@
 				oninput={() => (picked = 0)}
 				onkeydown={keydown}
 				class="h-18 min-w-0 flex-1 bg-transparent text-3xl outline-none placeholder:text-muted-foreground"
-				placeholder="Go to page"
+				placeholder="跳转到页面"
 				role="combobox"
 				aria-expanded="true"
 				aria-controls="page-switcher-list"
@@ -109,7 +109,7 @@
 				id="page-switcher-list"
 				class="min-h-0 overflow-y-auto border-t p-2"
 				role="listbox"
-				aria-label="Pages"
+				aria-label="页面"
 			>
 				{#each found as index, i (pages[index].id)}
 					<button
@@ -126,13 +126,13 @@
 						<span class="w-8 shrink-0 text-muted-foreground tabular-nums">{index + 1}</span>
 						<span class="min-w-0 flex-1 truncate">{pages[index].name}</span>
 						{#if index === active}
-							<span class="shrink-0 text-lg text-muted-foreground">Current</span>
+							<span class="shrink-0 text-lg text-muted-foreground">当前</span>
 						{/if}
 					</button>
 				{/each}
 			</div>
 		{:else}
-			<p class="border-t px-6 py-4 text-xl text-muted-foreground">No page matches “{query}”</p>
+			<p class="border-t px-6 py-4 text-xl text-muted-foreground">没有匹配的页面：“{query}”</p>
 		{/if}
 	</EdgeDialog>
 {/if}

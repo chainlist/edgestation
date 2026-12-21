@@ -33,7 +33,7 @@
 		variant?: ButtonVariant;
 		title: string;
 		description: string;
-		/** The first word of the name of each row for screen raeders, such as "Add". */
+		/** The first word of the name of each row for screen raeders, such as "添加". */
 		verb: string;
 		/** Shows the size of each widget, in columns × rows. */
 		sizes?: boolean;
@@ -94,7 +94,7 @@
 			<Sheet.Description>{description}</Sheet.Description>
 		</Sheet.Header>
 		<div class="px-4 pb-3">
-			<SearchField bind:value={query} label="Search widgets" />
+			<SearchField bind:value={query} label="搜索小部件" />
 		</div>
 		<!-- Holds the overlay scrollbars of the list, which fills it (see `overlayScrollbars`). -->
 		<div class="min-h-0 flex-1">
@@ -123,7 +123,7 @@
 						{/if}
 					</button>
 				{:else}
-					<p class="px-4 py-3 text-muted-foreground">No widget matches your search.</p>
+					<p class="px-4 py-3 text-muted-foreground">没有匹配的小部件。</p>
 				{/each}
 			</div>
 		</div>

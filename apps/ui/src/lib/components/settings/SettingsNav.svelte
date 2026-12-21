@@ -28,38 +28,38 @@
 	 */
 	const GROUPS: { label: string; sections: NavItem[] }[] = [
 		{
-			label: 'App',
+			label: '应用',
 			sections: [
-				{ href: '/settings/general', label: 'General', icon: Settings },
-				{ href: '/settings/appearance', label: 'Appearance', icon: Palette },
-				{ href: '/settings/shortcuts', label: 'Shortcuts', icon: Keyboard }
+				{ href: '/settings/general', label: '通用', icon: Settings },
+				{ href: '/settings/appearance', label: '外观', icon: Palette },
+				{ href: '/settings/shortcuts', label: '快捷键', icon: Keyboard }
 			]
 		},
 		{
-			label: 'Edge',
+			label: '副屏',
 			sections: [
-				{ href: '/settings/edge/display', label: 'Display', icon: Monitor },
-				{ href: edgePageSet.href, label: 'Pages', icon: edgePageSet.icon }
+				{ href: '/settings/edge/display', label: '显示', icon: Monitor },
+				{ href: edgePageSet.href, label: '页面', icon: edgePageSet.icon }
 			]
 		},
 		// Only Windows clips the Ambient window, so the other systems do not offer it.
 		...(WINDOWS
 			? [
 					{
-						label: 'Ambient',
+						label: '氛围模式',
 						sections: [
-							{ href: '/settings/ambient/display', label: 'Display', icon: Monitor },
-							{ href: ambientPageSet.href, label: 'Pages', icon: ambientPageSet.icon }
+							{ href: '/settings/ambient/display', label: '显示', icon: Monitor },
+							{ href: ambientPageSet.href, label: '页面', icon: ambientPageSet.icon }
 						]
 					}
 				]
 			: []),
 		{
-			label: 'Widgets',
+			label: '小部件',
 			sections: [
-				{ href: '/settings/widgets/marketplace', label: 'Marketplace', icon: Store },
-				{ href: '/settings/widgets/installed', label: 'Installed', icon: Package },
-				{ href: '/settings/profiles', label: 'Browser profiles', icon: Users }
+				{ href: '/settings/widgets/marketplace', label: '小部件市场', icon: Store },
+				{ href: '/settings/widgets/installed', label: '已安装', icon: Package },
+				{ href: '/settings/profiles', label: '浏览器配置', icon: Users }
 			]
 		}
 	];
@@ -153,17 +153,15 @@
 		     also ask for help and suggest what comes next. -->
 		<Button
 			onclick={() => openLink(FEEDBACK_URL).catch(console.error)}
-			title="Opens a new post on {SUBREDDIT} in the browser"
+			title="在浏览器中打开 {SUBREDDIT} 的新帖页面"
 			class="justify-start"
 		>
-			<MessageSquareHeart />Send feedback
-		</Button>
+			<MessageSquareHeart />发送反馈</Button>
 		<Button
 			variant="ghost"
 			onclick={() => reloadWidgetWindows().catch(console.error)}
 			class="justify-start hover:bg-primary/10 dark:hover:bg-primary/10"
 		>
-			<RotateCcw />Reload Edge
-		</Button>
+			<RotateCcw />重载副屏</Button>
 	</footer>
 </nav>

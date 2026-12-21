@@ -41,21 +41,21 @@
 	const TYPES = (
 		[
 			{ type: 'color', label: 'Color', icon: Palette },
-			{ type: 'image', label: 'Image', icon: Image },
-			{ type: 'video', label: 'Video', icon: Video },
-			{ type: 'transparent', label: 'Transparent', icon: SquareDashed }
+			{ type: 'image', label: '图片', icon: Image },
+			{ type: 'video', label: '视频', icon: Video },
+			{ type: 'transparent', label: '透明', icon: SquareDashed }
 		] as const
 	).filter((t) => WINDOWS || t.type !== 'transparent');
 
 	const MATERIALS = [
-		{ material: 'frosted', label: 'Frosted', icon: RectangleHorizontal },
-		{ material: 'glass', label: 'Liquid glass', icon: Droplets }
+		{ material: 'frosted', label: '毛玻璃', icon: RectangleHorizontal },
+		{ material: 'glass', label: '液态玻璃', icon: Droplets }
 	] as const;
 
 	const FITS = [
-		{ fit: 'fill', label: 'Fill' },
-		{ fit: 'fit', label: 'Fit' },
-		{ fit: 'stretch', label: 'Stretch' }
+		{ fit: 'fill', label: '填充' },
+		{ fit: 'fit', label: '适应' },
+		{ fit: 'stretch', label: '拉伸' }
 	] as const;
 
 	// The formats that WebView2 plays. Another web view may refuse some, and the preview says so.
@@ -84,7 +84,7 @@
 			backgroundImageFrame.current = DEFAULT_FRAME;
 		} catch (e) {
 			console.error(e);
-			error = `Couldn't read ${file.name} as an image.`;
+			error = `无法将 ${file.name} 作为图片读取。`;
 		} finally {
 			reading = false;
 		}
@@ -107,14 +107,14 @@
 	}
 </script>
 
-<SettingsGroup title="Background">
+<SettingsGroup title="背景">
 	{#if WINDOWS}
 		<SettingsRow
-			label="Widget material"
-			description="Frosted widgets show the background below. Liquid glass, as Ambient, has no background: it blurs and bends the desktop behind the Edge."
+			label="小部件材质"
+			description="毛玻璃会透出下方背景；液态玻璃（与氛围模式相同）没有固定背景，而是模糊并折射副屏后面的桌面。"
 		>
 			<SegmentedControl
-				name="Widget material"
+				name="小部件材质"
 				items={MATERIALS}
 				selected={(m) => m.material === widgetMaterial.current}
 				onpick={(m) => (widgetMaterial.current = m.material)}
@@ -125,14 +125,14 @@
 		{#if !frosted}
 			<GlassIntervalRow
 				setting={edgeGlassInterval}
-				when="Active lasts 10 seconds after a touch or the pointer on the Edge. Idle is the rest of the time."
+				when="“活动时”指触摸副屏或将鼠标停在副屏上之后的 10 秒内，其余时间为“空闲时”。"
 			/>
 		{/if}
 	{/if}
 	{#if frosted}
-		<SettingsRow label="Type" description="What shows behind the Edge's pages.">
+		<SettingsRow label="类型" description="副屏页面后面显示的内容。">
 			<SegmentedControl
-				name="Background type"
+				name="背景类型"
 				items={TYPES}
 				selected={(t) => t.type === type}
 				onpick={(t) => {
@@ -145,7 +145,7 @@
 		</SettingsRow>
 		{#if type === 'image' || type === 'video'}
 			<SettingsRow
-				label={type === 'video' ? 'Video' : 'Image'}
+				label={type === 'video' ? '视频' : '图片'}
 				description={media
 					? `${type === 'video' ? `${videoName}, without sound. ` : ''}Drag the preview to choose the part that shows.`
 					: undefined}
@@ -168,8 +168,8 @@
 					<Button
 						variant="ghost"
 						size="icon"
-						title="Change {type}"
-						aria-label="Change {type}"
+						title="更换{type}"
+						aria-label="更换{type}"
 						disabled={reading}
 						onclick={choose}
 					>
@@ -178,25 +178,25 @@
 					<Button
 						variant="ghost"
 						size="icon"
-						title="Remove {type}"
-						aria-label="Remove {type}"
+						title="移除{type}"
+						aria-label="移除{type}"
 						onclick={remove}
 					>
 						<Trash />
 					</Button>
 				{:else}
 					<Button variant="outline" disabled={reading} onclick={choose}>
-						{#if type === 'video'}<Video />Choose video{:else}<ImagePlus />{reading
-								? 'Reading…'
-								: 'Choose image'}{/if}
+						{#if type === 'video'}<Video />选择视频{:else}<ImagePlus />{reading
+								? '读取中…'
+								: '选择图片'}{/if}
 					</Button>
 				{/if}
 				<input bind:this={picker} type="file" accept="image/*" hidden onchange={pickImage} />
 			</SettingsRow>
 			{#if media}
-				<SettingsRow label="Fit" description="Fill crops the edges. Fit shows all of it.">
+				<SettingsRow label="缩放方式" description="“填充”会裁掉画面边缘，“适应”会显示完整画面。">
 					<SegmentedControl
-						name="Fit"
+						name="缩放方式"
 						items={FITS}
 						selected={(f) => f.fit === media.frame.current.fit}
 						onpick={(f) => patch(media.frame, { fit: f.fit })}
@@ -204,7 +204,7 @@
 						{#snippet label(f)}{f.label}{/snippet}
 					</SegmentedControl>
 				</SettingsRow>
-				<SettingsRow label="Zoom" for="{id}-zoom">
+				<SettingsRow label="缩放" for="{id}-zoom">
 					<SliderInput
 						id="{id}-zoom"
 						value={media.frame.current.zoom}
@@ -215,7 +215,7 @@
 						onchange={(zoom) => patch(media.frame, { zoom })}
 					/>
 				</SettingsRow>
-				<SettingsRow label="Blur" for="{id}-blur">
+				<SettingsRow label="模糊" for="{id}-blur">
 					<SliderInput
 						id="{id}-blur"
 						value={backgroundBlur.current}
@@ -231,8 +231,8 @@
 	{/if}
 	{#if frosted && (media || type === 'transparent')}
 		<SettingsRow
-			label="Widget opacity"
-			description="Below 1, the background shows through the widgets."
+			label="小部件不透明度"
+			description="小于 1 时，背景会透过小部件显示出来。"
 			for="{id}-widget-opacity"
 		>
 			<SliderInput
@@ -248,8 +248,8 @@
 	{/if}
 	{#if frosted && media}
 		<SettingsRow
-			label="Widget blur"
-			description="Frosts the background seen through the widgets."
+			label="小部件模糊"
+			description="让透过小部件看到的背景呈现磨砂效果。"
 			for="{id}-widget-blur"
 		>
 			<SliderInput
@@ -265,17 +265,6 @@
 		</SettingsRow>
 	{/if}
 	{#snippet note()}
-		{#if !frosted}
-			The Edge shows the desktop, also an animated wallpaper such as Wallpaper Engine. Liquid glass
-			reads the screen behind the Edge, so while it is on, the Edge does not show in screenshots or
-			screen sharing.
-		{:else if type === 'transparent'}
-			The Edge shows the desktop wallpaper, also an animated one such as Wallpaper Engine. The
-			desktop icons on that screen show too.
-		{:else if media}
-			Widgets showing a web page, such as URL and YouTube, stay opaque.
-		{:else}
-			With an image, a video or the desktop behind them, the widgets can let it show through them.
-		{/if}
+		{#if !frosted}副屏显示桌面（也可以是 Wallpaper Engine 等动态壁纸）。液态玻璃会读取副屏后面的画面，因此开启时副屏不会出现在截图或屏幕共享中。{:else if type === 'transparent'}副屏显示桌面壁纸（也可以是 Wallpaper Engine 等动态壁纸），该屏幕上的桌面图标也会显示出来。{:else if media}显示网页的小部件（如网页和 YouTube）会保持不透明。{:else}当背景是图片、视频或桌面时，小部件可以透出后面的背景。{/if}
 	{/snippet}
 </SettingsGroup>

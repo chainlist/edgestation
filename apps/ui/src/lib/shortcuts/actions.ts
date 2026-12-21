@@ -6,33 +6,33 @@ import type { Shortcut } from './keys';
  */
 export const SHORTCUT_ACTIONS = {
 	previousPage: {
-		group: 'Pages',
-		label: 'Previous page',
-		description: 'Go back one page on the Edge.',
+		group: '页面',
+		label: '上一页',
+		description: '在副屏上返回上一页。',
 		default: 'Control+Alt+PageUp'
 	},
 	nextPage: {
-		group: 'Pages',
-		label: 'Next page',
-		description: 'Go forward one page on the Edge.',
+		group: '页面',
+		label: '下一页',
+		description: '在副屏上翻到下一页。',
 		default: 'Control+Alt+PageDown'
 	},
 	goToPage: {
-		group: 'Pages',
-		label: 'Go to page',
-		description: "Type part of a page's name on the Edge to go straight to it.",
+		group: '页面',
+		label: '跳转到页面',
+		description: "在副屏上输入页面名称的一部分，直接跳转到该页面。",
 		default: 'Control+Alt+KeyG'
 	},
 	bringToFront: {
-		group: 'Window',
-		label: 'Bring to front',
-		description: 'Put the Edge back above a window that covers it.',
+		group: '窗口',
+		label: '置顶显示',
+		description: '当副屏被其他窗口遮挡时，把它重新置顶。',
 		default: 'Control+Alt+Home'
 	},
 	toggleEdge: {
-		group: 'Window',
-		label: 'Hide or show',
-		description: 'Hide the Edge, or show it again. Its widgets pause while it is hidden.',
+		group: '窗口',
+		label: '隐藏或显示',
+		description: '隐藏或重新显示副屏。隐藏期间小部件会暂停。',
 		default: 'Control+Alt+KeyT'
 	}
 } satisfies Record<

@@ -41,7 +41,7 @@ export function persisted<T>(key: string, fallback: T): Persisted<T> {
 			echoes++;
 			settingsStore.set(key, next).catch((error) => {
 				echoes--;
-				console.error(`Could not save "${key}"`, error);
+				console.error(`无法保存「${key}」`, error);
 			});
 		}
 	};

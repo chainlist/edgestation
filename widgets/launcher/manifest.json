@@ -1,44 +1,73 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "Launcher",
+	"name": "启动器",
 	"version": "1.0.0",
-	"description": "Keys that open apps, like a Stream Deck. Tap an empty key to pick an app from the Start menu; hold a key to change or remove it.",
+	"description": "像 Stream Deck 一样的应用启动按键。点按空按键从开始菜单选择应用；长按按键可更改或移除。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 2, "h": 1 },
-	"permissions": ["apps"],
+	"size": {
+		"w": 2,
+		"h": 1
+	},
+	"permissions": [
+		"apps"
+	],
 	"settings": [
 		{
 			"key": "rows",
-			"label": "Rows of keys",
+			"label": "按键行数",
 			"type": "select",
 			"default": "2",
 			"options": [
-				{ "value": "1", "label": "1" },
-				{ "value": "2", "label": "2" },
-				{ "value": "3", "label": "3" },
-				{ "value": "4", "label": "4" }
+				{
+					"value": "1",
+					"label": "1"
+				},
+				{
+					"value": "2",
+					"label": "2"
+				},
+				{
+					"value": "3",
+					"label": "3"
+				},
+				{
+					"value": "4",
+					"label": "4"
+				}
 			]
 		},
 		{
 			"key": "labels",
-			"label": "App names",
+			"label": "应用名称",
 			"type": "select",
 			"default": "show",
 			"options": [
-				{ "value": "show", "label": "Under the icons" },
-				{ "value": "hide", "label": "Hidden" }
+				{
+					"value": "show",
+					"label": "图标下方"
+				},
+				{
+					"value": "hide",
+					"label": "隐藏"
+				}
 			]
 		},
 		{
 			"key": "editing",
-			"label": "Editing on the Edge",
+			"label": "允许在副屏上编辑",
 			"type": "select",
 			"default": "on",
 			"options": [
-				{ "value": "on", "label": "Tap an empty key, hold a key" },
-				{ "value": "locked", "label": "Locked" }
+				{
+					"value": "on",
+					"label": "点空按键、长按按键"
+				},
+				{
+					"value": "locked",
+					"label": "已锁定"
+				}
 			]
 		}
 	]

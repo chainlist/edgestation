@@ -15,7 +15,7 @@ describe('publisherFacts', () => {
 	it('adds the GitHub owner of a marketplace widget', () => {
 		const listing = [listed('jira', { repo: 'ChainList/edgestation-jira' })];
 		expect(publisherFacts(installed('jira'), listing)).toEqual([
-			{ text: '@ChainList', title: 'Owner of its GitHub repository', verified: true }
+			{ text: '@ChainList', title: '其 GitHub 仓库的所有者', verified: true }
 		]);
 	});
 });

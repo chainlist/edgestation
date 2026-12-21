@@ -30,7 +30,7 @@
 			communityIntroduced.current = true;
 		} catch (e) {
 			console.error(e);
-			error = `Couldn't open ${SUBREDDIT}: ${e}`;
+			error = `无法打开 ${SUBREDDIT}：${e}`;
 		}
 	}
 </script>
@@ -50,22 +50,17 @@
 		<div class="flex items-start gap-5">
 			<MessagesSquare class="size-12 shrink-0 text-primary" aria-hidden="true" />
 			<div class="grid gap-2">
-				<h2 id="community-intro-title" class="text-3xl font-semibold">Join the community</h2>
-				<p id="community-intro-text" class="text-xl text-muted-foreground">
-					EdgeStation has a subreddit: <strong class="text-foreground">{SUBREDDIT}</strong>. Show
-					your setup, share your widgets, ask for help and suggest what comes next.
-				</p>
+				<h2 id="community-intro-title" class="text-3xl font-semibold">加入社区</h2>
+				<p id="community-intro-text" class="text-xl text-muted-foreground">EdgeStation 有一个 Reddit 社区：<strong class="text-foreground">{SUBREDDIT}</strong>。展示你的桌面布置、分享小部件、寻求帮助，或提出下一步建议。</p>
 				{#if error}
 					<p class="text-xl text-destructive">{error}</p>
 				{/if}
 			</div>
 		</div>
 		<div class="flex justify-end gap-3">
-			<Button variant="outline" class={BUTTON} onclick={() => (communityIntroduced.current = true)}>
-				Not now
-			</Button>
+			<Button variant="outline" class={BUTTON} onclick={() => (communityIntroduced.current = true)}>暂不</Button>
 			<Button class={BUTTON} onclick={visit}>
-				<ExternalLink class="size-6" />Visit {SUBREDDIT}
+				<ExternalLink class="size-6" />访问 {SUBREDDIT}
 			</Button>
 		</div>
 	</EdgeDialog>

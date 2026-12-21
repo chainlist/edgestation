@@ -38,7 +38,7 @@ describe('webview', () => {
 
 	it('refuses a widget without the webview permission', () => {
 		const { api, fail } = setup({ permissions: [] });
-		expect(() => api.webview(el, 'https://example.com/')).toThrow('It tried to open a web page');
+		expect(() => api.webview(el, 'https://example.com/')).toThrow('它未经许可就试图打开网页。需要更新该小部件。');
 		expect(openWebview).not.toHaveBeenCalled();
 		expect(fail).toHaveBeenCalledOnce();
 	});
@@ -52,7 +52,7 @@ describe('openUrl', () => {
 
 	it('refuses a widget without the links permission', () => {
 		const { api, fail } = setup({ permissions: ['webview'] });
-		expect(() => api.openUrl('https://example.com/')).toThrow('It tried to open a link');
+		expect(() => api.openUrl('https://example.com/')).toThrow('它未经许可就试图在浏览器中打开链接。需要更新该小部件。');
 		expect(fail).toHaveBeenCalledOnce();
 	});
 });
@@ -64,7 +64,7 @@ describe('permissions', () => {
 		expect(httpFetch).not.toHaveBeenCalled();
 		const [error] = fail.mock.calls[0] as [Error];
 		expect(error.message).toBe(
-			'It tried to connect to the internet without asking. It needs an update.'
+			'它未经许可就试图连接互联网。需要更新该小部件。'
 		);
 		expect((error.cause as Error).message).toBe(
 			'Add "fetch" to the permissions of test/manifest.json'
@@ -75,15 +75,15 @@ describe('permissions', () => {
 		void setup({ permissions: ['system'] }).api.topPrograms(3);
 		expect(invoke).toHaveBeenLastCalledWith('system_top_programs', { count: 3 });
 		expect(() => setup({ permissions: ['media'] }).api.topPrograms(3)).toThrow(
-			'how busy your PC is'
+			'它未经许可就试图读取电脑的负载情况。需要更新该小部件。'
 		);
 	});
 
 	it('refuses each function of a part, and keeps its keys', () => {
 		const { api } = setup({ permissions: [] });
 		expect(Object.keys(api.audio)).toEqual(Object.keys(setup().api.audio));
-		expect(() => api.audio.icon('a.exe')).toThrow('your sound settings');
-		expect(() => api.apps.launch('a')).toThrow('your apps');
+		expect(() => api.audio.icon('a.exe')).toThrow('它未经许可就试图访问你的声音设置。需要更新该小部件。');
+		expect(() => api.apps.launch('a')).toThrow('它未经许可就试图访问你的应用。需要更新该小部件。');
 	});
 
 	it('does not report a refusal after unmount', () => {

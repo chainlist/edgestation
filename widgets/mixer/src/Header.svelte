@@ -23,7 +23,7 @@
 		onclick={openOutputs}
 	>
 		<Glyph name="speaker" />
-		<span>{mixer.output?.name ?? 'No sound output'}</span>
+		<span>{mixer.output?.name ?? '无声音输出'}</span>
 		{#if mixer.output}<Glyph name="chevron" />{/if}
 	</button>
 	{#if channel === 'all' && mixer.input}

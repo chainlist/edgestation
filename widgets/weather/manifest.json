@@ -1,53 +1,84 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "Weather",
+	"name": "天气",
 	"version": "1.0.0",
-	"description": "The weather in a city, from Open-Meteo: the next 24 hours as a temperature curve over the chance of rain, the temperature now, or today in detail. Type the city in its settings, with its region or country after a comma when the name is shared (Paris, Texas).",
+	"description": "城市天气，数据来自 Open-Meteo：未来 24 小时以温度曲线叠加降水概率、当前气温，或今天的详细天气。在设置中输入城市名，如果重名请用逗号加上省/国家（例如 Paris, Texas）。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 4, "h": 1 },
+	"size": {
+		"w": 4,
+		"h": 1
+	},
 	"ambient": true,
-	"permissions": ["fetch"],
+	"permissions": [
+		"fetch"
+	],
 	"settings": [
 		{
 			"key": "city",
-			"label": "City",
+			"label": "城市",
 			"type": "text",
-			"placeholder": "Paris, or Paris, Texas"
+			"placeholder": "北京，或 Paris, Texas"
 		},
 		{
 			"key": "show",
-			"label": "Show",
+			"label": "显示",
 			"type": "select",
 			"default": "band",
 			"options": [
-				{ "value": "band", "label": "Next 24 hours" },
-				{ "value": "current", "label": "Temperature now" },
-				{ "value": "today", "label": "Today in detail" }
+				{
+					"value": "band",
+					"label": "未来 24 小时"
+				},
+				{
+					"value": "current",
+					"label": "当前气温"
+				},
+				{
+					"value": "today",
+					"label": "今日详情"
+				}
 			]
 		},
 		{
 			"key": "units",
-			"label": "Units",
+			"label": "单位",
 			"type": "select",
 			"default": "metric",
 			"options": [
-				{ "value": "metric", "label": "°C, km/h" },
-				{ "value": "imperial", "label": "°F, mph" }
+				{
+					"value": "metric",
+					"label": "°C, km/h"
+				},
+				{
+					"value": "imperial",
+					"label": "°F, mph"
+				}
 			]
 		},
 		{
 			"key": "hours",
-			"label": "Time format",
+			"label": "时间格式",
 			"type": "select",
 			"default": "auto",
 			"options": [
-				{ "value": "auto", "label": "Automatic" },
-				{ "value": "12", "label": "12-hour (AM/PM)" },
-				{ "value": "24", "label": "24-hour" }
+				{
+					"value": "auto",
+					"label": "自动"
+				},
+				{
+					"value": "12",
+					"label": "12 小时制（上午/下午）"
+				},
+				{
+					"value": "24",
+					"label": "24 小时制"
+				}
 			],
-			"unless": { "show": "current" }
+			"unless": {
+				"show": "current"
+			}
 		}
 	]
 }

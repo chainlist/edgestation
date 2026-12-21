@@ -1,10 +1,13 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "To-do",
+	"name": "待办事项",
 	"version": "1.0.0",
-	"description": "A to-do list: tap a task to check it off. All copies share one list.",
+	"description": "待办清单：点按任务即可勾选完成。所有副本共享同一份清单。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 2, "h": 2 }
+	"size": {
+		"w": 2,
+		"h": 2
+	}
 }

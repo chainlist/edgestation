@@ -37,13 +37,13 @@
 		if (recording) {
 			return {
 				error: false,
-				text: 'Press Esc to cancel. Keys another shortcut uses stay with it: turn that one off first.'
+				text: '按 Esc 取消。若按键已被其他快捷键使用，它会保留在原快捷键上：请先关闭那个快捷键。'
 			};
 		}
 		if (failed && value) {
 			return {
 				error: true,
-				text: 'Another app already uses these keys, so this shortcut does nothing. Pick others.'
+				text: '其他应用已经占用了这组按键，因此此快捷键不起作用。请换一组。'
 			};
 		}
 		return null;
@@ -111,7 +111,7 @@
 			!recording && failed && value && 'border-destructive/70',
 			!recording && !value && 'border-dashed'
 		]}
-		aria-label="{label}: {value ? keyLabels(value).join(' ') : 'off'}. Change"
+		aria-label="{label}：{value ? keyLabels(value).join(' ') : '未设置'}。点击更改"
 		onclick={() => !recording && start()}
 		onkeydown={keydown}
 		onkeyup={keyup}
@@ -125,7 +125,7 @@
 		{:else if value}
 			{@render keys(keyLabels(value))}
 		{:else}
-			<span class="text-muted-foreground">Off</span>
+			<span class="text-muted-foreground">关闭</span>
 		{/if}
 	</button>
 
@@ -134,8 +134,8 @@
 		<Button
 			variant="ghost"
 			size="icon-sm"
-			title="Restore default"
-			aria-label="Restore default"
+			title="恢复默认"
+			aria-label="恢复默认"
 			class={[value === fallback && 'invisible']}
 			onclick={() => onchange(fallback)}
 		>
@@ -144,8 +144,8 @@
 		<Button
 			variant="ghost"
 			size="icon-sm"
-			title="Turn off"
-			aria-label="Turn off"
+			title="关闭"
+			aria-label="关闭"
 			class={[value === null && 'invisible']}
 			onclick={() => onchange(null)}
 		>

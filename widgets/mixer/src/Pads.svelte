@@ -27,7 +27,7 @@
 			aria-pressed={muted}
 			onclick={() => toggle(target, muted)}
 		>
-			<PadBody {name} detail={off ? 'Not running' : muted ? 'Muted' : 'On'}>
+			<PadBody {name} detail={off ? 'Not running' : muted ? 'Muted' : '开启'}>
 				<ChannelIcon {target} {src} {fallback} {muted} bind:broken />
 			</PadBody>
 		</button>

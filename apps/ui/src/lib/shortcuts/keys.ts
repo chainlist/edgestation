@@ -46,9 +46,9 @@ export function record(e: KeyPress): Recording {
 	const mods = MODIFIERS.filter((m) => m.held(e));
 	if (MODIFIER_KEY.test(e.code)) return { held: mods.map((m) => m.label) };
 	const main = key(e);
-	if (!main) return { error: "This key can't be part of a shortcut." };
+	if (!main) return { error: "这个按键不能用于快捷键。" };
 	if (!mods.some((m) => m.name !== 'Shift') && !ALONE.test(main)) {
-		return { error: 'Hold Ctrl, Alt or Win with it, so the key still works in other apps.' };
+		return { error: '请同时按住 Ctrl、Alt 或 Win，这样该按键在其他应用里仍能正常使用。' };
 	}
 	return { shortcut: [...mods.map((m) => m.name), main].join('+') };
 }

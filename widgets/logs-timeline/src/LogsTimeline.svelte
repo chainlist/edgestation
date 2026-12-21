@@ -37,7 +37,7 @@
 
 	const isToday = $derived(day === today);
 	const name = $derived(dayName(day, today));
-	/** The date next to "Today" and "Yesterday", because these words do not give the date. */
+	/** The date next to "今天" and "昨天", because these words do not give the date. */
 	const date = $derived(
 		isToday || day === dayBefore(today) ? dateFormat.format(dateOf(day)) : undefined
 	);

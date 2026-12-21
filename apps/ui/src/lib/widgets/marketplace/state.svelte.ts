@@ -32,7 +32,7 @@ export const marketplace = {
 	problemOf: (id: string) =>
 		errors[id] ??
 		(listing && !listing.some((listed) => listed.id === id)
-			? 'No longer in the marketplace, so it no longer gets updates.'
+			? '已不在小部件市场中，因此不会再收到更新。'
 			: undefined)
 };
 

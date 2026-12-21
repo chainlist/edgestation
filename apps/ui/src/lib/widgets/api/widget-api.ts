@@ -71,7 +71,7 @@ export function createWidgetApi(
 				`Add "${permission}" to the permissions of ${manifest.id}/manifest.json`
 			);
 			const error = new Error(
-				`It tried to ${PERMISSIONS[permission].tried} without asking. It needs an update.`,
+				`它未经许可就试图${PERMISSIONS[permission].tried}。需要更新该小部件。`,
 				{ cause: fix }
 			);
 			report(error);

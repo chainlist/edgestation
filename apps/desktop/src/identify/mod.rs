@@ -137,7 +137,7 @@ fn create<R: Runtime>(
     let name = utf8_percent_encode(name, NON_ALPHANUMERIC);
     let url = format!("identify?name={name}&width={}&height={}", size.width, size.height);
     let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
-        .title("Identify screen")
+        .title("识别屏幕")
         .inner_size(SIZE.width, SIZE.height)
         .decorations(false)
         .transparent(true)

@@ -43,8 +43,8 @@
 	/** The pages in a sentence, such as "Home, Work on the Edge and Home on Ambient". */
 	const usedOnText = $derived(
 		usedOn
-			.map(({ set, pages }) => `${pages.map((page) => page.name).join(', ')} on ${set.name}`)
-			.join(' and ')
+			.map(({ set, pages }) => `${pages.map((page) => page.name).join('、')}（${set.name}）`)
+			.join(' 和 ')
 	);
 
 	let confirming = $state(false);
@@ -81,39 +81,35 @@
 {:else if status?.kind === 'install' || status?.kind === 'update'}
 	<Button size="sm" disabled={!!busy} onclick={install}>
 		{#if busy === 'install'}<LoaderCircle class="animate-spin" />{:else}<Download />{/if}
-		{status.kind === 'install' ? 'Install' : `Update to ${status.version}`}
+		{status.kind === 'install' ? '安装' : `更新到 ${status.version}`}
 	</Button>
 {:else if status?.kind === 'installed' && !removable}
 	<span class="flex items-center gap-1 text-xs text-muted-foreground">
-		<Check class="size-3.5" />Installed
-	</span>
+		<Check class="size-3.5" />已安装</span>
 {/if}
 {#if removable && mine}
 	<Button
 		size={compact ? 'icon-sm' : 'sm'}
 		variant={compact ? 'ghost' : 'outline'}
 		class={compact ? 'text-muted-foreground hover:text-destructive' : undefined}
-		title={compact ? 'Uninstall' : undefined}
-		aria-label={compact ? `Uninstall ${name}` : undefined}
+		title={compact ? '卸载' : undefined}
+		aria-label={compact ? `卸载 ${name}` : undefined}
 		disabled={!!busy}
 		onclick={uninstall}
 	>
 		{#if busy === 'uninstall'}<LoaderCircle class="animate-spin" />{:else}<Trash />{/if}
-		{#if !compact}Uninstall{/if}
+		{#if !compact}卸载{/if}
 	</Button>
 {/if}
 
 <AlertDialog.Root bind:open={confirming}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Uninstall {name}?</AlertDialog.Title>
-			<AlertDialog.Description>
-				It's on {usedOnText}. Its tiles there show an error until you remove them or install it
-				again.
-			</AlertDialog.Description>
+			<AlertDialog.Title>要卸载 {name} 吗？</AlertDialog.Title>
+			<AlertDialog.Description>它正被用于 {usedOnText}。在你移除或重新安装之前，这些位置上的小部件会显示错误。</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Cancel>取消</AlertDialog.Cancel>
 			<AlertDialog.Action
 				variant="destructive"
 				onclick={() => {
@@ -121,8 +117,7 @@
 					void uninstallWidget(id);
 				}}
 			>
-				<Trash />Uninstall
-			</AlertDialog.Action>
+				<Trash />卸载</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>
@@ -130,9 +125,9 @@
 <AlertDialog.Root bind:open={asking}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>{updating ? 'Update' : 'Install'} {name}?</AlertDialog.Title>
+			<AlertDialog.Title>要{updating ? '更新' : '安装'} {name} 吗？</AlertDialog.Title>
 			<AlertDialog.Description>
-				{updating ? `${name} ${updating} will also be able to:` : `${name} will be able to:`}
+				{updating ? `${name} ${updating} 还将能够：` : `${name} 将能够：`}
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<ul class="grid list-disc gap-1.5 pl-5 text-sm">
@@ -140,18 +135,16 @@
 				<li>{PERMISSIONS[permission].allows}</li>
 			{/each}
 		</ul>
-		<p class="text-xs text-muted-foreground">
-			Widgets run inside EdgeStation, so install only the ones you trust.
-		</p>
+		<p class="text-xs text-muted-foreground">小部件运行在 EdgeStation 内部，请只安装你信任的小部件。</p>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Cancel>取消</AlertDialog.Cancel>
 			<AlertDialog.Action
 				onclick={() => {
 					asking = false;
 					void installWidget(id);
 				}}
 			>
-				<Download />{updating ? 'Update' : 'Install'}
+				<Download />{updating ? '更新' : '安装'}
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

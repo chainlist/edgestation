@@ -27,7 +27,7 @@ export function bindShortcuts<A extends string>(
 				await register(shortcut, (e) => {
 					if (bound && e.state === 'Pressed') run(action);
 				}).catch((error) => {
-					console.error(`Could not register the shortcut ${shortcut}`, error);
+					console.error(`无法注册快捷键 ${shortcut}`, error);
 					failures.push(action);
 				});
 			}

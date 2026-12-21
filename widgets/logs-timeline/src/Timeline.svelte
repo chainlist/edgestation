@@ -61,10 +61,9 @@
 					{#if selected === entry.id}
 						<span class="rail" aria-hidden="true"></span>
 						<div class="actions" {@attach (actions) => reveal(actions.parentElement!)}>
-							<button onclick={() => onedit(entry)}><Glyph name="edit" />Edit</button>
+							<button onclick={() => onedit(entry)}><Glyph name="edit" />编辑</button>
 							<button class="remove" onclick={() => onremove(entry.id)}>
-								<Glyph name="remove" />Delete
-							</button>
+								<Glyph name="remove" />删除</button>
 						</div>
 					{/if}
 				</li>

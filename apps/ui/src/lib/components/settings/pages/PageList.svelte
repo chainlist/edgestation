@@ -97,8 +97,8 @@
 			<Button
 				size="icon-sm"
 				variant="ghost"
-				aria-label="Add page"
-				title="Add page"
+				aria-label="添加页面"
+				title="添加页面"
 				onclick={addAndEdit}
 			>
 				<Plus />
@@ -107,8 +107,8 @@
 				<Button
 					size="icon-sm"
 					variant="ghost"
-					aria-label="Move left"
-					title="Move left"
+					aria-label="左移"
+					title="左移"
 					disabled={index === 0}
 					onclick={() => set.movePage(shown.id, -1)}
 				>
@@ -117,8 +117,8 @@
 				<Button
 					size="icon-sm"
 					variant="ghost"
-					aria-label="Move right"
-					title="Move right"
+					aria-label="右移"
+					title="右移"
 					disabled={index === pages.length - 1}
 					onclick={() => set.movePage(shown.id, 1)}
 				>
@@ -127,8 +127,8 @@
 				<Button
 					size="icon-sm"
 					variant="ghost"
-					aria-label="Edit"
-					title="Edit"
+					aria-label="编辑"
+					title="编辑"
 					href="{set.href}/{shown.id}"
 				>
 					<Pencil />
@@ -136,8 +136,8 @@
 				<Button
 					size="icon-sm"
 					variant="ghost"
-					aria-label="Delete"
-					title="Delete"
+					aria-label="删除"
+					title="删除"
 					disabled={pages.length === 1}
 					onclick={() => remove(shown.id)}
 				>
@@ -155,15 +155,15 @@
 					     the pointer finds it. -->
 					<a
 						href="{set.href}/{shown.id}"
-						aria-label="Edit {shown.name}"
+						aria-label="编辑 {shown.name}"
 						in:turnPage={turn(side)}
 						out:turnPage={turn(-side)}
 						class="col-start-1 row-start-1 grid gap-3 rounded-lg outline-none [&>[data-preview]]:transition-[border-color,box-shadow] hover:[&>[data-preview]]:border-ring focus-visible:[&>[data-preview]]:border-ring focus-visible:[&>[data-preview]]:ring-3 focus-visible:[&>[data-preview]]:ring-ring/50"
 					>
 						{#if set.closed}
-							<ClosedPreview page={shown} label="Closed" />
+							<ClosedPreview page={shown} label="收起" />
 						{/if}
-						<GridPreview page={shown} label="Open">
+						<GridPreview page={shown} label="展开">
 							{#each shown.items as item (item.id)}
 								<PreviewItem widget={item.widget} rect={item} />
 							{/each}

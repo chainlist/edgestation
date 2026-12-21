@@ -15,9 +15,9 @@
 	import CardGrid from './CardGrid.svelte';
 
 	const SORTS: { value: ListingSort; label: string }[] = [
-		{ value: 'downloads', label: 'Most downloaded' },
-		{ value: 'released', label: 'Recently updated' },
-		{ value: 'name', label: 'Name' }
+		{ value: 'downloads', label: '下载最多' },
+		{ value: 'released', label: '最近更新' },
+		{ value: 'name', label: '名称' }
 	];
 	let query = $state('');
 	const shown = $derived(
@@ -50,7 +50,7 @@
 		<SearchField
 			bind:value={query}
 			oninput={() => (pageIndex = 0)}
-			label="Search the marketplace"
+			label="搜索小部件市场"
 			class="min-w-56 flex-1"
 		/>
 		<ChoiceSelect
@@ -62,23 +62,22 @@
 				pageIndex = 0;
 			}}
 		/>
-		<RefreshButton label="Refresh the list" busy={refreshing} onclick={refresh} />
+		<RefreshButton label="刷新列表" busy={refreshing} onclick={refresh} />
 	</div>
 
 	<!-- A failed refresh keeps the previous list. -->
 	{#if marketplace.listing && marketplace.error}
-		<p class="px-1 text-sm text-destructive">Couldn't refresh the list. {marketplace.error}</p>
+		<p class="px-1 text-sm text-destructive">无法刷新列表。{marketplace.error}</p>
 	{/if}
 
 	{#if !marketplace.listing}
 		<Card.Root class="items-center gap-3 px-6 py-10 text-center">
 			{#if marketplace.error}
 				<p class="text-destructive">{marketplace.error}</p>
-				<Button variant="outline" size="sm" onclick={() => loadListing(true)}>Try again</Button>
+				<Button variant="outline" size="sm" onclick={() => loadListing(true)}>重试</Button>
 			{:else}
 				<p class="flex items-center gap-2 text-muted-foreground">
-					<LoaderCircle class="size-4 animate-spin" />Looking for widgets…
-				</p>
+					<LoaderCircle class="size-4 animate-spin" />正在查找小部件…</p>
 			{/if}
 		</Card.Root>
 	{:else if shown.length}
@@ -89,14 +88,14 @@
 		</CardGrid>
 	{:else}
 		<Card.Root class="px-6 py-10 text-center text-muted-foreground">
-			{query.trim() ? 'No widget matches your search.' : 'The marketplace has no widgets yet.'}
+			{query.trim() ? '没有匹配的小部件。' : 'The marketplace has no widgets yet.'}
 		</Card.Root>
 	{/if}
 
 	{#if browsePage.count > 1}
 		<div class="flex items-center justify-between gap-2 px-1">
 			<p class="text-sm text-muted-foreground tabular-nums">
-				{browsePage.first}-{browsePage.last} of {shown.length}
+				第 {browsePage.first}-{browsePage.last} 项，共 {shown.length} 项
 			</p>
 			<div class="flex gap-2">
 				<Button
@@ -105,21 +104,16 @@
 					disabled={browsePage.index === 0}
 					onclick={() => turnPage(-1)}
 				>
-					<ChevronLeft />Previous
-				</Button>
+					<ChevronLeft />上一页</Button>
 				<Button
 					variant="outline"
 					size="sm"
 					disabled={browsePage.index === browsePage.count - 1}
 					onclick={() => turnPage(1)}
-				>
-					Next<ChevronRight />
+				>下一页<ChevronRight />
 				</Button>
 			</div>
 		</div>
 	{/if}
-	<p class="px-1 text-sm text-muted-foreground">
-		Marketplace widgets are made by their authors. Each is checked once, when it is listed, not at
-		every release, and runs with the same access as the built-in widgets.
-	</p>
+	<p class="px-1 text-sm text-muted-foreground">市场小部件由其作者制作。每个小部件只在首次上架时检查一次，之后每次发布不会重新检查，并且与内置小部件拥有相同的权限。</p>
 </div>

@@ -1,28 +1,39 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "URL",
+	"name": "网页",
 	"version": "1.0.0",
-	"description": "Any web page: set its address in the widget's settings. Sign-ins last across restarts. Once you follow a link, a Home button in its corner takes it back to that page. It takes the touches on its area, so swipe pages from outside it.",
+	"description": "任意网页：在小部件设置中填写网址。登录状态在重启后仍会保留。打开链接后，角落里的主页按钮可以带你回到起始页面。它会接管所在区域的触摸操作，因此请从它的区域外滑动翻页。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 1, "h": 1 },
-	"permissions": ["webview"],
+	"size": {
+		"w": 1,
+		"h": 1
+	},
+	"permissions": [
+		"webview"
+	],
 	"settings": [
 		{
 			"key": "url",
-			"label": "URL",
+			"label": "网页",
 			"type": "text",
 			"placeholder": "https://example.com"
 		},
 		{
 			"key": "layout",
-			"label": "Layout",
+			"label": "布局",
 			"type": "select",
 			"default": "desktop",
 			"options": [
-				{ "value": "desktop", "label": "Desktop" },
-				{ "value": "mobile", "label": "Mobile (for narrow cells)" }
+				{
+					"value": "desktop",
+					"label": "桌面版"
+				},
+				{
+					"value": "mobile",
+					"label": "手机版（适合较窄的格子）"
+				}
 			]
 		}
 	]

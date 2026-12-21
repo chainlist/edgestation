@@ -12,7 +12,7 @@
 	if (marketplaceOn.current) void loadListing();
 </script>
 
-<PageHeader title="Marketplace" description="Widgets that other people make and publish." />
+<PageHeader title="小部件市场" description="其他人制作并发布的小部件。" />
 
 <div class="grid gap-6">
 	<MarketplaceSwitch />
@@ -22,8 +22,8 @@
 		<Card.Root class="gap-0 py-0">
 			<EmptyState
 				icon={Store}
-				title="The marketplace is off"
-				text="Turn it on to browse and install widgets that other people make."
+				title="小部件市场未开启"
+				text="开启后即可浏览并安装其他人制作的小部件。"
 			/>
 		</Card.Root>
 	{/if}

@@ -82,14 +82,14 @@ function createCornerButton(
 
 /** A Home button for the view over `target`, above its keyboard button. */
 export const createHomeButton = (target: HTMLElement, press: () => void): CornerButton =>
-	createCornerButton(target, 1, 'Back to the start page', HOUSE, press);
+	createCornerButton(target, 1, '返回起始页', HOUSE, press);
 
 /**
  * A keyboard button for the view over `target`. It calls `press` on a press. A touch on it does
  * not give the keybord back to the app in front, but a touch on the rest of the Edge does.
  */
 export function createKeyboardButton(target: HTMLElement, press: () => void): CornerButton {
-	const button = createCornerButton(target, 0, 'Type in this page', KEYBOARD, press);
+	const button = createCornerButton(target, 0, '在此页面中输入', KEYBOARD, press);
 	button.el.setAttribute(KEYBOARD_BUTTON, '');
 	return button;
 }

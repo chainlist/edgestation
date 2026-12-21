@@ -1,39 +1,75 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "Clock",
+	"name": "时钟",
 	"version": "1.0.0",
-	"description": "Current time and date.",
+	"description": "当前时间和日期。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 2, "h": 1 },
+	"size": {
+		"w": 2,
+		"h": 1
+	},
 	"ambient": true,
 	"settings": [
 		{
 			"key": "hours",
-			"label": "Time format",
+			"label": "时间格式",
 			"type": "select",
 			"default": "auto",
 			"options": [
-				{ "value": "auto", "label": "Automatic" },
-				{ "value": "12", "label": "12-hour (AM/PM)" },
-				{ "value": "24", "label": "24-hour" }
+				{
+					"value": "auto",
+					"label": "自动"
+				},
+				{
+					"value": "12",
+					"label": "12 小时制（上午/下午）"
+				},
+				{
+					"value": "24",
+					"label": "24 小时制"
+				}
 			]
 		},
 		{
 			"key": "date",
-			"label": "Date",
+			"label": "日期",
 			"type": "select",
 			"default": "long",
 			"options": [
-				{ "value": "long", "label": "Weekday, day and month" },
-				{ "value": "full", "label": "Weekday, day, month and year" },
-				{ "value": "short", "label": "Short weekday, day and month" },
-				{ "value": "dayMonth", "label": "Day and month" },
-				{ "value": "weekday", "label": "Weekday only" },
-				{ "value": "numeric", "label": "Numeric" },
-				{ "value": "iso", "label": "ISO (YYYY-MM-DD)" },
-				{ "value": "none", "label": "None" }
+				{
+					"value": "long",
+					"label": "星期、日和月"
+				},
+				{
+					"value": "full",
+					"label": "星期、日、月和年"
+				},
+				{
+					"value": "short",
+					"label": "短星期、日和月"
+				},
+				{
+					"value": "dayMonth",
+					"label": "日和月"
+				},
+				{
+					"value": "weekday",
+					"label": "仅星期"
+				},
+				{
+					"value": "numeric",
+					"label": "数字"
+				},
+				{
+					"value": "iso",
+					"label": "ISO (YYYY-MM-DD)"
+				},
+				{
+					"value": "none",
+					"label": "不显示"
+				}
 			]
 		}
 	]

@@ -26,8 +26,8 @@
 
 	/** The two shapes of Ambient, side by side, whatever shape the user picked. */
 	const SHAPES = [
-		{ shape: 'notch', label: 'Notch' },
-		{ shape: 'pill', label: 'Pill' }
+		{ shape: 'notch', label: '刘海' },
+		{ shape: 'pill', label: '胶囊' }
 	] as const;
 
 	let busy = $state(false);
@@ -63,7 +63,7 @@
 			openSettings('/settings/ambient/display').catch(console.error);
 		} catch (e) {
 			console.error(e);
-			error = `Couldn't turn on Ambient: ${e}`;
+			error = `开启氛围模式失败：${e}`;
 		} finally {
 			busy = false;
 		}
@@ -101,12 +101,8 @@
 			{/each}
 		</div>
 		<div class="grid gap-2">
-			<h2 id="ambient-intro-title" class="text-3xl font-semibold">Meet Ambient</h2>
-			<p id="ambient-intro-text" class="text-xl text-muted-foreground">
-				A notch or a pill at the top of your main screen. Closed, it shows any compatible widget,
-				such as the time or the weather. Rest the pointer on it to open it: like the Edge, each page
-				is a grid with the widgets you pick. Set it up in Settings > Ambient.
-			</p>
+			<h2 id="ambient-intro-title" class="text-3xl font-semibold">认识氛围模式</h2>
+			<p id="ambient-intro-text" class="text-xl text-muted-foreground">在主屏顶部显示一个刘海或胶囊。收起时会显示任意兼容的小部件，例如时间或天气。将鼠标停在上面即可展开：和副屏一样，每一页都是放置小部件的网格。可在「设置 → 氛围模式」中配置。</p>
 			{#if error}
 				<p class="text-xl text-destructive">{error}</p>
 			{/if}
@@ -117,10 +113,8 @@
 				class={BUTTON}
 				disabled={busy}
 				onclick={() => (ambientIntroduced.current = true)}
-			>
-				Not now
-			</Button>
-			<Button class={BUTTON} disabled={busy} onclick={turnOn}>Turn on Ambient</Button>
+			>暂不</Button>
+			<Button class={BUTTON} disabled={busy} onclick={turnOn}>开启氛围模式</Button>
 		</div>
 	</EdgeDialog>
 {/if}

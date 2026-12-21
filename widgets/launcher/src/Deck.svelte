@@ -113,13 +113,14 @@
 	style:--gap="{deck.gap}px"
 	style:grid-template-columns="repeat({deck.cols}, var(--side))"
 	style:grid-template-rows="repeat({rows}, var(--side))"
+	onlostpointercapture={release}
 >
 	{#each slots as app, index (index)}
 		{#if app}
 			<button
 				class="key"
 				class:labelled={labels}
-				aria-label="Open {app.name}"
+				aria-label="打开 {app.name}"
 				title={app.name}
 				onpointerdown={(event) => press(index, event)}
 				onpointermove={move}
@@ -136,7 +137,7 @@
 		{:else if editable}
 			<button
 				class="key empty"
-				aria-label="Pick an app for this key"
+				aria-label="为此按键选择应用"
 				onclick={(event) => tap(index, event)}
 			>
 				<Glyph name="add" />

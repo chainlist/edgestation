@@ -61,7 +61,7 @@
 		const { output, input, apps } = mixer;
 		const master: Strip | null = output && {
 			target: 'output',
-			name: 'Master',
+			name: '主输出',
 			volume: output.volume,
 			muted: output.muted,
 			src: null,
@@ -71,7 +71,7 @@
 		// Windows does not tell wether an app records, so the microphone meter always reads.
 		const mic: Strip | null = input && {
 			target: 'input',
-			name: 'Microphone',
+			name: '麦克风',
 			volume: input.volume,
 			muted: input.muted,
 			src: null,
@@ -90,12 +90,12 @@
 					...apps.map(appStrip)
 				];
 			case 'output':
-				return master ? [master] : missing('No sound output', 'speaker');
+				return master ? [master] : missing('无声音输出', 'speaker');
 			case 'input':
-				return mic ? [mic] : missing('No microphone', 'mic');
+				return mic ? [mic] : missing('无麦克风', 'mic');
 			case 'system': {
 				const system = apps.filter((app) => app.program === null);
-				return system.length ? system.map(appStrip) : missing('System sounds', 'bell');
+				return system.length ? system.map(appStrip) : missing('系统声音', 'bell');
 			}
 			default: {
 				const program = channel.toLowerCase();
