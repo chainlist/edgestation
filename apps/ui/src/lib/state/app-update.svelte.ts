@@ -34,7 +34,7 @@ export function createAppUpdate() {
 		},
 		/** The label of the install button, with the progress of the download. */
 		get installLabel() {
-			return busy && update ? `Downloading… ${percent}%` : 'Download & install';
+			return busy && update ? `正在下载… ${percent}%` : '下载并安装';
 		},
 		/** Looks for a newer release. Resolves to it, or to `undefined` if none or on error. */
 		async check() {
@@ -45,7 +45,7 @@ export function createAppUpdate() {
 				return update;
 			} catch (e) {
 				console.error(e);
-				error = `Couldn't update: ${e}`;
+				error = `更新失败：${e}`;
 			} finally {
 				busy = false;
 			}
@@ -61,7 +61,7 @@ export function createAppUpdate() {
 				return true;
 			} catch (e) {
 				console.error(e);
-				error = `Couldn't update: ${e}`;
+				error = `更新失败：${e}`;
 				return false;
 			} finally {
 				busy = false;

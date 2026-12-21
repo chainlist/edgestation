@@ -17,38 +17,38 @@
 	/** How long closed Ambient shows a page before it turns to the next, in seconds. */
 	const INTERVALS = [
 		{ seconds: 5, label: '5 s' },
-		{ seconds: 10, label: '10 s' },
-		{ seconds: 30, label: '30 s' },
-		{ seconds: 60, label: '1 min' },
-		{ seconds: 300, label: '5 min' }
+		{ seconds: 10, label: '10 秒' },
+		{ seconds: 30, label: '30 秒' },
+		{ seconds: 60, label: '1 分钟' },
+		{ seconds: 300, label: '5 分钟' }
 	] as const;
 </script>
 
 <PageList
-	title="Ambient pages"
-	description="Rest the pointer on Ambient to open it. Each page has its own grid, and its own widget for closed Ambient."
+	title="氛围模式页面"
+	description="将鼠标停在氛围模式上即可展开。每个页面都有自己的网格，以及收起时显示的小部件。"
 />
 
 <!-- How Ambient turns its pages, open and closed. The preview above turns the same way. -->
 <div class="mt-8">
 	<PageTurningSettings
-		screen="Ambient"
+		screen="氛围模式"
 		direction={ambientPageDirection}
 		transition={ambientPageTransition}
 		note="Closed, Ambient turns its widget the same way. The Edge has its own settings for this, in Edge > Pages."
 	>
 		<SettingsRow
-			label="Turn automatically"
-			description="Closed, Ambient goes to the next page on its own. After the last page, it starts again at the first."
+			label="自动翻页"
+			description="收起后，氛围模式会自动翻到下一页；翻完最后一页后会回到第一页重新开始。"
 			for="{id}-auto-turn"
 		>
 			<Switch id="{id}-auto-turn" bind:checked={ambientAutoTurn.current} />
 		</SettingsRow>
 		{#if ambientAutoTurn.current}
 			<div transition:reveal>
-				<SettingsRow label="Show each page for" description="The time before the next page.">
+				<SettingsRow label="每页停留时间" description="翻到下一页前的停留时间。">
 					<SegmentedControl
-						name="Time on each page"
+						name="每页停留时间"
 						items={INTERVALS}
 						selected={(i) => i.seconds === ambientAutoTurnSeconds.current}
 						onpick={(i) => (ambientAutoTurnSeconds.current = i.seconds)}

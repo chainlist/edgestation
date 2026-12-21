@@ -74,7 +74,7 @@
 <button
 	bind:this={box}
 	type="button"
-	aria-label="Move the background. Drag it or use the arrow keys."
+	aria-label="移动背景：拖动它，或使用方向键。"
 	class="[container-type:size] relative cursor-grab touch-none overflow-hidden rounded-md border bg-background shadow-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
 	style="aspect-ratio:{edgeScreen.aspect};width:min(14rem, 6rem * {edgeScreen.aspect});{glass}"
 	onpointerdown={(e) => {

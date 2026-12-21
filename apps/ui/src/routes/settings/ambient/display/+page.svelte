@@ -24,19 +24,19 @@
 	const id = $props.id();
 
 	const SHAPES = [
-		{ shape: 'notch', label: 'Notch' },
-		{ shape: 'pill', label: 'Pill' }
+		{ shape: 'notch', label: '刘海' },
+		{ shape: 'pill', label: '胶囊' }
 	] as const;
 
 	const APPEARANCES = [
-		{ appearance: 'plain', label: 'Plain', icon: RectangleHorizontal },
-		{ appearance: 'glass', label: 'Liquid glass', icon: Droplets }
+		{ appearance: 'plain', label: '纯黑', icon: RectangleHorizontal },
+		{ appearance: 'glass', label: '液态玻璃', icon: Droplets }
 	] as const;
 
 	const TONES = [
-		{ tone: 'auto', label: 'Automatic', icon: SunMoon },
-		{ tone: 'dark', label: 'Dark', icon: Moon },
-		{ tone: 'light', label: 'Light', icon: Sun }
+		{ tone: 'auto', label: '自动', icon: SunMoon },
+		{ tone: 'dark', label: '深色', icon: Moon },
+		{ tone: 'light', label: '浅色', icon: Sun }
 	] as const;
 </script>
 
@@ -60,23 +60,19 @@
 	</svg>
 {/snippet}
 
-{#snippet glassNote()}
-	Liquid glass is a tryout. It reads the screen behind Ambient, so while it is on, Ambient does not
-	show in screenshots, recordings or screen sharing. The accent color and the corner radius come
-	from App > Appearance.
-{/snippet}
+{#snippet glassNote()}液态玻璃是试验性功能。它会读取氛围模式后面的画面，因此开启时氛围模式不会出现在截图、录屏或屏幕共享中。强调色和圆角可在「应用 → 外观」中设置。{/snippet}
 
 <!-- How Ambient turns its pages is in Ambient > Pages, beside the previews that turn the same way. -->
 <PageHeader
-	title="Ambient display"
-	description="A notch or a pill at the top of the main screen. Closed, it shows one widget. Rest the pointer on it to open it and see a page of widgets."
+	title="氛围模式显示"
+	description="在主屏顶部显示一个刘海或胶囊。收起时显示一个小部件，将鼠标停在上面即可展开并查看整页小部件。"
 />
 
 <div class="grid gap-8">
-	<SettingsGroup title="Main screen">
+	<SettingsGroup title="主屏">
 		<SettingsRow
-			label="Show Ambient"
-			description="Shows Ambient at the top of the main screen."
+			label="显示氛围模式"
+			description="在主屏顶部显示氛围模式。"
 			for="{id}-ambient"
 		>
 			<Switch
@@ -85,8 +81,8 @@
 			/>
 		</SettingsRow>
 		<SettingsRow
-			label="Hide for full-screen apps"
-			description="Hides Ambient and pauses its widgets while another app is full screen, such as a video or a game. EdgeStation itself never counts."
+			label="全屏应用时隐藏"
+			description="当其他应用（如视频或游戏）全屏时，隐藏氛围模式并暂停其小部件。EdgeStation 自身不计入。"
 			for="{id}-fullscreen"
 		>
 			<Switch
@@ -97,10 +93,10 @@
 			/>
 		</SettingsRow>
 	</SettingsGroup>
-	<SettingsGroup title="Shape and material" note={glassNote}>
+	<SettingsGroup title="形状与材质" note={glassNote}>
 		<SettingsRow
-			label="Shape"
-			description="A notch hangs from the top edge of the screen. A pill floats a little below it."
+			label="形状"
+			description="刘海从屏幕顶部边缘垂下，胶囊则悬浮在顶部稍下方。"
 		>
 			<SegmentedControl
 				name="Ambient shape"
@@ -112,8 +108,8 @@
 			</SegmentedControl>
 		</SettingsRow>
 		<SettingsRow
-			label="Material"
-			description="Plain is solid black. Liquid glass blurs and bends what is behind Ambient."
+			label="材质"
+			description="“纯黑”为纯黑色背景；“液态玻璃”会模糊并折射氛围模式后面的画面。"
 		>
 			<SegmentedControl
 				name="Ambient material"
@@ -127,11 +123,11 @@
 		{#if ambientAppearance.current === 'glass'}
 			<div transition:reveal>
 				<SettingsRow
-					label="Glass tone"
-					description="Automatic is dark glass with light text over a dark background, and light glass with dark text over a bright one."
+					label="玻璃色调"
+					description="“自动”会在深色背景上使用深色玻璃配浅色文字，在浅色背景上使用浅色玻璃配深色文字。"
 				>
 					<SegmentedControl
-						name="Liquid glass tone"
+						name="液态玻璃色调"
 						items={TONES}
 						selected={(t) => t.tone === ambientGlassTone.current}
 						onpick={(t) => (ambientGlassTone.current = t.tone)}
@@ -141,7 +137,7 @@
 				</SettingsRow>
 				<GlassIntervalRow
 					setting={ambientGlassInterval}
-					when="Active is open Ambient. Idle is closed Ambient."
+					when="“活动时”是氛围模式展开后的状态，“空闲时”是收起后的状态。"
 				/>
 			</div>
 		{/if}

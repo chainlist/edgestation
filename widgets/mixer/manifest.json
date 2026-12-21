@@ -1,38 +1,66 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "Mixer",
+	"name": "混音器",
 	"version": "1.0.0",
-	"description": "Volume faders with level meters, or mute buttons only, for every channel or one per placement: the master, the microphone, an app such as Discord, or the output devices. Tap an icon or a button to mute it, the output's name to switch device, and the mic button to mute your microphone in every app.",
+	"description": "音量推子与电平表（或仅静音按钮），可显示全部通道，也可每个实例只显示一个通道：主输出、麦克风、某个应用（如 Discord）或输出设备。点按图标或按钮可静音，点按输出设备名称可切换设备，点按麦克风按钮可在所有应用中静音麦克风。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 3, "h": 1 },
-	"permissions": ["audio"],
+	"size": {
+		"w": 3,
+		"h": 1
+	},
+	"permissions": [
+		"audio"
+	],
 	"settings": [
 		{
 			"key": "channel",
-			"label": "Channel",
+			"label": "通道",
 			"type": "select",
 			"default": "all",
 			"options": [
-				{ "value": "all", "label": "All" },
-				{ "value": "output", "label": "Master" },
-				{ "value": "input", "label": "Microphone" },
-				{ "value": "system", "label": "System sounds" },
-				{ "value": "outputs", "label": "Output devices" }
+				{
+					"value": "all",
+					"label": "全部"
+				},
+				{
+					"value": "output",
+					"label": "主输出"
+				},
+				{
+					"value": "input",
+					"label": "麦克风"
+				},
+				{
+					"value": "system",
+					"label": "系统声音"
+				},
+				{
+					"value": "outputs",
+					"label": "输出设备"
+				}
 			],
 			"source": "audioApps"
 		},
 		{
 			"key": "display",
-			"label": "Show",
+			"label": "显示",
 			"type": "select",
 			"default": "faders",
 			"options": [
-				{ "value": "faders", "label": "Faders and meters" },
-				{ "value": "buttons", "label": "Mute buttons only" }
+				{
+					"value": "faders",
+					"label": "推子与电平表"
+				},
+				{
+					"value": "buttons",
+					"label": "仅静音按钮"
+				}
 			],
-			"unless": { "channel": "outputs" }
+			"unless": {
+				"channel": "outputs"
+			}
 		}
 	]
 }

@@ -43,19 +43,19 @@
 <div
 	class="picker"
 	role="dialog"
-	aria-label="Pick an app"
+	aria-label="选择应用"
 	tabindex="-1"
 	onkeydown={(event) => event.key === 'Escape' && onclose()}
 >
 	<form onsubmit={submit}>
-		<button type="button" class="round" aria-label="Back" onclick={onclose}>
+		<button type="button" class="round" aria-label="返回" onclick={onclose}>
 			<Glyph name="back" />
 		</button>
 		<input
 			type="search"
 			bind:value={query}
-			placeholder="Search apps"
-			aria-label="Search apps"
+			placeholder="搜索应用"
+			aria-label="搜索应用"
 			enterkeyhint="go"
 			{@attach (input) => {
 				if (typing) input.focus({ preventScroll: true });
@@ -65,8 +65,8 @@
 			<button
 				type="button"
 				class="round remove"
-				aria-label="Empty this key"
-				title="Empty this key"
+				aria-label="清空此按键"
+				title="清空此按键"
 				onclick={() => onpick(null)}
 			>
 				<Glyph name="remove" />
@@ -75,9 +75,9 @@
 	</form>
 
 	{#if !found}
-		<p class="note">Loading apps</p>
+		<p class="note">正在加载应用</p>
 	{:else if !found.length}
-		<p class="note">No app matches</p>
+		<p class="note">没有匹配的应用</p>
 	{:else}
 		<!-- This holds the overlay scrollbars of the list. -->
 		<div class="list">

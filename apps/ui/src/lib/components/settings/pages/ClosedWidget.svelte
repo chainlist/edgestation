@@ -45,7 +45,7 @@
 
 <!-- The one widget of closed Ambient, in a copy of closed Ambient at the scale of the grid below.
      As on the grid, a click on the widget opens its settings, in the settings sheet of the editor. -->
-<SettingsSection title="Closed">
+<SettingsSection title="收起">
 	<ClosedPreview
 		{page}
 		selected={!!closed && closed.id === selected}
@@ -59,15 +59,15 @@
 				: 'Closed, Ambient is a small bar on the top edge that shows one widget.'}
 		>
 			{#if closed && configurable && !unfit}
-				<Button variant="outline" onclick={() => onsettings(closed.id)}><Settings />Settings</Button
+				<Button variant="outline" onclick={() => onsettings(closed.id)}><Settings />设置</Button
 				>
 			{/if}
 			<WidgetPicker
 				bind:open
 				variant="outline"
-				title="Closed widget"
-				description="Pick the widget that Ambient shows while it is closed. Only widgets made for it are listed."
-				verb="Show"
+				title="收起时小部件"
+				description="选择氛围模式收起时显示的小部件。这里只列出支持收起状态的小部件。"
+				verb="显示"
 				surface="ambient"
 				onpick={(widget) => pick(widget.id)}
 			>

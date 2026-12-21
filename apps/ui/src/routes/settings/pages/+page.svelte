@@ -5,11 +5,11 @@
 </script>
 
 <PageList
-	title="Edge pages"
-	description="Swipe with two fingers between pages on the Edge. Each page has its own grid."
+	title="副屏页面"
+	description="在副屏上用双指左右滑动来翻页。每个页面都有自己的网格。"
 />
 
 <!-- How the Edge turns its pages. The preview above turns the same way. -->
 <div class="mt-8">
-	<PageTurningSettings screen="the Edge" direction={pageDirection} transition={pageTransition} />
+	<PageTurningSettings screen="副屏" direction={pageDirection} transition={pageTransition} />
 </div>

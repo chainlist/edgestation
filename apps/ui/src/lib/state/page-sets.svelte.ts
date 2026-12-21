@@ -68,7 +68,7 @@ function pageSet(config: Omit<PageSet, keyof PageActions | 'waiting' | 'shown'>)
 }
 
 export const edgePageSet = pageSet({
-	name: 'the Edge',
+	name: '副屏',
 	icon: LayoutGrid,
 	href: '/settings/pages',
 	pages,
@@ -81,7 +81,7 @@ export const edgePageSet = pageSet({
 });
 
 export const ambientPageSet = pageSet({
-	name: 'Ambient',
+	name: '氛围模式',
 	icon: PanelTop,
 	href: '/settings/ambient/pages',
 	pages: ambientPages,

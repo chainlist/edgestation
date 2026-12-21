@@ -1,12 +1,48 @@
 {
 	"$schema": "../../packages/sdk/manifest.schema.json",
-	"name": "Media",
-	"version": "1.0.0",
-	"description": "What is playing (Spotify, YouTube, ...) with its album art, progress and buttons to restart, play, pause and skip. With several players open, tap the art to switch between them.",
+	"name": "媒体",
+	"version": "1.5.0",
+	"description": "显示正在播放的内容（Spotify、YouTube 等），包括专辑封面、进度以及重播、播放、暂停和切歌按钮。打开多个播放器时，点按封面即可切换。点按卡片可切换到同步歌词（从 LRCLIB、QQ音乐、网易云音乐、酷狗音乐查找，中文歌优先用国内源，只匹配同一歌手的同一首歌），再点一下返回；歌词字号可在小部件设置中调整。",
 	"author": "EdgeStation",
 	"main": "dist/main.js",
 	"icon": "icon.svg",
-	"size": { "w": 2, "h": 1 },
+	"size": {
+		"w": 2,
+		"h": 1
+	},
 	"ambient": true,
-	"permissions": ["media"]
+	"permissions": [
+		"media",
+		"fetch"
+	],
+	"settings": [
+		{
+			"key": "lyricSize",
+			"label": "歌词字号",
+			"type": "select",
+			"default": "md",
+			"options": [
+				{
+					"value": "sm",
+					"label": "小"
+				},
+				{
+					"value": "md",
+					"label": "标准"
+				},
+				{
+					"value": "lg",
+					"label": "大"
+				},
+				{
+					"value": "xl",
+					"label": "特大"
+				},
+				{
+					"value": "xxl",
+					"label": "超大"
+				}
+			]
+		}
+	]
 }

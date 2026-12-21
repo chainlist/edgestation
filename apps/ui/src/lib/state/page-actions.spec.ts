@@ -26,7 +26,7 @@ describe('pageActions', () => {
 	it('adds a numbered page with the grid of the set', () => {
 		const { store, actions } = setup();
 		const id = actions.addPage();
-		expect(store.current[1]).toMatchObject({ id, name: 'Page 2', cols: 3, rows: 1, items: [] });
+		expect(store.current[1]).toMatchObject({ id, name: '页面 2', cols: 3, rows: 1, items: [] });
 	});
 	it('saves a waiting widget that fits, and keeps one that does not', () => {
 		const { store, waiting, actions } = setup();

@@ -16,7 +16,7 @@
 					href="{set.href}/{page.id}"
 					variant="secondary"
 					class="max-w-full"
-					title="On the {page.name} page of {set.name}"
+					title="位于{set.name}的「{page.name}」页面"
 				>
 					<set.icon /><span class="truncate">{page.name}</span>
 				</Badge>

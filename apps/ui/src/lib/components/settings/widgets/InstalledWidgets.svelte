@@ -23,10 +23,10 @@
 	type Filter = 'all' | InstalledWidget['source'];
 
 	const FILTERS: { value: Filter; label: string }[] = [
-		{ value: 'all', label: 'All' },
-		{ value: 'builtin', label: 'Built-in' },
-		{ value: 'marketplace', label: 'Marketplace' },
-		{ value: 'local', label: 'Local' }
+		{ value: 'all', label: '全部' },
+		{ value: 'builtin', label: '内置' },
+		{ value: 'marketplace', label: '小部件市场' },
+		{ value: 'local', label: '本地' }
 	];
 
 	let { widgets }: { widgets: InstalledWidget[] } = $props();
@@ -63,7 +63,7 @@
 		try {
 			await updateWidgets(outdated);
 		} catch (error) {
-			updateError = `Couldn't update the widgets. ${error}`;
+			updateError = `更新小部件失败。${error}`;
 		} finally {
 			updating = false;
 		}
@@ -79,7 +79,7 @@
 	}
 </script>
 
-<PageHeader title="Installed" description="Everything you can place on the Edge pages.">
+<PageHeader title="已安装" description="所有可以放到副屏页面上的小部件。">
 	{#snippet actions()}
 		{#if outdated.length}
 			<Button
@@ -87,8 +87,7 @@
 				disabled={updating || outdated.some((id) => marketplace.busy(id))}
 				onclick={updateAll}
 			>
-				{#if updating}<LoaderCircle class="animate-spin" />{:else}<Download />{/if}
-				Update all <Count count={outdated.length} />
+				{#if updating}<LoaderCircle class="animate-spin" />{:else}<Download />{/if}全部更新<Count count={outdated.length} />
 			</Button>
 		{/if}
 	{/snippet}
@@ -100,7 +99,7 @@
 	{/if}
 	<!-- A failed scan keeps the previous list. -->
 	{#if installed.error}
-		<p class="px-1 text-sm text-destructive">Couldn't read the widgets folder. {installed.error}</p>
+		<p class="px-1 text-sm text-destructive">无法读取小部件文件夹。{installed.error}</p>
 	{/if}
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<SegmentedControl
@@ -116,13 +115,13 @@
 			{/snippet}
 		</SegmentedControl>
 		<div class="flex min-w-56 flex-1 items-center gap-1">
-			<SearchField bind:value={query} label="Search installed widgets" class="flex-1" />
-			<RefreshButton label="Rescan the widgets folder" busy={scanning} onclick={rescan} />
+			<SearchField bind:value={query} label="搜索已安装的小部件" class="flex-1" />
+			<RefreshButton label="重新扫描小部件文件夹" busy={scanning} onclick={rescan} />
 			<Button
 				variant="ghost"
 				size="icon"
-				title="Open the widgets folder"
-				aria-label="Open the widgets folder"
+				title="打开小部件文件夹"
+				aria-label="打开小部件文件夹"
 				onclick={openWidgetsFolder}
 			>
 				<FolderOpen />
@@ -139,37 +138,35 @@
 	{:else}
 		<Card.Root class="gap-0 py-0">
 			{#if query.trim()}
-				<p class="px-4 py-3.5 text-muted-foreground">No installed widget matches your search.</p>
+				<p class="px-4 py-3.5 text-muted-foreground">没有已安装的小部件匹配搜索。</p>
 			{:else if filter === 'marketplace'}
 				<EmptyState
 					icon={Store}
-					title="Nothing from the marketplace yet"
-					text="Widgets you install from the marketplace show here, with their updates."
+					title="还没有从市场安装小部件"
+					text="从市场安装的小部件会显示在这里，并在这里检查和安装更新。"
 				>
 					<Button variant="outline" size="sm" href="/settings/widgets/marketplace"
-						><Store />Browse widgets</Button
+						><Store />浏览小部件</Button
 					>
 				</EmptyState>
 			{:else if filter === 'local'}
 				<EmptyState
 					icon={FolderOpen}
-					title="No widgets of your own yet"
-					text="A widget is a folder holding a manifest.json and a main.js. Drop one into the widgets folder, then rescan."
+					title="还没有自己的小部件"
+					text="每个小部件是一个文件夹，里面包含 manifest.json 和 main.js。把它放进小部件文件夹后重新扫描即可。"
 				>
 					<Button variant="outline" size="sm" onclick={openWidgetsFolder}
-						><FolderOpen />Open folder</Button
+						><FolderOpen />打开文件夹</Button
 					>
 				</EmptyState>
 			{:else}
-				<p class="px-4 py-3.5 text-muted-foreground">No widgets found.</p>
+				<p class="px-4 py-3.5 text-muted-foreground">未找到小部件。</p>
 			{/if}
 		</Card.Root>
 	{/if}
 	{#if filter === 'local'}
-		<p class="px-1 text-sm text-muted-foreground">
-			A folder named after a built-in or marketplace widget, such as <code class="font-mono"
+		<p class="px-1 text-sm text-muted-foreground">如果文件夹与内置或市场小部件同名（例如<code class="font-mono"
 				>clock</code
-			>, replaces it.
-		</p>
+			>，则会替换它。</p>
 	{/if}
 </div>

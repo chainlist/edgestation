@@ -48,14 +48,13 @@
 
 <WidgetPicker
 	bind:open
-	title="Add a widget"
-	description="Pick one to add it to {page.name}. The size is in columns × rows."
-	verb="Add"
+	title="添加小部件"
+	description="选一个小部件添加到「{page.name}」。尺寸以“列 × 行”表示。"
+	verb="添加"
 	sizes
 	onpick={add}
 >
-	<Plus />Add widget
-</WidgetPicker>
+	<Plus />添加小部件</WidgetPicker>
 
 <style>
 	/* During the flight, only the whole window and the flying row are captured. If the editor and

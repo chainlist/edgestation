@@ -1,5 +1,5 @@
 <!--
-	The box that "Identify screens" shows in the middle of each monitor. It has the monitor name
+	The box that "识别屏幕" shows in the middle of each monitor. It has the monitor name
 	and size, as the display settings list them. The window has the same size as the box. The host
 	creates it hiden, with the data in its URL, so a click only has to show it.
 -->

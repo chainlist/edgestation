@@ -72,8 +72,8 @@
 	<button
 		class="{shape} hover:bg-[#c42b1c] hover:text-white active:bg-[#c42b1c]/85"
 		tabindex="-1"
-		aria-label="Close"
-		title="Close"
+		aria-label="关闭"
+		title="关闭"
 		onclick={run(() => win.close())}
 	>
 		<svg viewBox="0 0 10 10" class="size-2.5" aria-hidden="true">

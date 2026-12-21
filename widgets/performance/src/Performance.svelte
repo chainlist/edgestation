@@ -93,7 +93,7 @@
 	</div>
 {:else}
 	<div class="body text">
-		<p class="label">{metric === 'wifi' ? 'Wi-Fi' : 'Machine name'}</p>
+		<p class="label">{metric === 'wifi' ? 'Wi-Fi' : '设备名称'}</p>
 		<p class="value">
 			{!latest ? '…' : metric === 'wifi' ? (latest.wifi ?? 'Not connected') : latest.hostname}
 		</p>

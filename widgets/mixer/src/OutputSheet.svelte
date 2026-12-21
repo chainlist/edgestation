@@ -17,10 +17,10 @@
 	} = $props();
 </script>
 
-<div class="sheet" role="dialog" aria-label="Sound output">
+<div class="sheet" role="dialog" aria-label="声音输出">
 	<div class="sheet-head">
-		<span>Sound output</span>
-		<button class="close" aria-label="Close" onclick={close}>
+		<span>声音输出</span>
+		<button class="close" aria-label="关闭" onclick={close}>
 			<Glyph name="close" />
 		</button>
 	</div>

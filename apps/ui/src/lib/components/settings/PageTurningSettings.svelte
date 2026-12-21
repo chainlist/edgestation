@@ -30,28 +30,28 @@
 	} = $props();
 
 	const DIRECTIONS = [
-		{ direction: 'horizontal', label: 'Horizontal', icon: ArrowLeftRight },
-		{ direction: 'vertical', label: 'Vertical', icon: ArrowUpDown }
+		{ direction: 'horizontal', label: '水平', icon: ArrowLeftRight },
+		{ direction: 'vertical', label: '垂直', icon: ArrowUpDown }
 	] as const;
 
 	// The Slide icon follows the swipe direction of the pages.
 	const TRANSITIONS = $derived([
 		{
 			transition: 'slide',
-			label: 'Slide',
+			label: '滑动',
 			icon: direction.current === 'vertical' ? GalleryVertical : GalleryHorizontal
 		},
-		{ transition: 'fade', label: 'Fade', icon: Blend }
+		{ transition: 'fade', label: '淡入淡出', icon: Blend }
 	] as const);
 </script>
 
 {#snippet noteText()}{note}{/snippet}
 
 <!-- How a screen turns its pages. Its page previews in Settings turn the same way. -->
-<SettingsGroup title="Turning pages" note={note ? noteText : undefined}>
-	<SettingsRow label="Swipe direction" description="Which way you swipe on {screen}.">
+<SettingsGroup title="翻页" note={note ? noteText : undefined}>
+	<SettingsRow label="滑动方向" description="在{screen}上滑动翻页的方向（单指或双指均可）。">
 		<SegmentedControl
-			name="Swipe direction"
+			name="滑动方向"
 			items={DIRECTIONS}
 			selected={(d) => d.direction === direction.current}
 			onpick={(d) => (direction.current = d.direction)}
@@ -59,7 +59,7 @@
 			{#snippet label(d)}<d.icon />{d.label}{/snippet}
 		</SegmentedControl>
 	</SettingsRow>
-	<SettingsRow label="Transition" description="How one page gives way to the next.">
+	<SettingsRow label="切换效果" description="页面之间切换的方式。">
 		<SegmentedControl
 			name="Page transition"
 			items={TRANSITIONS}

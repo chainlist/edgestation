@@ -4,7 +4,7 @@ import { newId, removeIn, updateIn } from '#lib/lists.ts';
 import { ambientPages, pages, profiles } from './settings.svelte';
 
 export function addProfile() {
-	const profile = { id: newId(), name: `Profile ${profiles.current.length + 1}` };
+	const profile = { id: newId(), name: `配置 ${profiles.current.length + 1}` };
 	profiles.current = [...profiles.current, profile];
 }
 

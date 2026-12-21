@@ -39,33 +39,33 @@
 	let updateStatus = $state<string>();
 
 	async function checkForUpdates() {
-		updateStatus = 'Looking for a newer release…';
+		updateStatus = '正在查找新版本…';
 		const found = await offer.check();
 		updateStatus = offer.error
 			? undefined
 			: found
-				? `EdgeStation ${found.version} is available. You have ${found.currentVersion}.`
-				: 'You have the latest release.';
+				? `EdgeStation ${found.version} 已发布，你当前是 ${found.currentVersion}。`
+				: '你已经在使用最新版本。';
 	}
 
 	async function install() {
 		if (!offer.update) return;
 		const shown = updateStatus;
-		updateStatus = `Updating to ${offer.update.version}. EdgeStation closes and opens again once it's done.`;
+		updateStatus = `正在更新到 ${offer.update.version}。更新完成后 EdgeStation 会自动关闭并重新打开。`;
 		if (!(await offer.install())) updateStatus = shown;
 	}
 </script>
 
 <PageHeader
-	title="General"
-	description="How EdgeStation runs: whether it opens when you sign in, whether the Edge rests while another app is full screen, where the mouse pointer goes after a touch, and how it updates."
+	title="通用"
+	description="EdgeStation 的运行方式：登录时是否自动启动、其他应用全屏时副屏是否暂停、触摸后鼠标指针去哪，以及如何更新。"
 />
 
 <div class="grid gap-8">
-	<SettingsGroup title="Startup">
+	<SettingsGroup title="启动">
 		<SettingsRow
-			label="Open at startup"
-			description="Opens EdgeStation on the Edge when you sign in. To open Settings, use the tray icon or start EdgeStation again."
+			label="开机自动启动"
+			description="登录后在副屏上自动启动 EdgeStation。要打开设置，可点击托盘图标或再次启动 EdgeStation。"
 			for="{id}-startup"
 		>
 			<Switch
@@ -76,10 +76,10 @@
 		</SettingsRow>
 	</SettingsGroup>
 
-	<SettingsGroup title="While another app is full screen">
+	<SettingsGroup title="其他应用全屏时">
 		<SettingsRow
-			label="Pause widgets"
-			description="A game or video covering a monitor pauses the widgets, so they stop polling and redrawing, and the Edge shows a Paused badge."
+			label="暂停小部件"
+			description="有游戏或视频全屏覆盖任意显示器时，小部件会暂停轮询和重绘，副屏上会显示“已暂停”标记。"
 			for="{id}-pause"
 		>
 			<Switch
@@ -88,14 +88,14 @@
 			/>
 		</SettingsRow>
 		{#snippet note()}
-			Switching to another app, or leaving full screen, resumes them; touching the Edge doesn't.
+			切换到其他应用或退出全屏后，小部件会恢复运行；触摸副屏不会恢复。
 		{/snippet}
 	</SettingsGroup>
 
-	<SettingsGroup title="Touch">
+	<SettingsGroup title="触摸">
 		<SettingsRow
-			label="Keep the mouse where it was"
-			description="On Windows and on Linux with X11, a touch on the Edge moves the mouse pointer there. With this on, the pointer goes back to where you left it as soon as your finger lifts."
+			label="触摸后鼠标回到原位"
+			description="在 Windows 以及使用 X11 的 Linux 上，触摸副屏会把鼠标指针移到触摸位置。开启此项后，手指一抬起，指针就会回到原来的位置。"
 			for="{id}-mouse"
 		>
 			<Switch
@@ -107,22 +107,20 @@
 		</SettingsRow>
 	</SettingsGroup>
 
-	<SettingsGroup title="Updates">
+	<SettingsGroup title="更新">
 		<SettingsRow
 			label={version ? `Version ${version}` : 'Version'}
 			description={updateStatus ??
 				'EdgeStation looks for a newer release each time it opens, and asks on the Edge before it installs it.'}
 			error={offer.error}
 		>
-			<Button variant="link" onclick={openChangelog}><ExternalLink />What's new</Button>
+			<Button variant="link" onclick={openChangelog}><ExternalLink />更新内容</Button>
 			{#if offer.update}
 				<Button onclick={install} disabled={offer.busy}>
 					{offer.installLabel}
 				</Button>
 			{:else}
-				<Button variant="outline" onclick={checkForUpdates} disabled={offer.busy}>
-					Check for updates
-				</Button>
+				<Button variant="outline" onclick={checkForUpdates} disabled={offer.busy}>检查更新</Button>
 			{/if}
 		</SettingsRow>
 	</SettingsGroup>

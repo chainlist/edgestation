@@ -41,7 +41,7 @@ export function pageActions(
 		editPage: (id, fn) => edit(id, fn, (items) => items),
 		editWaiting: (id, fn) => edit(id, (page) => page, fn),
 		addPage() {
-			const page = createPage(`Page ${pages.current.length + 1}`, grid);
+			const page = createPage(`页面 ${pages.current.length + 1}`, grid);
 			pages.current = [...pages.current, page];
 			return page.id;
 		},

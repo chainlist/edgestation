@@ -21,7 +21,7 @@
 	$effect(() => prepareIdentify());
 
 	const choices = $derived([
-		{ value: AUTO, label: 'Automatic (first secondary display)' },
+		{ value: AUTO, label: '自动（第一块副屏）' },
 		...monitors
 			.filter((m) => m.name)
 			.map((m) => ({ value: m.name!, label: `${m.name} · ${m.size.width} × ${m.size.height}` }))
@@ -31,19 +31,18 @@
 <!-- How the Edge turns its pages is in Edge > Pages, beside the previews that turn the same way. The
      theme, which Ambient and this window share, is in App > Appearance. -->
 <PageHeader
-	title="Edge display"
-	description="The Edge window is made for the Corsair Xeneon Edge and works on any monitor."
+	title="副屏显示"
+	description="副屏窗口专为 Corsair Xeneon Edge 设计，但也适用于任何显示器。"
 >
 	{#snippet actions()}
 		<Button variant="outline" onclick={() => bringEdgeToFront().catch(console.error)}>
-			<BringToFront />Bring to front
-		</Button>
+			<BringToFront />置顶显示</Button>
 	{/snippet}
 </PageHeader>
 
 <div class="grid gap-8">
-	<SettingsGroup title="Screen">
-		<SettingsRow label="Monitor" description="The monitor that the Edge shows on.">
+	<SettingsGroup title="屏幕">
+		<SettingsRow label="Monitor" description="副屏要显示在哪块显示器上。">
 			<ChoiceSelect
 				class="w-80"
 				{choices}
@@ -51,8 +50,7 @@
 				onchange={(value) => (display.current = { monitor: value === AUTO ? null : value })}
 			/>
 			<Button variant="outline" onclick={() => identifyScreens().catch(console.error)}>
-				<ScanEye />Identify screens
-			</Button>
+				<ScanEye />识别屏幕</Button>
 		</SettingsRow>
 	</SettingsGroup>
 

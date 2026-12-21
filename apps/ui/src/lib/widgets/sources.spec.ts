@@ -65,7 +65,7 @@ describe('sourcedChoices', () => {
 	it('keeps a saved value that is not running, marked once the list is read', () => {
 		expect(sourcedChoices(setting, read, 'Spotify.exe').at(-1)).toEqual({
 			value: 'Spotify.exe',
-			label: 'Spotify (not running)'
+			label: 'Spotify（未运行）'
 		});
 		expect(sourcedChoices(setting, undefined, 'Spotify.exe').at(-1)).toEqual({
 			value: 'Spotify.exe',

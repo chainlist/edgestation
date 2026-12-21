@@ -58,7 +58,7 @@ pub fn ambient_clip<R: Runtime>(
 
 fn open<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("ambient".into()))
-        .title("EdgeStation Ambient")
+        .title("EdgeStation 氛围模式")
         .inner_size(SIZE.width, SIZE.height)
         .decorations(false)
         .transparent(true)

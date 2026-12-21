@@ -55,13 +55,17 @@
 	const fade = $derived(transition === 'fade');
 
 	/**
-	 * Fingers on the page by pointer id, at their last position. Two fingers make a swipe. One
-	 * finger, a mouse or a pen allways stays with the widget under it.
+	 * Fingers on the page by pointer id, at their last position. Two fingers allways make a
+	 * swipe. In horizontal direction one finger makes a swipe too, when it moves sideways. A
+	 * mouse or a pen allways stays with the widget under it, and so does a finger that starts on
+	 * a control that drags itself (a fader) or on the page controls.
 	 */
 	const touches = new Map<number, { x: number; y: number }>();
-	/** The two fingers of a swipe, and the point between them and the time when they landed. */
+	/**
+	 * The one or two fingers of a swipe, the point between them and the time when they landed.
+	 */
 	interface Swipe {
-		ids: [number, number];
+		ids: number[];
 		x: number;
 		y: number;
 		t: number;
@@ -168,11 +172,16 @@
 		if (own(e) && !turning()) snapping = false;
 	}
 
-	/** The point halfway between the two fingers of the swipe. */
-	function middle([a, b]: [number, number]) {
-		const p = touches.get(a)!;
-		const q = touches.get(b)!;
-		return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+	/** The point halfway between the fingers of the swipe. */
+	function middle(ids: number[]) {
+		let x = 0;
+		let y = 0;
+		for (const id of ids) {
+			const p = touches.get(id)!;
+			x += p.x;
+			y += p.y;
+		}
+		return { x: x / ids.length, y: y / ids.length };
 	}
 
 	function travel(from: Swipe) {
@@ -182,7 +191,23 @@
 		return vertical ? { along: dy, across: dx } : { along: dx, across: dy };
 	}
 
-	/** Keeps the last position of finger `e`. Tells if it is one of the two fingers of the swipe. */
+	/**
+	 * True when the touch starts on a control that uses drags itself, or on the page controls.
+	 * The touch then stays with it for the whole press.
+	 */
+	function keepsTouch(e: PointerEvent): boolean {
+		for (const node of e.composedPath()) {
+			if (!(node instanceof Element)) continue;
+			if (node.hasAttribute('data-page-swipe-ignore')) return true;
+			if (node.getAttribute('role') === 'slider') return true;
+			if (node instanceof HTMLElement && node.isContentEditable) return true;
+			const tag = node.tagName;
+			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+		}
+		return false;
+	}
+
+	/** Keeps the last position of finger `e`. Tells if it is one of the fingers of the swipe. */
 	function follow(e: PointerEvent) {
 		const touch = touches.get(e.pointerId);
 		if (!touch) return false;
@@ -194,9 +219,19 @@
 	function down(e: PointerEvent) {
 		if (e.pointerType !== 'touch') return;
 		touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-		if (gesture || touches.size !== 2) return;
-		const ids = [...touches.keys()] as [number, number];
-		// From the second finger, the page owns the two touches. The widgets under them loose them
+		if (gesture?.dragging) return;
+		if (touches.size === 1) {
+			// In horizontal direction a single finger can turn the page too. It first has to move
+			// sideways; a tap, a vertical scroll or a control that drags itself stays with the page.
+			gesture =
+				vertical || keepsTouch(e)
+					? null
+					: { ids: [e.pointerId], x: e.clientX, y: e.clientY, t: e.timeStamp, dragging: false };
+			return;
+		}
+		if (touches.size !== 2) return;
+		const ids = [...touches.keys()];
+		// From the second finger, the page owns the touches. The widgets under them loose them
 		// and get no click.
 		for (const id of ids) viewport.setPointerCapture(id);
 		gesture = { ids, ...middle(ids), t: e.timeStamp, dragging: false };
@@ -207,15 +242,24 @@
 		if (!follow(e) || !gesture) return;
 		const { along, across } = travel(gesture);
 		if (!gesture.dragging) {
-			if (Math.abs(across) > SLOP_PX && Math.abs(across) >= Math.abs(along)) gesture = null;
-			if (!gesture || Math.abs(along) <= SLOP_PX) return;
+			if (Math.abs(across) > SLOP_PX && Math.abs(across) >= Math.abs(along)) {
+				// A drag across the swipe direction belongs to the widget under the finger (or the
+				// page goes on vertically). The fingers keep their touch; they just do not turn.
+				gesture = null;
+				return;
+			}
+			if (Math.abs(along) <= SLOP_PX) return;
 			gesture.dragging = dragging = true;
+			// A single finger is captured only now, so its widget still got the press and moves
+			// before the swipe. From here the page owns it and the widget gets no click.
+			if (gesture.ids.length === 1) viewport.setPointerCapture(gesture.ids[0]);
+			aboutToMove();
 		}
 		const atEdge = (along > 0 && active === 0) || (along < 0 && active === pages.length - 1);
 		offset = atEdge ? along * EDGE_RESISTANCE : along;
 	}
 
-	/** The swipe ends when one of its two fingers lifts. */
+	/** The swipe ends when one of its fingers lifts. */
 	function up(e: PointerEvent) {
 		if (follow(e) && gesture) {
 			if (gesture.dragging && e.type === 'pointerup') {

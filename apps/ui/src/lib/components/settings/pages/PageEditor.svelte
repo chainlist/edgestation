@@ -58,21 +58,16 @@
 	{/if}
 	<div class="grid gap-3">
 		{#if set.closed}
-			<h2 class="text-sm font-medium">Open</h2>
+			<h2 class="text-sm font-medium">展开</h2>
 		{/if}
 		<GridEditor {page} selected={editing?.id} onselect={toggle} ondragstart={close} />
-		<p class="text-xs text-muted-foreground">
-			Changes show on {set.name} right away. Click a widget to change its settings, when it has some.
-			Drag it to move it, drag any of its corners to resize it. Hover it to remove it. A red widget does
-			not fit yet. It is not saved and does not show on {set.name} until you move or resize it onto free
-			cells.
-		</p>
+		<p class="text-xs text-muted-foreground">更改会立即显示在{set.name} 上。点击小部件可修改它的设置（如果有）。拖动它可移动，拖动任意角可调整大小。悬停可移除。红色小部件表示暂时放不下，不会被保存，也不会显示在{set.name}，直到你把它移动或缩放到空白格子。</p>
 		<WidgetSettings {page} item={editing} onclose={close} />
 	</div>
 {:else}
-	<PageHeader title="Page not found">
+	<PageHeader title="找不到页面">
 		{#snippet actions()}
-			<Button variant="outline" href={set.href}><ArrowLeft />All pages</Button>
+			<Button variant="outline" href={set.href}><ArrowLeft />所有页面</Button>
 		{/snippet}
 	</PageHeader>
 {/if}

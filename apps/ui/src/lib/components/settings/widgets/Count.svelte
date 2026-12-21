@@ -8,7 +8,7 @@
 		'min-w-5 rounded-full px-1.5 text-center text-xs leading-5 tabular-nums',
 		broken ? 'bg-destructive/15 text-destructive' : 'bg-foreground/10 text-muted-foreground'
 	]}
-	title={broken ? `${broken} can't be read` : undefined}
+	title={broken ? `${broken} 个无法读取` : undefined}
 >
 	{count}
 </span>

@@ -25,7 +25,7 @@ const SOURCES: Record<SettingSource, Source> = {
 			}
 			return choices;
 		},
-		missing: (value) => `${value.replace(/\.exe$/i, '')} (not running)`
+		missing: (value) => `${value.replace(/\.exe$/i, '')}（未运行）`
 	}
 };
 

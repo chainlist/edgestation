@@ -12,7 +12,7 @@ const cache = new Map<string, Promise<LoadedWidget>>();
 
 /**
  * Loads a widget one time per window, also when it has many placements. A failed load does not
- * stay in the cache, so "Retry" on the error card fetches the files again.
+ * stay in the cache, so "重试" on the error card fetches the files again.
  */
 export function loadWidget(id: string): Promise<LoadedWidget> {
 	let loading = cache.get(id);
@@ -30,13 +30,13 @@ async function load(id: string): Promise<LoadedWidget> {
 	const response = await fetch(widgetUrl(id, 'manifest.json'), { cache: 'no-store' });
 	// The host answers 403 for a marketplace widget while the marketplace is off.
 	if (response.status === 403) {
-		throw new Error(`The marketplace is off. Turn it on in Settings to run "${id}".`);
+		throw new Error(`小部件市场未开启。请在设置中开启后再运行「${id}」。`);
 	}
-	if (!response.ok) throw new Error(`Widget "${id}" is not installed`);
+	if (!response.ok) throw new Error(`小部件「${id}」尚未安装`);
 	const manifest: WidgetManifest = { ...(await response.json()), id };
 	if (manifest.minAppVersion !== undefined) {
 		const problem = versionProblem(await appVersion(), String(manifest.minAppVersion));
-		if (problem) throw new Error(`Widget "${id}" can't load: ${problem}`);
+		if (problem) throw new Error(`小部件「${id}」无法加载：${problem}`);
 	}
 
 	// The browser keeps failed module imports by URL. A new query lets a retry import agian.

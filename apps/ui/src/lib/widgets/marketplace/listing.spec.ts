@@ -48,7 +48,7 @@ describe('listingStatus', () => {
 		});
 		expect(listingStatus(widget, [], '0.3.0')).toEqual({
 			kind: 'unavailable',
-			reason: 'Needs EdgeStation 0.9.0 or later.'
+			reason: '需要 EdgeStation 0.9.0 或更高版本。'
 		});
 		expect(listingStatus(widget, [installed('w')], '0.3.0')).toEqual({ kind: 'installed' });
 	});
@@ -56,7 +56,7 @@ describe('listingStatus', () => {
 	it('refuses an id one of your own widgets uses', () => {
 		expect(listingStatus(listed('w'), [installed('w', { source: 'local' })], '0.3.0')).toEqual({
 			kind: 'unavailable',
-			reason: 'One of your own widgets uses this id.'
+			reason: '你自己的一个小部件使用了这个 ID。'
 		});
 	});
 
@@ -64,7 +64,7 @@ describe('listingStatus', () => {
 		const widget = listed('w', { manifest: null, error: 'it answered 404' });
 		expect(listingStatus(widget, [], '0.3.0')).toEqual({
 			kind: 'unavailable',
-			reason: "Its latest release can't be read."
+			reason: '无法读取它的最新版本。'
 		});
 	});
 });

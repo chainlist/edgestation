@@ -23,8 +23,8 @@
 <header>
 	<button
 		class="step"
-		aria-label="Previous day"
-		title="Previous day"
+		aria-label="前一天"
+		title="前一天"
 		disabled={!earlier}
 		onclick={() => earlier && onshow(earlier)}
 	>
@@ -41,8 +41,8 @@
 	</button>
 	<button
 		class="step"
-		aria-label="Next day"
-		title="Next day"
+		aria-label="后一天"
+		title="后一天"
 		disabled={!later}
 		onclick={() => later && onshow(later)}
 	>

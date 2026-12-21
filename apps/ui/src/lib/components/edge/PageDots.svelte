@@ -239,6 +239,7 @@
 </div>
 
 <nav
+	data-page-swipe-ignore
 	class={[
 		'absolute flex justify-center',
 		vertical ? 'inset-y-0 right-0 flex-col' : 'inset-x-0 bottom-0'
@@ -261,7 +262,7 @@
 		{#each { length: count }, i (i)}
 			<button
 				class="size-5"
-				aria-label="Page {i + 1}"
+				aria-label="第 {i + 1} 页"
 				onpointerdown={(e) => down(e, i)}
 				onclick={(e) => e.detail === 0 && onselect(i)}
 			></button>

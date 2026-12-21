@@ -49,7 +49,7 @@
 	const values = $derived(resolveSettings(schema, current?.settings));
 	const shown = $derived(visibleSettings(schema, values));
 	const profileChoices = $derived([
-		{ value: DEFAULT, label: 'Default' },
+		{ value: DEFAULT, label: '默认' },
 		...profiles.current.map((p) => ({ value: p.id, label: p.name }))
 	]);
 
@@ -103,7 +103,7 @@
 					<div class="grid gap-5 px-4 pt-2 pb-4">
 						{#if widget && usesWebview(widget)}
 							<div class="grid gap-2">
-								<Label>Profile</Label>
+								<Label>配置</Label>
 								<ChoiceSelect
 									class="w-full"
 									choices={profileChoices}

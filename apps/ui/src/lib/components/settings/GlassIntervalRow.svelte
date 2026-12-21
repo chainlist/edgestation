@@ -8,20 +8,20 @@
 </script>
 
 <SettingsRow
-	label="Glass refresh"
-	description="A shorter time makes the background behind the glass more fluid, but uses more CPU. {when}"
+	label="玻璃刷新间隔"
+	description="时间越短，玻璃后面的背景越流畅，但会占用更多 CPU。{when}"
 >
-	<span class="text-muted-foreground">Active</span>
+	<span class="text-muted-foreground">活动时</span>
 	<NumberField
-		label="Active refresh time"
+		label="活动时刷新间隔"
 		value={setting.current.active}
 		min={16}
 		max={1000}
 		onchange={(active) => patch(setting, { active })}
 	/>
-	<span class="text-muted-foreground">Idle</span>
+	<span class="text-muted-foreground">空闲时</span>
 	<NumberField
-		label="Idle refresh time"
+		label="空闲时刷新间隔"
 		value={setting.current.idle}
 		min={16}
 		max={1000}

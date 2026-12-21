@@ -13,8 +13,8 @@
 	import type { ThemeSettings } from '#lib/theme/types.ts';
 
 	const MODES = [
-		{ mode: 'dark', label: 'Dark', icon: Moon },
-		{ mode: 'light', label: 'Light', icon: Sun }
+		{ mode: 'dark', label: '深色', icon: Moon },
+		{ mode: 'light', label: '浅色', icon: Sun }
 	] as const;
 
 	const id = $props.id();
@@ -30,18 +30,18 @@
 <!-- The theme of every window: the Edge, Ambient and Settings. What only one screen has, such as the
      background of the Edge or the glass of Ambient, is in that screen's Display section. -->
 <PageHeader
-	title="Appearance"
-	description="Colors and corners of the Edge, Ambient and this window."
+	title="外观"
+	description="副屏、氛围模式以及本窗口的颜色与圆角。"
 />
 
 <div class="grid gap-8">
-	<SettingsGroup title="Theme">
+	<SettingsGroup title="主题">
 		<SettingsRow
-			label="Mode"
-			description="Light or dark surfaces and text, on the Edge and in this window. Ambient stays dark, or takes the tone of its liquid glass."
+			label="模式"
+			description="副屏和本窗口使用浅色或深色的界面与文字。氛围模式会保持深色，或跟随其液态玻璃的色调。"
 		>
 			<SegmentedControl
-				name="Mode"
+				name="模式"
 				items={MODES}
 				selected={(m) => m.mode === theme.current.mode}
 				onpick={(m) => set({ mode: m.mode })}
@@ -50,8 +50,8 @@
 			</SegmentedControl>
 		</SettingsRow>
 		<SettingsRow
-			label="Corner radius"
-			description="Of widgets, cards and buttons."
+			label="圆角半径"
+			description="小部件、卡片和按钮的圆角。"
 			for="{id}-radius"
 		>
 			<SliderInput
@@ -66,9 +66,9 @@
 		</SettingsRow>
 	</SettingsGroup>
 
-	<SettingsGroup title="Accent color">
-		<SettingsRow label="Preset" description="A starting point; fine-tune it below.">
-			<div role="group" aria-label="Accent presets" class="flex flex-wrap gap-2.5">
+	<SettingsGroup title="强调色">
+		<SettingsRow label="预设" description="选一个起点，然后在下面微调。">
+			<div role="group" aria-label="强调色预设" class="flex flex-wrap gap-2.5">
 				{#each ACCENTS as accent (accent.name)}
 					{@const on = accent.hue === theme.current.hue && accent.chroma === theme.current.chroma}
 					<button
@@ -89,7 +89,7 @@
 				{/each}
 			</div>
 		</SettingsRow>
-		<SettingsRow label="Hue" description="Position on the color wheel." for="{id}-hue">
+		<SettingsRow label="色相" description="在色轮上的位置。" for="{id}-hue">
 			<SliderInput
 				id="{id}-hue"
 				value={theme.current.hue}
@@ -100,7 +100,7 @@
 				onchange={(hue) => set({ hue })}
 			/>
 		</SettingsRow>
-		<SettingsRow label="Saturation" description="From gray at 0 to vivid." for="{id}-saturation">
+		<SettingsRow label="饱和度" description="0 为灰色，数值越大越鲜艳。" for="{id}-saturation">
 			<SliderInput
 				id="{id}-saturation"
 				value={theme.current.chroma}
@@ -112,9 +112,9 @@
 			/>
 		</SettingsRow>
 		{#snippet note()}
-			Widgets can use the same colors through CSS variables, such as
-			{@render cssVar('--primary')}, {@render cssVar('--card')} and
-			{@render cssVar('--muted-foreground')}.
+			小部件也可以通过 CSS 变量使用相同的颜色，例如
+			{@render cssVar('--primary')}、{@render cssVar('--card')} 和
+			{@render cssVar('--muted-foreground')}。
 		{/snippet}
 	</SettingsGroup>
 </div>

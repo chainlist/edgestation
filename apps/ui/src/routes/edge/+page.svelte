@@ -195,8 +195,7 @@
 			{@attach overlay}
 			class="fixed top-0 right-0 flex items-center gap-3 rounded-bl-xl bg-primary px-4 py-1.5 text-lg font-medium text-primary-foreground shadow-lg"
 		>
-			<Snowflake class="size-5" />Paused
-		</div>
+			<Snowflake class="size-5" />已暂停</div>
 	{/if}
 	<AmbientIntro />
 	<CommunityIntro />

@@ -98,14 +98,14 @@ export function listingStatus(
 ): ListingStatus {
 	const same = installed.find((w) => w.id === widget.id);
 	if (same?.source === 'local') {
-		return { kind: 'unavailable', reason: 'One of your own widgets uses this id.' };
+		return { kind: 'unavailable', reason: '你自己的一个小部件使用了这个 ID。' };
 	}
 	const mine = same?.source === 'marketplace' ? same : undefined;
 	const latest = widget.manifest;
 	if (!latest) {
 		return mine
 			? { kind: 'installed' }
-			: { kind: 'unavailable', reason: "Its latest release can't be read." };
+			: { kind: 'unavailable', reason: "无法读取它的最新版本。" };
 	}
 
 	const { version, minAppVersion: min } = latest;
@@ -116,6 +116,6 @@ export function listingStatus(
 			: { kind: 'installed' };
 	}
 	return tooNew
-		? { kind: 'unavailable', reason: `Needs EdgeStation ${min} or later.` }
+		? { kind: 'unavailable', reason: `需要 EdgeStation ${min} 或更高版本。` }
 		: { kind: 'install' };
 }

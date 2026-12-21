@@ -45,10 +45,9 @@
 {#if tasks}
 	<div class="todo">
 		<header>
-			<h2>
-				To-do{#if tasks.length}<span class="left">{left} left</span>{/if}
+			<h2>待办事项{#if tasks.length}<span class="left">剩余 {left}</span>{/if}
 			</h2>
-			{#if anyDone}<button class="clear" onclick={clearDone}>Clear done</button>{/if}
+			{#if anyDone}<button class="clear" onclick={clearDone}>清除已完成</button>{/if}
 		</header>
 
 		{#if tasks.length}
@@ -75,18 +74,18 @@
 				</ul>
 			</div>
 		{:else}
-			<p class="empty">Nothing to do</p>
+			<p class="empty">暂无待办</p>
 		{/if}
 
 		<form onsubmit={add}>
 			<input
 				bind:value={draft}
-				aria-label="New task"
-				placeholder="Add a task"
+				aria-label="新任务"
+				placeholder="添加任务"
 				enterkeyhint="done"
 				maxlength="200"
 			/>
-			<button class="add" aria-label="Add" disabled={!draft.trim()}>
+			<button class="add" aria-label="添加" disabled={!draft.trim()}>
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 			</button>
 		</form>

@@ -81,14 +81,14 @@ pub(super) async fn release_manifest(client: &Client, repo: &str) -> Result<Valu
 /// only.
 fn marketplace_unavailable(cause: String) -> String {
     eprintln!("can't read the marketplace: {cause}");
-    "The marketplace is currently unavailable. Check your internet connection and try again.".into()
+    "小部件市场暂时不可用，请检查网络连接后重试。".into()
 }
 
 /// The message that Settings shows when the latest release of `repo` is not usable, for example
 /// when an asset is missing. The cause is for the widget author, so it goes to the log only.
 pub(super) fn unavailable(repo: &str, cause: String) -> String {
     eprintln!("the latest release of {repo} is not usable: {cause}");
-    "This widget is currently unavailable for download.".into()
+    "这个小部件目前无法下载。".into()
 }
 
 #[cfg(test)]
@@ -129,7 +129,7 @@ mod tests {
     fn messages_hide_the_cause() {
         let url = "https://github.com/jane/w/releases/latest/download/widget.zip";
         let message = unavailable("jane/w", format!("{url} answered 404 Not Found"));
-        assert_eq!(message, "This widget is currently unavailable for download.");
+        assert_eq!(message, "这个小部件目前无法下载。");
         let message = marketplace_unavailable(format!("{url} answered 404 Not Found"));
         assert!(!message.contains(url));
     }

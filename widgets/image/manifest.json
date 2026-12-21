@@ -1,0 +1,63 @@
+{
+	"$schema": "../../packages/sdk/manifest.schema.json",
+	"name": "图片",
+	"version": "1.0.0",
+	"description": "显示本地图片：点按卡片选择照片（可多选，也能直接把图片拖进来），点按图片切换下一张，右上角可继续添加或清空。图片会自动缩小后保存在本机，支持自动轮播和缩放方式设置。",
+	"author": "EdgeStation",
+	"main": "dist/main.js",
+	"icon": "icon.svg",
+	"size": {
+		"w": 2,
+		"h": 1
+	},
+	"settings": [
+		{
+			"key": "fit",
+			"label": "缩放方式",
+			"type": "select",
+			"default": "cover",
+			"options": [
+				{
+					"value": "cover",
+					"label": "填充（裁掉多余部分）"
+				},
+				{
+					"value": "contain",
+					"label": "完整显示（留边）"
+				}
+			]
+		},
+		{
+			"key": "rotate",
+			"label": "自动轮播",
+			"type": "select",
+			"default": "off",
+			"options": [
+				{
+					"value": "off",
+					"label": "关闭"
+				},
+				{
+					"value": "5",
+					"label": "每 5 秒"
+				},
+				{
+					"value": "15",
+					"label": "每 15 秒"
+				},
+				{
+					"value": "30",
+					"label": "每 30 秒"
+				},
+				{
+					"value": "60",
+					"label": "每 1 分钟"
+				},
+				{
+					"value": "300",
+					"label": "每 5 分钟"
+				}
+			]
+		}
+	]
+}

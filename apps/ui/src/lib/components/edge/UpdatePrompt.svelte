@@ -39,9 +39,9 @@
 		class="flex w-[min(40rem,100%)] flex-col gap-6 p-8"
 	>
 		<div class="grid gap-2">
-			<h2 id="update-title" class="text-3xl font-semibold">Update available</h2>
+			<h2 id="update-title" class="text-3xl font-semibold">有可用更新</h2>
 			<p id="update-text" class="text-xl text-muted-foreground">
-				EdgeStation {update.version} is ready to download. You have {update.currentVersion}.
+				EdgeStation {update.version} 已可下载，你当前是 {update.currentVersion}。
 			</p>
 			{#if offer.error}
 				<p class="text-xl text-destructive">{offer.error}</p>
@@ -49,11 +49,8 @@
 		</div>
 		<div class="flex justify-end gap-3">
 			<Button variant="link" class="{BUTTON} mr-auto px-0" onclick={openChangelog}>
-				<ExternalLink class="size-6" />What's new
-			</Button>
-			<Button variant="outline" class={BUTTON} disabled={offer.busy} onclick={offer.dismiss}>
-				Later
-			</Button>
+				<ExternalLink class="size-6" />更新内容</Button>
+			<Button variant="outline" class={BUTTON} disabled={offer.busy} onclick={offer.dismiss}>稍后</Button>
 			<Button class={BUTTON} disabled={offer.busy} onclick={install}>
 				{offer.installLabel}
 			</Button>

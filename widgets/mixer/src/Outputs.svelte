@@ -40,7 +40,7 @@
 		</button>
 	{:else}
 		<button class="pad off" disabled>
-			<PadBody name="No sound output" detail=""><Glyph name="speakerOff" /></PadBody>
+			<PadBody name="无声音输出" detail=""><Glyph name="speakerOff" /></PadBody>
 		</button>
 	{/each}
 </PadGrid>

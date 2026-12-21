@@ -30,7 +30,7 @@ export function publisherFacts(
 	const facts: Fact[] = [];
 	if (widget.author) facts.push({ text: widget.author, verified: widget.source === 'builtin' });
 	if (owner) {
-		const title = 'Owner of its GitHub repository';
+		const title = '其 GitHub 仓库的所有者';
 		facts.push({ text: `@${owner}`, title, verified: verifiedOwner(owner) });
 	}
 	return facts;
@@ -38,8 +38,8 @@ export function publisherFacts(
 
 /** `1234` → "1.2K downloads". */
 export function downloadsLabel(count: number): string {
-	const number = new Intl.NumberFormat('en', { notation: 'compact' }).format(count);
-	return `${number} ${count === 1 ? 'download' : 'downloads'}`;
+	const number = new Intl.NumberFormat('zh-CN', { notation: 'compact' }).format(count);
+	return `${number} 次下载`;
 }
 
 /** The download count of a marketplace widget, or no fact while the stats do not have it. */
@@ -55,17 +55,17 @@ export function installedFacts(
 	listing: ListedWidget[] | undefined,
 	more: Fact[] = []
 ): Fact[] {
-	const folder = { text: widget.id, title: 'Folder name', mono: true, icon: Folder };
+	const folder = { text: widget.id, title: '文件夹名称', mono: true, icon: Folder };
 	if (widget.error) return [folder];
 	const { w, h } = widgetSize(widget);
 	const settings = (widget.settings?.length ?? 0) + (usesWebview(widget) ? 1 : 0);
 	return [
 		...publisherFacts(widget, listing),
-		{ text: `${w} × ${h} cells`, icon: Grid2x2 },
+		{ text: `${w} × ${h} 格`, icon: Grid2x2 },
 		...(settings > 0
 			? [
 					{
-						text: `${settings} ${settings === 1 ? 'setting' : 'settings'}`,
+						text: `${settings} 项设置`,
 						icon: SlidersHorizontal
 					}
 				]

@@ -18,7 +18,7 @@
 		open: boolean;
 		/** The shape to draw. Without it, the copy has the shape that the user picked. */
 		shape?: AmbientShape;
-		/** A caption in the bottom left corner, such as "Open". It hides if the copy is small. */
+		/** A caption in the bottom left corner, such as "展开". It hides if the copy is small. */
 		label?: string;
 		children: Snippet;
 	} = $props();

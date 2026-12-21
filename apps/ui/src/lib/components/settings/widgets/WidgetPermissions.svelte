@@ -26,9 +26,7 @@
 </script>
 
 {#if permissions.length}
-	<span class="inline-flex flex-wrap items-center gap-1">
-		Asks for
-		{#each permissions as permission (permission)}
+	<span class="inline-flex flex-wrap items-center gap-1">请求权限{#each permissions as permission (permission)}
 			{@const Icon = PERMISSION_ICONS[permission]}
 			<Badge variant="outline" class="relative" title={PERMISSIONS[permission].allows}>
 				<Icon />{PERMISSIONS[permission].label}

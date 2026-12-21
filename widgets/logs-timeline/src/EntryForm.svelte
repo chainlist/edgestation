@@ -18,20 +18,20 @@
 
 <form {onsubmit}>
 	{#if editing}
-		<button type="button" class="round" aria-label="Cancel" onclick={oncancel}>
+		<button type="button" class="round" aria-label="取消" onclick={oncancel}>
 			<Glyph name="cancel" />
 		</button>
 	{/if}
 	<input
 		bind:this={field}
 		bind:value={draft}
-		placeholder={editing ? 'Rewrite the entry' : 'What are you doing?'}
-		aria-label={editing ? 'Rewrite the entry' : 'What are you doing?'}
+		placeholder={editing ? '修改记录' : '你在做什么？'}
+		aria-label={editing ? '修改记录' : '你在做什么？'}
 		enterkeyhint="done"
 		maxlength="300"
 		onkeydown={(event) => event.key === 'Escape' && editing && oncancel()}
 	/>
-	<button class="round primary" aria-label={editing ? 'Save' : 'Log'} disabled={!draft.trim()}>
+	<button class="round primary" aria-label={editing ? '保存' : '记录'} disabled={!draft.trim()}>
 		<Glyph name={editing ? 'save' : 'add'} />
 	</button>
 </form>

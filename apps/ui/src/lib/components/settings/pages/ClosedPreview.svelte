@@ -44,7 +44,7 @@
 				<button
 					type="button"
 					class="grid rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-					aria-label="{widgetName(closed.widget)} settings"
+					aria-label="{widgetName(closed.widget)} 设置"
 					onclick={onselect}
 				>
 					<PreviewItem

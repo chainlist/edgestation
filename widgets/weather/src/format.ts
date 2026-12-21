@@ -20,9 +20,9 @@ export const compass = (degrees: number) =>
 /** Returns the WHO name for a UV index. */
 export function uvLevel(uv: number) {
 	const index = Math.round(uv);
-	if (index < 3) return 'Low';
-	if (index < 6) return 'Moderate';
-	if (index < 8) return 'High';
-	if (index < 11) return 'Very high';
-	return 'Extreme';
+	if (index < 3) return '低';
+	if (index < 6) return '中等';
+	if (index < 8) return '高';
+	if (index < 11) return '很高';
+	return '极高';
 }

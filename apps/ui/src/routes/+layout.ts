@@ -5,5 +5,5 @@ export const ssr = false;
 
 // Read the saved settings before the first render, so no window shows the defaults for a moment.
 export const load = async () => {
-	await settingsReady.catch((error) => console.error('Could not read settings', error));
+	await settingsReady.catch((error) => console.error('无法读取设置', error));
 };

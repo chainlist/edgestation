@@ -41,27 +41,25 @@
 				<ShieldAlert class="size-12 shrink-0 text-destructive" />
 				<div class="grid gap-3">
 					<h2 id="ban-title" class="text-3xl font-semibold text-destructive">
-						{removed.length === 1 ? 'Widget removed' : 'Widgets removed'}
+						小部件已移除
 					</h2>
 					<div id="ban-text" class="grid gap-3 text-xl">
 						{#each removed as widget, index (index)}
 							<div>
 								<p>
-									<strong>{widget.name}</strong> was uninstalled because the marketplace banned it.
-								</p>
+									<strong>{widget.name}</strong>已被卸载，因为市场封禁了它。</p>
 								{#if widget.reason}
-									<p class="text-muted-foreground">Reason: {widget.reason}</p>
+									<p class="text-muted-foreground">原因：{widget.reason}</p>
 								{/if}
 							</div>
 						{/each}
 						<p class="text-muted-foreground">
-							{removed.length === 1 ? 'Its' : 'Their'} tiles and saved data were removed too.
-						</p>
+							{removed.length === 1 ? '它' : '它们'}的磁贴和已保存的数据也已被移除。</p>
 					</div>
 				</div>
 			</div>
 			<div class="flex justify-end">
-				<Button class={BUTTON} onclick={() => (removed = [])}>OK</Button>
+				<Button class={BUTTON} onclick={() => (removed = [])}>确定</Button>
 			</div>
 		</div>
 	</EdgeDialog>

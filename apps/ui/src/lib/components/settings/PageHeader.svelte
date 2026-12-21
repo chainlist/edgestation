@@ -24,7 +24,7 @@
 <header class="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
 	<div class="flex min-w-72 flex-1 items-start gap-2">
 		{#if back}
-			<Button variant="ghost" size="icon" href={back} aria-label="Back" title="Back">
+			<Button variant="ghost" size="icon" href={back} aria-label="返回" title="返回">
 				<ArrowLeft />
 			</Button>
 		{/if}

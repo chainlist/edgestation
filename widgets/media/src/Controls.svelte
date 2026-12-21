@@ -10,18 +10,18 @@
 </script>
 
 <div class="controls" class:idle={!now}>
-	<button aria-label="Previous" disabled={!now?.can.previous} onclick={() => send('previous')}>
+	<button aria-label="上一首" disabled={!now?.can.previous} onclick={() => send('previous')}>
 		<Glyph name="previous" />
 	</button>
 	<button
 		class="toggle"
-		aria-label={playing ? 'Pause' : 'Play'}
+		aria-label={playing ? '暂停' : '播放'}
 		disabled={!(playing ? now?.can.pause : now?.can.play)}
 		onclick={() => send(playing ? 'pause' : 'play')}
 	>
 		<Glyph name={playing ? 'pause' : 'play'} />
 	</button>
-	<button aria-label="Next" disabled={!now?.can.next} onclick={() => send('next')}>
+	<button aria-label="下一首" disabled={!now?.can.next} onclick={() => send('next')}>
 		<Glyph name="next" />
 	</button>
 </div>

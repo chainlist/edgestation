@@ -25,7 +25,7 @@
 		{#if art}<img alt="" src={art} />{/if}
 		<!-- With more sessions, a tap on the art shows the next one. The dots tell wich one shows. -->
 		{#if onstep && count > 1}
-			<button class="step" aria-label="Next session ({index + 1} of {count})" onclick={onstep}>
+			<button class="step" aria-label="下一个会话（第 {index + 1} 个，共 {count} 个）" onclick={onstep}>
 				<span class="dots">
 					{#each { length: count }, i (i)}
 						<span class="dot" class:active={i === index}></span>
@@ -35,7 +35,7 @@
 		{/if}
 		<!-- After the step button, so it is on top of it. -->
 		{#if onrestart}
-			<button class="restart" aria-label="Play from the start" onclick={onrestart}>
+			<button class="restart" aria-label="从头播放" onclick={onrestart}>
 				<Glyph name="restart" />
 			</button>
 		{/if}
