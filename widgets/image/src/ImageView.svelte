@@ -1,21 +1,32 @@
 <script lang="ts">
 	import type { WidgetApi } from '@edgestation/sdk';
+	import { deleteBlobs, getBlob, pruneBlobs, putBlob } from './mediaStore.ts';
 
 	let props: { api: WidgetApi } = $props();
 	// `api` does not change. A changed setting mounts the widget again.
 	// svelte-ignore state_referenced_locally
 	const { api } = props;
 
+	type MediaKind = 'image' | 'gif' | 'video';
+
 	interface Picture {
-		src: string;
+		id: string;
 		name: string;
+		kind: MediaKind;
+		/** The data URL of a still picture. */
+		src?: string;
+		/** The key of the file in IndexedDB, for a GIF or a video. */
+		blobKey?: string;
 	}
 
-	/** The longest side kept when a picture is shrunk for the card. The Edge is 1920 wide at most. */
+	/** The longest side kept when a still picture is shrunk for the card. The Edge is 1920 wide. */
 	const MAX_SIDE = 1920;
-	/** The most pictures one card holds. Each is saved in the widget data of the app. */
+	/** The most files one card holds. */
 	const MAX_PICTURES = 12;
 	const WEBP_QUALITY = 0.88;
+	/** GIFs and videos are kept as they are, so they have a size limit of their own. */
+	const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
+	const MAX_GIF_BYTES = 50 * 1024 * 1024;
 
 	let pictures = $state.raw<Picture[]>([]);
 	let index = $state(0);
@@ -25,6 +36,10 @@
 	let notice = $state('');
 	let picker = $state<HTMLInputElement>();
 	let cancelNotice: (() => void) | undefined;
+	/** The URL of the picture that shows: a data URL, an object URL or empty while it loads. */
+	let mediaUrl = $state('');
+	let mediaLoading = $state(false);
+	let mediaFailed = $state(false);
 
 	const fit = $derived(api.settings.fit === 'contain' ? 'contain' : 'cover');
 	const interval = $derived(Math.max(0, Number(api.settings.rotate) || 0) * 1000);
@@ -36,21 +51,13 @@
 		cancelNotice = api.after(3600, () => (notice = ''));
 	}
 
-	function readDataUrl(file: Blob): Promise<string> {
-		return new Promise((resolve, reject) => {
-			const reader = new FileReader();
-			reader.onload = () => resolve(String(reader.result));
-			reader.onerror = () => reject(reader.error ?? new Error('read failed'));
-			reader.readAsDataURL(file);
-		});
+	function newId(): string {
+		if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+		return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 	}
 
-	/** Shrinks a photo to the largest useful size and keeps it as a data URL in the card. */
-	async function prepare(file: File): Promise<Picture> {
-		// Keep small GIFs as they are, so they still move.
-		if (file.type === 'image/gif' && file.size <= 2 * 1024 * 1024) {
-			return { src: await readDataUrl(file), name: file.name };
-		}
+	/** Shrinks a still picture to the largest useful size and keeps it as a data URL. */
+	async function prepareStill(file: File): Promise<Picture> {
 		const bitmap = await createImageBitmap(file);
 		try {
 			const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
@@ -66,63 +73,115 @@
 			context.drawImage(bitmap, 0, 0, width, height);
 			const webp = canvas.toDataURL('image/webp', WEBP_QUALITY);
 			const src = webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.9);
-			return { src, name: file.name };
+			return { id: newId(), name: file.name, kind: 'image', src };
 		} finally {
 			bitmap.close();
 		}
 	}
 
+	function isVideo(file: File): boolean {
+		return file.type.startsWith('video/') || /\.(mp4|m4v|webm|mov|ogv)$/i.test(file.name);
+	}
+
+	function isGif(file: File): boolean {
+		return file.type === 'image/gif' || /\.gif$/i.test(file.name);
+	}
+
+	/** Keeps a GIF or a video as it is, so it keeps moving. Only its key goes to the widget data. */
+	async function storeFile(file: File, kind: 'gif' | 'video'): Promise<Picture> {
+		const id = newId();
+		const blobKey = `${api.instanceId}/${id}`;
+		await putBlob(blobKey, file.slice(0, file.size, file.type));
+		return { id, name: file.name, kind, blobKey };
+	}
+
+	async function prepare(file: File): Promise<Picture> {
+		if (isVideo(file)) return storeFile(file, 'video');
+		if (isGif(file)) return storeFile(file, 'gif');
+		return prepareStill(file);
+	}
+
+	function normalize(item: unknown): Picture | null {
+		if (!item || typeof item !== 'object') return null;
+		const raw = item as Record<string, unknown>;
+		const id = typeof raw.id === 'string' ? raw.id : newId();
+		const name = typeof raw.name === 'string' ? raw.name : '图片';
+		if (typeof raw.src === 'string' && raw.src.startsWith('data:')) {
+			return { id, name, kind: 'image', src: raw.src };
+		}
+		if (
+			typeof raw.blobKey === 'string' &&
+			(raw.kind === 'gif' || raw.kind === 'video')
+		) {
+			return { id, name, kind: raw.kind, blobKey: raw.blobKey };
+		}
+		return null;
+	}
+
 	async function load() {
 		try {
-			const saved = await api.storage.instance.get<Picture[]>('pictures');
+			const saved = await api.storage.instance.get<unknown[]>('pictures');
 			if (Array.isArray(saved)) {
-				pictures = saved.filter(
-					(item): item is Picture =>
-						!!item && typeof item.src === 'string' && item.src.startsWith('data:')
-				);
+				pictures = saved.map(normalize).filter((item): item is Picture => item !== null);
 			}
 		} catch {
 			pictures = [];
 		}
 		loaded = true;
+		const keep = new Set(
+			pictures.map((item) => item.blobKey).filter((key): key is string => !!key)
+		);
+		void pruneBlobs(`${api.instanceId}/`, keep);
 	}
 	api.loading(load());
 
 	async function addFiles(files: Iterable<File>) {
 		const list = Array.from(files).filter(
 			(file) =>
-				file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)
+				file.type.startsWith('image/') ||
+				file.type.startsWith('video/') ||
+				/\.(png|jpe?g|webp|gif|bmp|avif|mp4|m4v|webm|mov|ogv)$/i.test(file.name)
 		);
 		if (!list.length || busy) return;
 		const room = MAX_PICTURES - pictures.length;
 		if (room <= 0) {
-			tell(`最多放 ${MAX_PICTURES} 张图片，请先清空`);
+			tell(`最多放 ${MAX_PICTURES} 个文件，请先清空`);
 			return;
 		}
 		busy = true;
 		const added: Picture[] = [];
 		let failed = 0;
+		let tooLarge = 0;
 		for (const file of list.slice(0, room)) {
+			const limit = isVideo(file) ? MAX_VIDEO_BYTES : isGif(file) ? MAX_GIF_BYTES : Infinity;
+			if (file.size > limit) {
+				tooLarge++;
+				continue;
+			}
 			try {
 				added.push(await prepare(file));
 			} catch {
 				failed++;
 			}
 		}
-		let saved = true;
 		if (added.length) {
 			const next = [...pictures, ...added];
-			pictures = next;
 			try {
 				await api.storage.instance.set('pictures', next);
+				pictures = next;
 			} catch {
-				saved = false;
+				await deleteBlobs(
+					added.map((item) => item.blobKey).filter((key): key is string => !!key)
+				);
+				busy = false;
+				tell('保存失败，可能是存储空间不足');
+				return;
 			}
 		}
 		busy = false;
-		if (!saved) tell('图片已放进卡片，但保存失败，重启后可能丢失');
-		else if (list.length > room) tell(`最多放 ${MAX_PICTURES} 张，已加入前 ${room} 张`);
-		else if (failed) tell(`有 ${failed} 张图片读不出来（可能是 HEIC 等不支持的格式）`);
+		if (list.length > room) tell(`最多放 ${MAX_PICTURES} 个，已加入前 ${room} 个`);
+		else if (tooLarge) tell(`有 ${tooLarge} 个文件太大（视频上限 100MB，GIF 上限 50MB）`);
+		else if (failed) tell(`有 ${failed} 个文件读不出来（可能是 HEIC 等不支持的格式）`);
 	}
 
 	function choose() {
@@ -146,14 +205,21 @@
 
 	async function clearAll() {
 		if (busy || !pictures.length) return;
+		const previous = pictures;
+		const previousIndex = index;
 		pictures = [];
 		index = 0;
 		try {
 			await api.storage.instance.set('pictures', []);
-			tell('已清空，点按卡片可以重新选择图片');
 		} catch {
+			pictures = previous;
+			index = previousIndex;
 			tell('清空失败，请重试');
+			return;
 		}
+		const keys = previous.map((item) => item.blobKey).filter((key): key is string => !!key);
+		void deleteBlobs(keys).catch(() => {});
+		tell('已清空，点按卡片可以重新选择图片、动图或视频');
 	}
 
 	function dragover(event: DragEvent) {
@@ -177,7 +243,55 @@
 		if (files?.length) await addFiles(files);
 	}
 
-	// Rotate the pictures while the page shows. `every` waits while the page is off screen.
+	// A still picture shows its data URL. A GIF or a video is read from IndexedDB, and its object
+	// URL is released when another picture shows or the widget unmounts.
+	$effect(() => {
+		const item = current;
+		let cancelled = false;
+		let objectUrl: string | undefined;
+		mediaFailed = false;
+		if (!item) {
+			mediaUrl = '';
+			mediaLoading = false;
+			return;
+		}
+		if (item.kind === 'image' && item.src) {
+			mediaUrl = item.src;
+			mediaLoading = false;
+			return;
+		}
+		const key = item.blobKey;
+		if (!key) {
+			mediaUrl = '';
+			mediaLoading = false;
+			mediaFailed = true;
+			return;
+		}
+		mediaUrl = '';
+		mediaLoading = true;
+		getBlob(key)
+			.then((blob) => {
+				if (cancelled) return;
+				if (!blob) {
+					mediaFailed = true;
+					return;
+				}
+				objectUrl = URL.createObjectURL(blob);
+				mediaUrl = objectUrl;
+			})
+			.catch(() => {
+				if (!cancelled) mediaFailed = true;
+			})
+			.finally(() => {
+				if (!cancelled) mediaLoading = false;
+			});
+		return () => {
+			cancelled = true;
+			if (objectUrl) URL.revokeObjectURL(objectUrl);
+		};
+	});
+
+	// Rotate the files while the page shows. `every` waits while the page is off screen.
 	$effect(() => {
 		if (!loaded || interval <= 0 || pictures.length < 2) return;
 		return api.every(interval, () => {
@@ -191,7 +305,7 @@
 	class="view"
 	class:busy
 	role="group"
-	aria-label="图片"
+	aria-label="图片、动图与视频"
 	ondragover={dragover}
 	ondragleave={dragleave}
 	ondrop={drop}
@@ -200,7 +314,7 @@
 		bind:this={picker}
 		class="picker"
 		type="file"
-		accept="image/*"
+		accept="image/*,video/*"
 		multiple
 		onchange={picked}
 	/>
@@ -209,11 +323,34 @@
 		<button
 			type="button"
 			class="photo-button"
-			aria-label={pictures.length > 1 ? '下一张图片' : current.name || '图片'}
-			title={pictures.length > 1 ? '点按切换下一张' : current.name}
+			aria-label={pictures.length > 1 ? '下一个' : current.name || '图片'}
+			title={pictures.length > 1 ? '点按切换下一个' : current.name}
 			onclick={next}
 		>
-			<img class="photo" src={current.src} alt={current.name} style="object-fit: {fit}" draggable="false" />
+			{#if mediaUrl && !mediaFailed}
+				{#if current.kind === 'video'}
+					<!-- svelte-ignore a11y_media_has_caption -->
+					<video
+						class="photo"
+						src={mediaUrl}
+						style="object-fit: {fit}"
+						autoplay
+						loop
+						muted
+						playsinline
+						preload="auto"
+						onerror={() => (mediaFailed = true)}
+					></video>
+				{:else}
+					<img
+						class="photo"
+						src={mediaUrl}
+						alt={current.name}
+						style="object-fit: {fit}"
+						draggable="false"
+					/>
+				{/if}
+			{/if}
 		</button>
 
 		{#if pictures.length > 1}
@@ -221,7 +358,7 @@
 		{/if}
 
 		<div class="actions">
-			<button type="button" class="action" aria-label="添加图片" title="添加图片" onclick={choose}>
+			<button type="button" class="action" aria-label="添加图片或视频" title="添加图片或视频" onclick={choose}>
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<path d="M5 12h14M12 5v14" />
 				</svg>
@@ -229,8 +366,8 @@
 			<button
 				type="button"
 				class="action"
-				aria-label="清空图片"
-				title="清空图片"
+				aria-label="清空"
+				title="清空"
 				onclick={() => void clearAll()}
 			>
 				<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -239,21 +376,29 @@
 			</button>
 		</div>
 	{:else if loaded}
-		<button type="button" class="empty" aria-label="选择本地图片" onclick={choose}>
+		<button type="button" class="empty" aria-label="选择本地图片、动图或视频" onclick={choose}>
 			<svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
 				<rect x="3" y="3" width="18" height="18" rx="2" />
 				<circle cx="9" cy="9" r="2" />
 				<path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
 			</svg>
-			<span class="title">点按选择图片</span>
-			<span class="hint">可一次选多张，也可以把图片拖进来</span>
+			<span class="title">点按选择图片或视频</span>
+			<span class="hint">可一次选多个，图片、GIF、视频都能放进来</span>
 		</button>
 	{/if}
 
 	{#if dragging}
-		<div class="overlay drop" aria-hidden="true"><span>松开鼠标添加图片</span></div>
+		<div class="overlay drop" aria-hidden="true"><span>松开鼠标添加文件</span></div>
 	{:else if busy}
-		<div class="overlay" role="status"><span>正在处理图片…</span></div>
+		<div class="overlay" role="status"><span>正在处理文件…</span></div>
+	{:else if current && mediaLoading}
+		<div class="overlay" role="status"><span>正在载入…</span></div>
+	{:else if current && mediaFailed}
+		<div class="overlay" role="status">
+			<span>{current.kind === 'video'
+				? '这个视频播放不了，建议换成 MP4（H.264）或 WebM'
+				: '文件读取失败，请重新添加'}</span>
+		</div>
 	{/if}
 
 	{#if notice}
@@ -413,6 +558,7 @@
 		color: #fff;
 		font-size: min(6.5cqh, 4.2cqw);
 		font-weight: 600;
+		line-height: 1.45;
 		text-align: center;
 		pointer-events: none;
 		-webkit-backdrop-filter: blur(6px);
